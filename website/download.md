@@ -60,7 +60,7 @@ GitHub Actions 需要配置以下 Repository Secrets：
 - `QADB_HELPER_KEY_PASSWORD`：同一密码（PKCS12）。
 - `QADB_HELPER_KEY_ALIAS`：`qadb-helper`。
 
-手动触发 Desktop Release Build 可验证各平台产物。推送与应用版本一致的 `v2.1.3` 标签时，工作流在测试和打包成功后创建带校验和的草稿 Release；检查各平台实际安装与启动结果后再公开发布。Android 辅助 APK 签名不包含 Windows Authenticode 或 macOS 公证。
+手动触发 Desktop Release Build 可验证各平台产物。推送与应用版本一致的 `v2.1.3` 标签时，工作流在测试和打包成功后创建带校验和的草稿 Release；检查各平台实际安装与启动结果后再公开发布。推送专用稳定发布分支（如 `release/v2.1.3`）会在版本、签名配置、测试、发行包和校验和检查通过后直接公开发布对应版本。Android 辅助 APK 签名不包含 Windows Authenticode 或 macOS 公证。
 
 ## 实验 Agent
 

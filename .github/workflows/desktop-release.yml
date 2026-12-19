@@ -3,6 +3,7 @@ name: Desktop Release Build
 on:
   workflow_dispatch:
   push:
+    branches: ['release/v2.1.3']
     tags:
       - "v*"
 
@@ -10,11 +11,48 @@ permissions:
   contents: write
 
 jobs:
+  release-inputs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tag="${GITHUB_REF_NAME#release/}"
+            python3 scripts/verify_release.py --tag "$tag"
+            if [[ "$GITHUB_REF_TYPE" == branch ]] && git ls-remote --exit-code --tags origin "refs/tags/$tag"; then
+              echo "::error::Tag already exists. Refusing to overwrite a release."
+              exit 1
+            fi
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/verify_release.py
+          fi
+      - name: Check Android helper signing configuration
+        env:
+          KEYSTORE_PRESENT: ${{ secrets.QADB_HELPER_KEYSTORE_BASE64 != '' }}
+          STORE_PASSWORD_PRESENT: ${{ secrets.QADB_HELPER_STORE_PASSWORD != '' }}
+          KEY_PASSWORD_PRESENT: ${{ secrets.QADB_HELPER_KEY_PASSWORD != '' }}
+          ALIAS_PRESENT: ${{ secrets.QADB_HELPER_KEY_ALIAS != '' }}
+        run: |
+          for setting in KEYSTORE_PRESENT STORE_PASSWORD_PRESENT KEY_PASSWORD_PRESENT ALIAS_PRESENT; do
+            if [[ "${!setting}" != true ]]; then
+              echo "::error::Missing Android helper signing configuration ($setting)"
+              exit 1
+            fi
+          done
+
   verify-desktop:
     uses: ./.github/workflows/desktop-ci.yml
 
   build-macos:
-    needs: verify-desktop
+    needs: [release-inputs, verify-desktop]
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +124,7 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    needs: verify-desktop
+    needs: [release-inputs, verify-desktop]
     runs-on: windows-latest
     env:
       QADB_HELPER_STORE_PASSWORD: ${{ secrets.QADB_HELPER_STORE_PASSWORD }}
@@ -158,7 +196,7 @@ jobs:
           if-no-files-found: error
 
   build-linux:
-    needs: verify-desktop
+    needs: [release-inputs, verify-desktop]
     runs-on: ubuntu-latest
     env:
       QADB_HELPER_STORE_PASSWORD: ${{ secrets.QADB_HELPER_STORE_PASSWORD }}
@@ -254,11 +292,12 @@ jobs:
 
   publish-release:
     needs:
+      - release-inputs
       - build-macos
       - build-windows
       - build-linux
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && needs.release-inputs.outputs.tag != ''
     steps:
       - uses: actions/checkout@v4
       - name: Download macOS artifacts
@@ -285,15 +324,22 @@ jobs:
 
       - name: Generate artifact checksums
         run: |
+          set -euo pipefail
           cd release-assets
-          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          mapfile -d '' assets < <(find . -type f -print0 | sort -z)
+          [[ "${#assets[@]}" == 8 ]] || { echo "Expected eight desktop packages"; exit 1; }
+          for asset in "${assets[@]}"; do
+            test -s "$asset"
+            (cd "$(dirname "$asset")" && sha256sum "$(basename "$asset")")
+          done > SHA256SUMS.txt
 
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          draft: true
-          body_path: CHANGELOG-${{ github.ref_name }}.md
+          tag_name: ${{ needs.release-inputs.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          draft: ${{ github.ref_type == 'tag' }}
+          body_path: CHANGELOG-${{ needs.release-inputs.outputs.tag }}.md
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
