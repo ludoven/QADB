@@ -8,6 +8,7 @@ import com.ludoven.adbtool.domain.adb.CommandOutput
 import com.ludoven.adbtool.domain.adb.DeviceRepository
 import com.ludoven.adbtool.domain.adb.ParsedCommand
 import com.ludoven.adbtool.domain.adb.RunningProcess
+import com.ludoven.adbtool.util.tr
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
@@ -61,14 +62,20 @@ class TerminalController(
     private val _input = MutableStateFlow("")
     val input: StateFlow<String> = _input.asStateFlow()
 
+    @Synchronized
     fun bindDeviceState(devices: List<String>, displayNames: Map<String, String>, selectedDevice: String?) {
         deviceRepository.update(devices, displayNames)
+        val boundDevice = selectedDevice?.takeIf { it in devices } ?: devices.singleOrNull()
+        val previous = _session.value
+        if (previous.deviceId != boundDevice && previous.isRunning) {
+            // A process keeps its original serial even after the device picker changes.
+            runningJob?.cancel()
+            runningProcess?.cancel()
+            runningProcess = null
+            switchToQadbMode()
+            appendLine(TerminalLineType.STATUS, tr("terminal.device_changed_stopped_the_previous_session"))
+        }
         _session.update { current ->
-            val boundDevice = chooseBoundDevice(
-                current = current.deviceId,
-                selectedDevice = selectedDevice,
-                available = devices
-            )
             current.copy(
                 deviceId = boundDevice,
                 devices = devices,
@@ -82,7 +89,7 @@ class TerminalController(
         historyCursor = -1
     }
 
-    fun clearOutput() {
+    fun clearOutput() = synchronized(outputBufferLock) {
         clearPendingOutput()
         _session.update { it.copy(lines = emptyList()) }
     }
@@ -133,6 +140,7 @@ class TerminalController(
         executeInput(_input.value)
     }
 
+    @Synchronized
     fun executeInput(rawInput: String) {
         val input = rawInput.trim()
         if (input.isBlank()) return
@@ -144,33 +152,34 @@ class TerminalController(
         if (_session.value.mode == TerminalMode.ADB_SHELL) {
             val sent = runningProcess?.writeLine(input) == true
             if (!sent) {
-                appendLine(TerminalLineType.ERROR, "Shell 会话已断开，请重新执行 shell。")
+                appendLine(TerminalLineType.ERROR, tr("terminal.shell_disconnected_run_shell_to_reconnect"))
                 switchToQadbMode()
             }
             return
         }
 
         if (_session.value.isRunning) {
-            appendLine(TerminalLineType.STATUS, "当前已有命令在执行，可按 Ctrl+C 终止。")
+            appendLine(TerminalLineType.STATUS, tr("terminal.a_command_is_running_press_ctrl_c"))
             return
         }
 
         when (val parsed = parser.parse(input, _session.value.deviceId)) {
             ParsedCommand.Empty -> Unit
-            is ParsedCommand.Invalid -> appendLine(TerminalLineType.ERROR, enrichErrorMessage(parsed.message))
+            is ParsedCommand.Invalid -> appendLine(TerminalLineType.ERROR, enrichErrorMessage(parsed))
             is ParsedCommand.BuiltIn -> executeBuiltIn(parsed)
             is ParsedCommand.External -> runExternalCommand(parsed.command)
             is ParsedCommand.ExternalSequence -> runExternalSequence(parsed.commands)
         }
     }
 
+    @Synchronized
     fun interruptRunningCommand() {
         val current = _session.value
         if (!current.isRunning) return
 
         if (current.mode == TerminalMode.ADB_SHELL) {
             runningProcess?.interrupt()
-            appendLine(TerminalLineType.STATUS, "已发送 Ctrl+C 到 shell 会话。")
+            appendLine(TerminalLineType.STATUS, tr("terminal.sent_ctrl_c_to_the_shell"))
         } else {
             runningProcess?.cancel()
             runningJob?.cancel()
@@ -181,7 +190,7 @@ class TerminalController(
                     runningCommand = null
                 )
             }
-            appendLine(TerminalLineType.STATUS, "已中断当前命令。")
+            appendLine(TerminalLineType.STATUS, tr("terminal.command_interrupted"))
         }
     }
 
@@ -202,7 +211,7 @@ class TerminalController(
             }
             BuiltInCommandType.HISTORY -> {
                 if (_session.value.history.isEmpty()) {
-                    appendLine(TerminalLineType.STATUS, "暂无历史命令。")
+                    appendLine(TerminalLineType.STATUS, tr("terminal.no_command_history_yet"))
                 } else {
                     val text = _session.value.history.withIndex()
                         .joinToString("\n") { (index, cmd) -> "${index + 1}. $cmd" }
@@ -218,7 +227,8 @@ class TerminalController(
                         args = listOf("devices"),
                         requireDevice = false
                     ),
-                    onExit = { code, stdout, _ ->
+                    captureDevices = true,
+                    onExit = { code, stdout ->
                         if (code == 0) {
                             val devices = DeviceRepository.parseDevices(stdout.joinToString("\n"))
                             val currentNames = _session.value.deviceDisplayNames
@@ -231,10 +241,10 @@ class TerminalController(
                 val deviceId = parsed.args.firstOrNull().orEmpty()
                 val devices = _session.value.devices
                 if (deviceId !in devices) {
-                    appendLine(TerminalLineType.ERROR, "未找到设备：$deviceId\n请先执行 devices 查看可用设备。")
+                    appendLine(TerminalLineType.ERROR, tr("terminal.device_not_found_nrun_devices_to_list", deviceId))
                 } else {
                     _session.update { it.copy(deviceId = deviceId) }
-                    appendLine(TerminalLineType.SUCCESS, "已切换设备：${deviceLabel(deviceId)}")
+                    appendLine(TerminalLineType.SUCCESS, tr("terminal.switched_to", deviceLabel(deviceId)))
                 }
             }
             BuiltInCommandType.EXIT -> {
@@ -242,10 +252,10 @@ class TerminalController(
                     val sent = runningProcess?.writeLine("exit") == true
                     if (!sent) {
                         switchToQadbMode()
-                        appendLine(TerminalLineType.STATUS, "Shell 会话已结束。")
+                        appendLine(TerminalLineType.STATUS, tr("terminal.shell_session_closed"))
                     }
                 } else {
-                    appendLine(TerminalLineType.STATUS, "当前不在 shell 会话中。")
+                    appendLine(TerminalLineType.STATUS, tr("terminal.no_active_shell_session"))
                 }
             }
         }
@@ -260,7 +270,7 @@ class TerminalController(
         if (index >= commands.size) return
         runExternalCommand(
             command = commands[index],
-            onExit = { code, _, _ ->
+            onExit = { code, _ ->
                 if (code == 0) {
                     runExternalSequenceInternal(commands, index + 1)
                 }
@@ -270,18 +280,19 @@ class TerminalController(
 
     private fun runExternalCommand(
         command: AdbCommand,
-        onExit: ((code: Int, stdout: List<String>, stderr: List<String>) -> Unit)? = null
+        captureDevices: Boolean = false,
+        onExit: ((code: Int, stdout: List<String>) -> Unit)? = null
     ) {
         if (_session.value.isRunning) {
-            appendLine(TerminalLineType.STATUS, "当前已有命令在执行，可按 Ctrl+C 终止。")
+            appendLine(TerminalLineType.STATUS, tr("terminal.a_command_is_running_press_ctrl_c"))
             return
         }
 
-        val timeoutMs = if (command.entersShell || command.args.firstOrNull() == "logcat") null else 120_000L
+        val timeoutMs = command.terminalTimeoutMs()
         val process = if (command.entersShell) {
             val currentDevice = _session.value.deviceId
             if (currentDevice.isNullOrBlank()) {
-                appendLine(TerminalLineType.ERROR, "当前未选择设备，请先连接设备或执行 devices 查看设备列表。")
+                appendLine(TerminalLineType.ERROR, tr("terminal.no_device_selected_connect_one_or_run"))
                 return
             }
             executor.startInteractiveShell(currentDevice)
@@ -292,67 +303,77 @@ class TerminalController(
         runningProcess = process
         _session.update { it.copy(isRunning = true, runningCommand = command.rawInput) }
 
-        val stdoutLines = mutableListOf<String>()
-        val stderrLines = mutableListOf<String>()
+        val deviceLines = if (captureDevices) mutableListOf<String>() else null
 
         if (command.entersShell) {
             _session.update { it.copy(mode = TerminalMode.ADB_SHELL) }
-            appendLine(TerminalLineType.STATUS, "已进入 adb shell 会话，输入 exit 退出。")
+            appendLine(TerminalLineType.STATUS, tr("terminal.connected_to_adb_shell_type_exit_to"))
         }
 
         runningJob = scope.launch {
             try {
                 process.outputs.collect { output ->
-                    when (output) {
-                        is CommandOutput.Command -> appendLine(TerminalLineType.COMMAND, output.text)
-                        is CommandOutput.Stdout -> {
-                            stdoutLines += output.text
-                            appendLine(TerminalLineType.OUTPUT, output.text)
+                    synchronized(this@TerminalController) {
+                        if (runningProcess !== process) return@collect
+                        when (output) {
+                            is CommandOutput.Command -> appendLine(TerminalLineType.COMMAND, output.text)
+                            is CommandOutput.Stdout -> {
+                                deviceLines?.add(output.text)
+                                appendLine(TerminalLineType.OUTPUT, output.text)
+                            }
+                            is CommandOutput.Stderr -> {
+                                appendLine(TerminalLineType.ERROR, output.text)
+                            }
+                            is CommandOutput.Status -> appendLine(TerminalLineType.STATUS, output.text)
+                            is CommandOutput.Exit -> {
+                                _session.update {
+                                    it.copy(
+                                        isRunning = false,
+                                        runningCommand = null
+                                    )
+                                }
+                                runningProcess = null
+
+                                val lineType = if (output.code == 0) TerminalLineType.SUCCESS else TerminalLineType.ERROR
+                                appendLine(lineType, "[exit code: ${output.code}, ${output.durationMs}ms]")
+                                if (output.code != 0 && shouldShowFailureHint(command.rawInput)) {
+                                    appendLine(
+                                        TerminalLineType.ERROR,
+                                        tr("terminal.command_failed_check_device_authorization_the_package")
+                                    )
+                                }
+
+                                if (command.entersShell) {
+                                    switchToQadbMode()
+                                    appendLine(TerminalLineType.STATUS, tr("terminal.shell_closed_returned_to_qadb"))
+                                }
+
+                                onExit?.invoke(output.code, deviceLines.orEmpty())
+                            }
                         }
-                        is CommandOutput.Stderr -> {
-                            stderrLines += output.text
-                            appendLine(TerminalLineType.ERROR, output.text)
-                        }
-                        is CommandOutput.Status -> appendLine(TerminalLineType.STATUS, output.text)
-                        is CommandOutput.Exit -> {
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: java.io.IOException) {
+                synchronized(this@TerminalController) {
+                    if (runningProcess === process) appendLine(TerminalLineType.ERROR,
+                        tr("terminal.cannot_start_adb_check_its_path_and"))
+                }
+            } finally {
+                synchronized(this@TerminalController) {
+                    if (_session.value.isRunning && runningProcess === process) {
+                        runningProcess = null
+                        if (command.entersShell || _session.value.mode == TerminalMode.ADB_SHELL) {
+                            switchToQadbMode()
+                            appendLine(TerminalLineType.STATUS, tr("terminal.shell_closed_returned_to_qadb"))
+                        } else {
                             _session.update {
                                 it.copy(
                                     isRunning = false,
                                     runningCommand = null
                                 )
                             }
-                            runningProcess = null
-
-                            val lineType = if (output.code == 0) TerminalLineType.SUCCESS else TerminalLineType.ERROR
-                            appendLine(lineType, "[exit code: ${output.code}, ${output.durationMs}ms]")
-                            if (output.code != 0 && shouldShowFailureHint(command.rawInput)) {
-                                appendLine(
-                                    TerminalLineType.ERROR,
-                                    "命令执行失败，可能原因：\n1. 当前设备未授权\n2. 应用不存在\n3. 系统限制了该操作\n4. 设备不是 root，无法执行该命令"
-                                )
-                            }
-
-                            if (command.entersShell) {
-                                switchToQadbMode()
-                                appendLine(TerminalLineType.STATUS, "shell 会话已结束，已返回 qadb 模式。")
-                            }
-
-                            onExit?.invoke(output.code, stdoutLines.toList(), stderrLines.toList())
-                        }
-                    }
-                }
-            } finally {
-                if (_session.value.isRunning && runningProcess === process) {
-                    runningProcess = null
-                    if (command.entersShell || _session.value.mode == TerminalMode.ADB_SHELL) {
-                        switchToQadbMode()
-                        appendLine(TerminalLineType.STATUS, "shell 会话已结束，已返回 qadb 模式。")
-                    } else {
-                        _session.update {
-                            it.copy(
-                                isRunning = false,
-                                runningCommand = null
-                            )
                         }
                     }
                 }
@@ -379,57 +400,43 @@ class TerminalController(
         historyDraft = ""
     }
 
-    private fun appendLine(type: TerminalLineType, text: String) {
-        if (text.isBlank()) return
+    private fun appendLine(type: TerminalLineType, text: String) = synchronized(outputBufferLock) {
+        if (text.isBlank()) return@synchronized
         val line = TerminalLine(
             id = lineCounter.incrementAndGet().toString(),
             type = type,
             text = text
         )
         if (type.shouldBatchOutput()) {
-            val shouldPublish = synchronized(outputBufferLock) {
-                pendingOutputLines.addLast(line)
-                pendingOutputLines.size >= outputBatchSize
-            }
-            if (shouldPublish) {
+            pendingOutputLines.addLast(line)
+            if (pendingOutputLines.size >= outputBatchSize) {
                 flushPendingOutput()
-            } else {
-                schedulePendingOutputFlush()
+            } else if (pendingOutputFlushJob == null) {
+                pendingOutputFlushJob = scope.launch {
+                    delay(outputFlushDelayMs)
+                    synchronized(outputBufferLock) {
+                        if (pendingOutputFlushJob === coroutineContext[Job]) flushPendingOutput()
+                    }
+                }
             }
-            return
+            return@synchronized
         }
-
         flushPendingOutput()
         publishLines(listOf(line))
     }
 
-    private fun TerminalLineType.shouldBatchOutput(): Boolean {
-        return this == TerminalLineType.OUTPUT || this == TerminalLineType.ERROR
-    }
+    private fun TerminalLineType.shouldBatchOutput() =
+        this == TerminalLineType.OUTPUT || this == TerminalLineType.ERROR
 
-    private fun schedulePendingOutputFlush() {
-        synchronized(outputBufferLock) {
-            if (pendingOutputFlushJob?.isActive == true) return
-            pendingOutputFlushJob = scope.launch {
-                delay(outputFlushDelayMs)
-                flushPendingOutput()
-            }
+    internal fun flushPendingOutput() = synchronized(outputBufferLock) {
+        if (pendingOutputLines.isNotEmpty()) {
+            val batch = pendingOutputLines.toList()
+            clearPendingOutput()
+            publishLines(batch)
         }
     }
 
-    private fun flushPendingOutput() {
-        val lines = synchronized(outputBufferLock) {
-            if (pendingOutputLines.isEmpty()) return
-            pendingOutputFlushJob?.cancel()
-            pendingOutputFlushJob = null
-            pendingOutputLines.toList().also {
-                pendingOutputLines.clear()
-            }
-        }
-        publishLines(lines)
-    }
-
-    private fun clearPendingOutput() = synchronized(outputBufferLock) {
+    private fun clearPendingOutput() {
         pendingOutputFlushJob?.cancel()
         pendingOutputFlushJob = null
         pendingOutputLines.clear()
@@ -472,18 +479,9 @@ class TerminalController(
         return if (display.isNullOrBlank()) deviceId else display
     }
 
-    private fun chooseBoundDevice(current: String?, selectedDevice: String?, available: List<String>): String? {
-        return when {
-            !current.isNullOrBlank() && current in available -> current
-            !selectedDevice.isNullOrBlank() && selectedDevice in available -> selectedDevice
-            available.size == 1 -> available.first()
-            else -> null
-        }
-    }
-
     private fun helpText(): String {
         return buildString {
-            appendLine("QADB 内置命令：")
+            appendLine(tr("terminal.qadb_built_in_commands"))
             appendLine("  help")
             appendLine("  clear")
             appendLine("  history")
@@ -491,7 +489,7 @@ class TerminalController(
             appendLine("  select <deviceId>")
             appendLine("  exit")
             appendLine()
-            appendLine("ADB 简化命令（MVP）：")
+            appendLine(tr("terminal.adb_shortcuts"))
             appendLine("  shell")
             appendLine("  shell <cmd>")
             appendLine("  install <apkPath>")
@@ -505,15 +503,16 @@ class TerminalController(
             appendLine("  logcat error")
             appendLine("  battery / size / density / activity / screenshot")
             appendLine()
-            appendLine("原始 adb 命令：")
+            appendLine(tr("terminal.raw_adb_commands"))
             appendLine("  adb <args...>")
         }
     }
 
-    private fun enrichErrorMessage(message: String): String {
-        if (!message.contains("当前未选择设备")) return message
+    private fun enrichErrorMessage(invalid: ParsedCommand.Invalid): String {
+        val message = invalid.message
+        if (!invalid.missingDevice) return message
         return if (_session.value.devices.size > 1) {
-            "检测到多个设备，请先使用 select <deviceId> 选择一个设备。"
+            tr("terminal.multiple_devices_connected_use_select_deviceid_to")
         } else {
             message
         }
@@ -523,4 +522,16 @@ class TerminalController(
         val head = rawInput.trim().substringBefore(" ").lowercase()
         return head in setOf("clear", "uninstall", "reboot", "restart")
     }
+}
+
+internal fun AdbCommand.terminalTimeoutMs(): Long? {
+    if (entersShell) return null
+    val offset = when (args.firstOrNull()) {
+        "-s", "-t" -> 2
+        "-d", "-e" -> 1
+        else -> 0
+    }
+    val stream = args.getOrNull(offset) == "logcat" &&
+        args.drop(offset + 1).none { it in setOf("-c", "--clear", "-d", "--dump", "-t") }
+    return if (stream) null else 120_000L
 }

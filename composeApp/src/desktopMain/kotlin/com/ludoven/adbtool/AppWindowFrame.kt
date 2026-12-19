@@ -43,7 +43,7 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.awt.geom.RoundRectangle2D
 import javax.swing.JFrame
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 
 private val MacTitleBarHeight = 24.dp
 private val WindowsTitleBarHeight = 36.dp
@@ -233,7 +233,7 @@ private fun FrameWindowScope.WindowsTitleBar(
             type = WindowControlType.Minimize,
             background = background,
             foreground = foreground,
-            contentDescription = l10n("最小化窗口", "Minimize window"),
+            contentDescription = tr("app_window_frame.minimize_window"),
             onClick = { windowState.isMinimized = true }
         )
         WindowControlButton(
@@ -245,9 +245,9 @@ private fun FrameWindowScope.WindowsTitleBar(
             background = background,
             foreground = foreground,
             contentDescription = if (windowState.placement == WindowPlacement.Maximized) {
-                l10n("还原窗口", "Restore window")
+                tr("app_window_frame.restore_window")
             } else {
-                l10n("最大化窗口", "Maximize window")
+                tr("app_window_frame.maximize_window")
             },
             onClick = {
                 windowState.placement =
@@ -262,7 +262,7 @@ private fun FrameWindowScope.WindowsTitleBar(
             type = WindowControlType.Close,
             background = background,
             foreground = foreground,
-            contentDescription = l10n("关闭窗口", "Close window"),
+            contentDescription = tr("app_window_frame.close_window"),
             onClick = onClose
         )
     }

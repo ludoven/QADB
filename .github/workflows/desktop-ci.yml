@@ -1,6 +1,7 @@
 name: Desktop CI
 
 on:
+  workflow_call:
   push:
     branches: [master, develop]
   pull_request:
@@ -15,7 +16,11 @@ permissions:
 
 jobs:
   verify-desktop:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,4 +35,55 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Compile and test desktop
+        shell: bash
         run: ./gradlew --no-daemon :composeApp:desktopTest -Pqadb.includeAndroidHelpers=false
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-test-reports-${{ matrix.os }}
+          path: composeApp/build/reports/tests/desktopTest
+
+  verify-integrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: integrations/artemis/requirements-test.txt
+      - name: Verify release metadata
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python scripts/verify_release.py --tag "$GITHUB_REF_NAME"
+          else
+            python scripts/verify_release.py
+          fi
+      - name: Install Bridge test dependencies
+        run: python -m pip install -r integrations/artemis/requirements-test.txt
+      - name: Test Bridge control and HTTP routes
+        run: python -m unittest discover -s integrations/artemis/bridge -p 'test_*.py'
+      - name: Read pinned upstream commit
+        id: upstream
+        run: python -c "import json,os; d=json.load(open('integrations/artemis/upstream.lock.json')); open(os.environ['GITHUB_OUTPUT'],'a').write('commit='+d['upstream']['commit']+'\n')"
+      - uses: actions/checkout@v4
+        with:
+          repository: google/artemis
+          ref: ${{ steps.upstream.outputs.commit }}
+          path: build/artemis-upstream
+      - name: Verify ordered patches and worker contracts
+        run: python integrations/artemis/verify_runtime.py --upstream-dir build/artemis-upstream
+
+  verify-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:build

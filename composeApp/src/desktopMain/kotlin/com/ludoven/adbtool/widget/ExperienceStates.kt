@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.ludoven.adbtool.QadbColors
 import com.ludoven.adbtool.QadbTokens
 import com.ludoven.adbtool.UiTokens
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 
 enum class InlineStatusTone {
     Info,
@@ -364,14 +364,14 @@ fun DeviceRequiredState(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(onClick = onOpenWirelessConnection) {
-                    Text(l10n("无线连接", "Wireless connection"), color = QadbColors.onPrimary)
+                    Text(tr("experience_states.wireless_connection"), color = QadbColors.onPrimary)
                 }
                 OutlinedButton(onClick = onRefreshDevices) {
-                    Text(l10n("刷新设备", "Refresh devices"))
+                    Text(tr("experience_states.refresh_devices"))
                 }
             }
             TextButton(onClick = onOpenTroubleshooting) {
-                Text(l10n("返回首页查看排查建议", "Open connection troubleshooting"))
+                Text(tr("experience_states.open_connection_troubleshooting"))
             }
         }
     }

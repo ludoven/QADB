@@ -194,7 +194,8 @@ data class AgentPublicMetrics(
     val totalTokens: Int = 0,
     val estimatedCost: Double = 0.0,
     val deviceActions: Int = 0,
-    val deviceActionLimit: Int = 0
+    val deviceActionLimit: Int = 0,
+    val tokenUsageKnown: Boolean = true
 )
 
 data class AgentPublicActivityItem(

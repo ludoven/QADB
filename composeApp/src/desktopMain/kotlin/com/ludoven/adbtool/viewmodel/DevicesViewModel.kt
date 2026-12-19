@@ -13,7 +13,7 @@ import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.util.AdbTool
 import com.ludoven.adbtool.util.AppBehaviorPreferences
 import com.ludoven.adbtool.util.AppBehaviorPreferencesStore
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -100,7 +100,7 @@ class DevicesViewModel(
                 throw cancelled
             } catch (e: Exception) {
                 // Keep the current state on failure and let the user choose whether to retry.
-                showToast(MsgContent.Text(l10n("设备刷新失败，请重试", "Device refresh failed, try again")))
+                showToast(MsgContent.Text(tr("devices.device_refresh_failed_try_again")))
             } finally {
                 _isLoading.value = false
             }

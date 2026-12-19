@@ -30,14 +30,14 @@ class AgentProviderRepository(
     private val secrets: SecretStore = PlatformSecretStoreFactory.create(),
     private val legacy: AiConfigRepository = AiConfiguration.repository,
     private val capabilityAttestations: AgentCapabilityAttestationStore = AgentCapabilityAttestationStore()
-) {
+) : AgentProviderSource {
     private val repositoryMutex = Mutex()
     private val _profiles = MutableStateFlow(loadProfiles())
     val profiles: StateFlow<List<AgentProviderProfile>> = _profiles.asStateFlow()
     private val _bindings = MutableStateFlow(loadBindings())
     val bindings: StateFlow<AgentRoleBindings> = _bindings.asStateFlow()
 
-    suspend fun ensureMigration() = withContext(Dispatchers.IO) {
+    override suspend fun ensureMigration() = withContext(Dispatchers.IO) {
         repositoryMutex.withLock { ensureMigrationLocked() }
     }
 
@@ -200,23 +200,30 @@ class AgentProviderRepository(
         repositoryMutex.withLock { secrets.read(providerHeaderSecretAccount(profileId)) }
     }
 
-    suspend fun resolve(role: AgentModelRole): ResolvedAgentProvider? = withContext(Dispatchers.IO) {
+    override suspend fun resolve(role: AgentModelRole): ResolvedAgentProvider? = withContext(Dispatchers.IO) {
         repositoryMutex.withLock {
-            val profile = providerForLocked(role) ?: return@withLock null
-            val authSecret = if (profile.authType == AgentProviderAuthType.NONE) {
-                null
-            } else {
-                secrets.read(providerSecretAccount(profile.id))
-            }
-            val headersJson = secrets.read(providerHeaderSecretAccount(profile.id))
-            val headers = decodeSecretHeaders(profile, headersJson).getOrThrow()
-            ResolvedAgentProvider(
-                role = role,
-                profile = profile,
-                authSecret = authSecret,
-                secretHeaders = headers
-            )
+            resolveLocked(role)
         }
+    }
+
+    /** Captures bindings, credentials and capability evidence under the same repository lock. */
+    suspend fun captureForRun(roles: Set<AgentModelRole>): AgentRunProviderSnapshot = withContext(Dispatchers.IO) {
+        repositoryMutex.withLock {
+            ensureMigrationLocked()
+            val resolved = roles.mapNotNull { role -> resolveLocked(role)?.let { role to it } }.toMap()
+            val attestations = resolved.values.mapNotNull { provider ->
+                capabilityAttestations.load(provider.profile)?.let { provider.id to it }
+            }.toMap()
+            AgentRunProviderSnapshot(resolved, attestations)
+        }
+    }
+
+    private fun resolveLocked(role: AgentModelRole): ResolvedAgentProvider? {
+        val profile = providerForLocked(role) ?: return null
+        val authSecret = if (profile.authType == AgentProviderAuthType.NONE) null
+            else secrets.read(providerSecretAccount(profile.id))
+        val headers = decodeSecretHeaders(profile, secrets.read(providerHeaderSecretAccount(profile.id))).getOrThrow()
+        return ResolvedAgentProvider(role, profile, authSecret, headers)
     }
 
     suspend fun legacyPreview(config: AiModelConfig, apiKey: String): ResolvedAgentProvider =
@@ -242,7 +249,7 @@ class AgentProviderRepository(
             }
         }
 
-    fun capabilityAttestation(profile: AgentProviderProfile): AgentCapabilityAttestation? =
+    override fun capabilityAttestation(profile: AgentProviderProfile): AgentCapabilityAttestation? =
         capabilityAttestations.load(profile)
 
     fun attestCapabilities(
@@ -250,7 +257,7 @@ class AgentProviderRepository(
         tier: AgentCapabilityTier
     ): AgentCapabilityAttestation = capabilityAttestations.save(profile, tier)
 
-    fun providerFor(role: AgentModelRole): AgentProviderProfile? = providerForLocked(role)
+    override fun providerFor(role: AgentModelRole): AgentProviderProfile? = providerForLocked(role)
 
     private fun providerForLocked(role: AgentModelRole): AgentProviderProfile? {
         val default = _profiles.value.firstOrNull { it.enabled } ?: return null

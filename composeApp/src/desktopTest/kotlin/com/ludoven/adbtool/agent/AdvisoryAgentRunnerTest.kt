@@ -33,14 +33,21 @@ class AdvisoryAgentRunnerTest {
                 )
             }
         }
+        val published = mutableListOf<AgentTaskUiState>()
         val result = AdvisoryAgentRunner(model).run(
             task = "What is Android?",
             deviceId = "should-not-be-used",
             initialState = AgentTaskUiState(taskMode = AgentTaskMode.ASK),
+            onState = published::add,
             confirmSensitiveAction = { error("No approval is needed") }
         )
 
         assertEquals(AgentRunPhase.COMPLETED, result.phase)
+        assertEquals(AgentTaskOutcome.ADVISORY_COMPLETED, result.outcome)
+        assertEquals(AgentVerificationVerdict.UNVERIFIED, result.verification.verdict)
+        assertEquals(AgentEvidenceSource.NONE, result.verification.source)
+        assertEquals(1, result.messages.count { it.role == AgentMessageRole.ASSISTANT })
+        assertTrue(published.any { it.isRunning && it.messages.any { msg -> msg.text == "A text answer" } })
         assertNull(result.boundDeviceId)
         assertNull(request?.observation?.screenshotPng)
         assertEquals("", request?.observation?.uiHierarchy)
@@ -83,6 +90,8 @@ class AdvisoryAgentRunnerTest {
             initialState = AgentTaskUiState(taskMode = AgentTaskMode.PLAN, deviceEvidenceAuthorized = true),
             confirmSensitiveAction = { error("No action approval is needed") }
         )
+        assertEquals(AgentTaskOutcome.ADVISORY_COMPLETED, result.outcome)
+        assertEquals(AgentVerificationLevel.NONE, result.verification.level)
         assertEquals(1, observations)
         assertEquals("serial", result.boundDeviceId)
         assertEquals("<screen>Settings</screen>", request?.observation?.uiHierarchy)

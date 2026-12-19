@@ -63,7 +63,7 @@ import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.ui.icons.IconParkIcons
 import com.ludoven.adbtool.util.copyPlainTextToClipboard
 import com.ludoven.adbtool.util.isWirelessAdbConnection
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.DeviceMirrorViewModel
 import com.ludoven.adbtool.viewmodel.KeyEventViewModel
 import com.ludoven.adbtool.widget.FramedStateSurface
@@ -98,7 +98,7 @@ fun DeviceControlScreen(
         IntOption("1080", 1080),
         IntOption("1280", 1280),
         IntOption("1920", 1920),
-        IntOption(l10n("不限制", "No limit"), null)
+        IntOption(tr("device_control.no_limit"), null)
     )
     val maxFpsOptions = listOf(
         IntOption("30", 30),
@@ -170,7 +170,7 @@ fun DeviceControlScreen(
         MirrorToast(visible = showMirrorDialog, message = mirrorDialogMessage)
         MirrorToast(
             visible = copyToastVisible,
-            message = MsgContent.Text(l10n("设备序列号已复制到剪贴板", "Device serial copied to clipboard"))
+            message = MsgContent.Text(tr("device_control.device_serial_copied_to_clipboard"))
         )
     }
 
@@ -250,7 +250,7 @@ private fun DeviceControlHeroCard(
                             Text(
                                 text = deviceDisplayName?.takeIf { it.isNotBlank() }
                                     ?: deviceId
-                                    ?: l10n("未知设备", "Unknown Device"),
+                                    ?: tr("device_control.unknown_device"),
                                 color = ControlVisualTokens.Text,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.5.sp,
@@ -276,7 +276,7 @@ private fun DeviceControlHeroCard(
                                             .background(ControlVisualTokens.Success)
                                     )
                                     Text(
-                                        text = l10n("就绪", "Ready"),
+                                        text = tr("device_control.ready"),
                                         color = ControlVisualTokens.Success,
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Medium
@@ -331,7 +331,7 @@ private fun DeviceControlHeroCard(
                                 )
                                 Icon(
                                     imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = l10n("复制序列号", "Copy Serial"),
+                                    contentDescription = tr("device_control.copy_serial"),
                                     tint = ControlVisualTokens.Tertiary,
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -358,7 +358,7 @@ private fun DeviceControlHeroCard(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (mirrorRunning) l10n("停止镜像", "Stop Mirror") else l10n("打开镜像", "Open Mirror"),
+                        text = if (mirrorRunning) tr("device_control.stop_mirror") else tr("device_control.open_mirror"),
                         color = QadbColors.onPrimary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 12.5.sp
@@ -417,12 +417,12 @@ private fun DeviceControlHeroCard(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = l10n("镜像状态", "Mirror Status"),
+                            text = tr("device_control.mirror_status"),
                             color = ControlVisualTokens.Muted,
                             fontSize = 11.sp
                         )
                         Text(
-                            text = if (mirrorRunning) l10n("运行中 (Scrcpy)", "Running (Scrcpy)") else l10n("未启动", "Stopped"),
+                            text = if (mirrorRunning) tr("device_control.running_scrcpy") else tr("device_control.stopped"),
                             color = if (mirrorRunning) ControlVisualTokens.Success else ControlVisualTokens.Text,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp
@@ -446,7 +446,7 @@ private fun DeviceControlHeroCard(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = l10n("连接协议", "Connection"),
+                            text = tr("device_control.connection"),
                             color = ControlVisualTokens.Muted,
                             fontSize = 11.sp
                         )
@@ -490,7 +490,7 @@ private fun DeviceControlHeroCard(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                text = l10n("镜像画质参数", "Mirror Settings"),
+                                text = tr("device_control.mirror_settings"),
                                 color = ControlVisualTokens.Muted,
                                 fontSize = 11.sp
                             )
@@ -632,17 +632,14 @@ private fun DeviceControlEmptyState(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = l10n("未连接 Android 设备", "No Android Device Connected"),
+                    text = tr("device_control.no_android_device_connected"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = ControlVisualTokens.Text,
                     fontSize = 15.sp
                 )
                 Text(
-                    text = l10n(
-                        "通过 USB 数据线或无线调试 (Wi‑Fi) 将设备连接至电脑，即可进行实时屏幕镜像与物理按键协同调试",
-                        "Connect your Android device via USB or Wi‑Fi debugging to enable real-time mirror and hardware key controls"
-                    ),
+                    text = tr("device_control.connect_your_android_device_via_usb_or"),
                     style = MaterialTheme.typography.bodySmall,
                     color = ControlVisualTokens.Muted,
                     fontSize = 12.sp
@@ -659,11 +656,11 @@ private fun DeviceControlEmptyState(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                GuidanceStepItem(step = "1", text = l10n("开启「USB 调试」", "Enable USB debugging"))
+                GuidanceStepItem(step = "1", text = tr("device_control.enable_usb_debugging"))
                 GuidanceStepDivider()
-                GuidanceStepItem(step = "2", text = l10n("授权电脑 ADB 密钥", "Authorize ADB key"))
+                GuidanceStepItem(step = "2", text = tr("device_control.authorize_adb_key"))
                 GuidanceStepDivider()
-                GuidanceStepItem(step = "3", text = l10n("在顶部选择目标设备", "Select device in top bar"))
+                GuidanceStepItem(step = "3", text = tr("device_control.select_device_in_top_bar"))
             }
         }
     }
@@ -722,11 +719,11 @@ private fun OverviewDivider() {
 
 @Composable
 private fun mirrorSettingsSummary(settings: DeviceMirrorSettings): String {
-    val size = settings.maxSize?.toString() ?: l10n("原始", "Original")
+    val size = settings.maxSize?.toString() ?: tr("device_control.original")
     return "$size × ${settings.maxFps}fps · ${settings.videoBitRate}"
 }
 
 private fun resolveConnectionType(deviceId: String?): String {
     if (deviceId.isNullOrBlank()) return "--"
-    return if (isWirelessAdbConnection(deviceId)) l10n("Wi‑Fi", "Wi‑Fi") else "USB"
+    return if (isWirelessAdbConnection(deviceId)) "Wi‑Fi" else "USB"
 }

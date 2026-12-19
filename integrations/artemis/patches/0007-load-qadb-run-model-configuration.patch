@@ -1,0 +1,24 @@
+diff --git a/artemis/config/llm.py b/artemis/config/llm.py
+--- a/artemis/config/llm.py
++++ b/artemis/config/llm.py
+@@ -14,6 +14,7 @@
+ 
+ """LLM provider, model hierarchy, fallback chaining, and configuration loaders."""
+ 
++import json
+ import os
+ from pathlib import Path
+ from typing import Any, Literal
+@@ -297,6 +298,12 @@
+ 
+ def parse_llm_config() -> LLMConfig:
+     """Parse and instantiate LLMConfig from artemis.jsonc or llm-config.json."""
++    qadb_config = os.environ.get("QADB_ARTEMIS_LLM_CONFIG")
++    if qadb_config is not None:
++        # Managed configuration is authoritative; invalid input never selects
++        # a provider from the external runtime checkout as a fallback.
++        expanded = _expand_default_into_nodes(json.loads(qadb_config))
++        return LLMConfig.model_validate(expanded)
+     config_path = None
+     for candidate in ("artemis.jsonc", "artemis.json", LLM_CONFIG_FILENAME):
+         try:

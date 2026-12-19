@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.domain.adb
 
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.util.ChildProcessRegistry
 import java.io.BufferedWriter
 import java.io.OutputStreamWriter
@@ -49,7 +50,7 @@ class AdbCommandExecutor(
         val outputs = callbackFlow {
             val startedAt = System.currentTimeMillis()
             val adbPath = adbPathProvider.resolveAdbPath().getOrElse { error ->
-                send(CommandOutput.Stderr(error.message ?: "未找到 ADB，请在设置中配置 ADB 路径，或启用 QADB 内置 ADB。"))
+                send(CommandOutput.Stderr(error.message ?: tr("adb_command_executor.adb_not_found_choose_an_adb_path")))
                 send(CommandOutput.Exit(code = -1, durationMs = 0L))
                 close()
                 return@callbackFlow
@@ -92,7 +93,7 @@ class AdbCommandExecutor(
                     }
 
                     if (!finished) {
-                        runCatching { send(CommandOutput.Stderr("命令超时（${timeoutMs}ms），已终止。")) }
+                        runCatching { send(CommandOutput.Stderr(tr("adb_command_executor.command_stopped_after_ms_timeout", timeoutMs))) }
                         process!!.destroy()
                         if (process!!.isAlive) {
                             process!!.destroyForcibly()
@@ -119,7 +120,7 @@ class AdbCommandExecutor(
                 }
                 ChildProcessRegistry.unregister(process)
             }
-        }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
+        }.buffer(Channel.BUFFERED).flowOn(Dispatchers.IO)
 
         return RunningProcess(
             outputs = outputs,

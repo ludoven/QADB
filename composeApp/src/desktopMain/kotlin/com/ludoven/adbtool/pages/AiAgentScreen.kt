@@ -1,45 +1,22 @@
 package com.ludoven.adbtool.pages
 
-import com.ludoven.adbtool.ui.icons.AiAgentBrandIcon
 
 import adbtool_desktop.composeapp.generated.resources.*
 import adbtool_desktop.composeapp.generated.resources.Res
 import adbtool_desktop.composeapp.generated.resources.agent_back_to_latest
 import adbtool_desktop.composeapp.generated.resources.agent_badge_in_progress
 import adbtool_desktop.composeapp.generated.resources.agent_collapse_panel
-import adbtool_desktop.composeapp.generated.resources.agent_composer_shortcut
-import adbtool_desktop.composeapp.generated.resources.agent_composer_waiting_device
-import adbtool_desktop.composeapp.generated.resources.agent_composer_waiting_model
 import adbtool_desktop.composeapp.generated.resources.agent_confirm_title
 import adbtool_desktop.composeapp.generated.resources.agent_confirm_send
-import adbtool_desktop.composeapp.generated.resources.agent_confirm_execute
 import adbtool_desktop.composeapp.generated.resources.agent_expand
 import adbtool_desktop.composeapp.generated.resources.agent_collapse
-import adbtool_desktop.composeapp.generated.resources.agent_input_hint
-import adbtool_desktop.composeapp.generated.resources.agent_new_task
-import adbtool_desktop.composeapp.generated.resources.agent_no_device
 import adbtool_desktop.composeapp.generated.resources.agent_obs_mode_title
-import adbtool_desktop.composeapp.generated.resources.agent_obs_on
-import adbtool_desktop.composeapp.generated.resources.agent_obs_off
-import adbtool_desktop.composeapp.generated.resources.agent_obs_watching
-import adbtool_desktop.composeapp.generated.resources.agent_obs_paused
-import adbtool_desktop.composeapp.generated.resources.agent_obs_switch_desc
 import adbtool_desktop.composeapp.generated.resources.agent_open_settings
 import adbtool_desktop.composeapp.generated.resources.agent_open_devices
 import adbtool_desktop.composeapp.generated.resources.agent_preview_title
 import adbtool_desktop.composeapp.generated.resources.agent_preview_unavailable
-import adbtool_desktop.composeapp.generated.resources.agent_quick_recognize
-import adbtool_desktop.composeapp.generated.resources.agent_running
-import adbtool_desktop.composeapp.generated.resources.agent_send
 import adbtool_desktop.composeapp.generated.resources.agent_sensitive_reason
 import adbtool_desktop.composeapp.generated.resources.agent_sensitive_desc
-import adbtool_desktop.composeapp.generated.resources.agent_usage_status
-import adbtool_desktop.composeapp.generated.resources.agent_topbar_android
-import adbtool_desktop.composeapp.generated.resources.agent_topbar_android_unknown
-import adbtool_desktop.composeapp.generated.resources.agent_text_mode
-import adbtool_desktop.composeapp.generated.resources.agent_vision_mode
-import adbtool_desktop.composeapp.generated.resources.agent_connected
-import adbtool_desktop.composeapp.generated.resources.agent_disconnected
 import adbtool_desktop.composeapp.generated.resources.agent_activity_progress
 import adbtool_desktop.composeapp.generated.resources.agent_activity_steps_done
 import adbtool_desktop.composeapp.generated.resources.agent_activity_budget_calls
@@ -53,25 +30,15 @@ import adbtool_desktop.composeapp.generated.resources.agent_tool_done
 import adbtool_desktop.composeapp.generated.resources.agent_think_title
 import adbtool_desktop.composeapp.generated.resources.agent_cmd_prefix
 import adbtool_desktop.composeapp.generated.resources.agent_cmd_result
-import adbtool_desktop.composeapp.generated.resources.agent_expand_panel
 import adbtool_desktop.composeapp.generated.resources.agent_avatar_desc
 import adbtool_desktop.composeapp.generated.resources.agent_page_id
 import adbtool_desktop.composeapp.generated.resources.agent_changed
 import adbtool_desktop.composeapp.generated.resources.agent_stable
 import adbtool_desktop.composeapp.generated.resources.agent_token_title
 import adbtool_desktop.composeapp.generated.resources.agent_token_compacted
-import adbtool_desktop.composeapp.generated.resources.agent_token_usage
-import adbtool_desktop.composeapp.generated.resources.agent_token_remaining
-import adbtool_desktop.composeapp.generated.resources.agent_token_meter_desc
 import adbtool_desktop.composeapp.generated.resources.agent_obs_recent
 import adbtool_desktop.composeapp.generated.resources.agent_obs_ago
-import adbtool_desktop.composeapp.generated.resources.agent_obs_freq
-import adbtool_desktop.composeapp.generated.resources.agent_obs_observing
-import adbtool_desktop.composeapp.generated.resources.agent_quick_settings
-import adbtool_desktop.composeapp.generated.resources.agent_prompt_settings
 import adbtool_desktop.composeapp.generated.resources.agent_prompt_recognize
-import adbtool_desktop.composeapp.generated.resources.agent_ready_title
-import adbtool_desktop.composeapp.generated.resources.agent_ready_desc
 import adbtool_desktop.composeapp.generated.resources.agent_action_observe
 import adbtool_desktop.composeapp.generated.resources.agent_action_find_app
 import adbtool_desktop.composeapp.generated.resources.agent_action_launch
@@ -88,8 +55,6 @@ import adbtool_desktop.composeapp.generated.resources.agent_action_uninstall
 import adbtool_desktop.composeapp.generated.resources.agent_action_reboot
 import adbtool_desktop.composeapp.generated.resources.agent_public_tool_input
 import adbtool_desktop.composeapp.generated.resources.file_browser_retry
-import adbtool_desktop.composeapp.generated.resources.wireless_connection
-import adbtool_desktop.composeapp.generated.resources.usb_connection
 import adbtool_desktop.composeapp.generated.resources.cancel
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -97,13 +62,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -142,20 +104,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toComposeImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -170,8 +122,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -189,7 +139,6 @@ import com.ludoven.adbtool.agent.AgentFailureStage
 import com.ludoven.adbtool.agent.AgentFailureSubsystem
 import com.ludoven.adbtool.agent.AgentFeatureRuntime
 import com.ludoven.adbtool.agent.AgentApprovalRuntime
-import com.ludoven.adbtool.agent.AgentApprovalPolicy
 import com.ludoven.adbtool.agent.AgentMessage
 import com.ludoven.adbtool.agent.AgentMessageRole
 import com.ludoven.adbtool.agent.AgentReadiness
@@ -211,11 +160,8 @@ import com.ludoven.adbtool.agent.AgentStep
 import com.ludoven.adbtool.agent.AgentTaskMode
 import com.ludoven.adbtool.agent.AgentStopOutcome
 import com.ludoven.adbtool.agent.AgentUsage
-import com.ludoven.adbtool.agent.SCREENSHOT_AGENT_HARD_ACTION_LIMIT
-import com.ludoven.adbtool.entity.DeviceCenterInfoData
-import com.ludoven.adbtool.entity.DeviceInfoData
 import com.ludoven.adbtool.util.DesktopNotifier
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.ui.icons.IconParkIcons
 import com.ludoven.adbtool.ui.mac.AlertDialog
 import com.ludoven.adbtool.ui.mac.Icon
@@ -226,7 +172,6 @@ import com.ludoven.adbtool.ui.mac.Text
 import com.ludoven.adbtool.ui.mac.TextButton
 import com.ludoven.adbtool.viewmodel.AiAgentViewModel
 import com.ludoven.adbtool.viewmodel.DevicesViewModel
-import com.ludoven.adbtool.widget.FramedStateSurface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -310,8 +255,7 @@ fun AiAgentScreen(
     var showModelDialog by remember { mutableStateOf(false) }
     var showNewTaskDialog by remember { mutableStateOf(false) }
     var showHistoryDialog by remember { mutableStateOf(false) }
-    var devicePanelCollapsed by remember { mutableStateOf(false) }
-    var showNarrowDevicePanel by remember { mutableStateOf(false) }
+    var devicePreviewOpen by remember { mutableStateOf(false) }
     val isConnected = selectedDevice != null && selectedDevice in devices
     val readiness = resolveAgentReadiness(
         deviceConnected = (selectedMode != AgentTaskMode.EXECUTE && !readDeviceEvidence) || isConnected,
@@ -348,7 +292,7 @@ fun AiAgentScreen(
                     if (!focused) {
                         DesktopNotifier.notify(
                             caption = "QADB · AI Agent",
-                            message = l10n("任务正在等待你的确认", "A task is waiting for your confirmation")
+                            message = tr("ai_agent.a_task_is_waiting_for_your_confirmation")
                         )
                     }
                 } else if (wasRunning && !awaitingConfirmation) {
@@ -356,13 +300,13 @@ fun AiAgentScreen(
                         AgentRunPhase.COMPLETED -> if (!focused) {
                             DesktopNotifier.notify(
                                 caption = "QADB · AI Agent",
-                                message = l10n("任务已结束，请核对设备结果", "Task ended; check the device outcome")
+                                message = tr("ai_agent.task_ended_check_the_device_outcome")
                             )
                         }
                         AgentRunPhase.FAILED -> if (!focused) {
                             DesktopNotifier.notify(
                                 caption = "QADB · AI Agent",
-                                message = l10n("任务执行失败", "Task failed"),
+                                message = tr("ai_agent.task_failed"),
                                 isError = true
                             )
                         }
@@ -417,7 +361,7 @@ fun AiAgentScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(QadbTokens.bg1)
+            .background(AgentCanvas)
             .onPreviewKeyEvent { event ->
                 // Escape aborts a running task regardless of which descendant holds focus.
                 if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && taskState.isRunning) {
@@ -428,13 +372,13 @@ fun AiAgentScreen(
                 }
             }
     ) {
-        AgentTopStatusBar(
-            selectedDevice = selectedDevice,
-            displayName = selectedDevice?.let(deviceNames::get),
-            deviceInfo = deviceInfo,
-            centerInfo = centerInfo,
-            connected = isConnected,
-            running = taskState.isRunning
+        AgentWorkspaceHeader(
+            onHistory = { viewModel.refreshSessionHistory(); showHistoryDialog = true },
+            onNewTask = {
+                if (taskState.messages.any { it.role != AgentMessageRole.SYSTEM }) showNewTaskDialog = true
+                else { viewModel.newTask(); continuationParent = null; priorOutcomeChecked = false }
+            },
+            onPreview = { devicePreviewOpen = !devicePreviewOpen }
         )
 
         if (taskState.stopOutcome == AgentStopOutcome.UNCONFIRMED) {
@@ -445,30 +389,30 @@ fun AiAgentScreen(
                 Text(
                     text = externalStopCheckMessage
                         ?.takeIf { it.first == taskState.publicActivity.activeRunId }?.second
-                        ?: l10n("远端停止未确认；此设备暂不能启动新任务。", "Remote stop is unconfirmed; this device remains blocked."),
+                        ?: tr("ai_agent.remote_stop_is_unconfirmed_this_device_remains"),
                     color = QadbTokens.warningText,
                     modifier = Modifier.weight(1f)
                 )
                 taskState.publicActivity.activeRunId?.let { runId ->
                     Row {
                         TextButton(onClick = { viewModel.recheckExternalStop(runId) }) {
-                            Text(l10n("重新核查", "Recheck"))
+                            Text(tr("ai_agent.recheck"))
                         }
                         TextButton(onClick = { viewModel.forceReleaseExternalBlock(runId) }) {
-                            Text(l10n("强制解除", "Force Release"))
+                            Text(tr("ai_agent.force_release"))
                         }
                     }
                 }
             }
         } else if (taskState.stopOutcome == AgentStopOutcome.REQUESTED) {
             Text(
-                text = l10n("停止请求已发出，正在等待执行器确认…", "Stop requested; waiting for the runner…"),
+                text = tr("ai_agent.stop_requested_waiting_for_the_runner"),
                 color = QadbTokens.infoText,
                 modifier = Modifier.fillMaxWidth().background(QadbTokens.infoContainer).padding(12.dp)
             )
         } else if (taskState.phase == AgentRunPhase.COMPLETED) {
             Text(
-                text = if (taskState.needsUser) l10n("任务需要你接管；继续前须重新观察设备。", "Task needs your help; capture a fresh observation before continuing.") else l10n("执行已结束；请在设备上核对最终效果。", "Execution ended; check the final outcome on the device."),
+                text = if (taskState.needsUser) tr("ai_agent.task_needs_your_help_capture_a_fresh") else tr("ai_agent.execution_ended_check_the_final_outcome_on"),
                 color = QadbTokens.textSecondary,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
             )
@@ -481,13 +425,7 @@ fun AiAgentScreen(
         ) {
             val layout = agentScreenLayout(maxWidth.value)
             val panelWidth = devicePanelWidth(maxWidth.value)
-            LaunchedEffect(layout) {
-                if (layout == AgentScreenLayout.SINGLE_COLUMN) {
-                    devicePanelCollapsed = false
-                } else {
-                    showNarrowDevicePanel = false
-                }
-            }
+
 
             Row(modifier = Modifier.fillMaxSize()) {
                 Column(
@@ -529,7 +467,7 @@ fun AiAgentScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                l10n("新执行段 · 原设备：${parent.deviceId}。先核对上段效果，再描述下一步；旧动作不会重放。", "New segment · Device: ${parent.deviceId}. Check the prior outcome, then describe the next step. Old actions are not replayed."),
+                                tr("ai_agent.new_segment_device_check_the_prior_outcome", parent.deviceId),
                                 color = QadbTokens.textSecondary,
                                 fontSize = 12.sp,
                                 modifier = Modifier.weight(1f)
@@ -538,80 +476,51 @@ fun AiAgentScreen(
                                 continuationParent = null
                                 priorOutcomeChecked = false
                             }) {
-                                Text(l10n("取消继续", "Cancel continuation"))
+                                Text(tr("ai_agent.cancel_continuation"))
                             }
                         }
                         if (!priorOutcomeChecked) {
                             TextButton(onClick = { priorOutcomeChecked = true }) {
-                                Text(l10n("我已在设备上核对上段效果", "I checked the previous outcome on the device"))
+                                Text(tr("ai_agent.i_checked_the_previous_outcome_on_the"))
                             }
                         }
                     }
-                    AgentComposer(
+                    AgentWorkspaceComposer(
                         prompt = prompt,
                         onPromptChange = { prompt = it },
-                        selectedMode = selectedMode,
-                        hasPriorTask = taskState.messages.any { it.role == AgentMessageRole.USER },
-                        linkedContinuation = continuationParent != null,
-                        onModeChange = {
-                            selectedMode = it
-                            if (it != AgentTaskMode.EXECUTE) {
-                                continuationParent = null
-                                priorOutcomeChecked = false
-                            } else {
-                                readDeviceEvidence = false
-                            }
-                        },
-                        approvalPolicy = approvalPolicy,
-                        readDeviceEvidence = readDeviceEvidence,
-                        onReadDeviceEvidenceChange = { readDeviceEvidence = it },
+                        connected = isConnected,
+                        deviceLabel = if (isConnected) (selectedDevice?.let(deviceNames::get) ?: selectedDevice.orEmpty()) + if (selectedDevice?.contains(":") == true) " · Wi-Fi" else " · USB" else tr("ai_agent.no_device_connected"),
+                        modelLabel = if (externalEngineSelected) "Artemis" else modelConfig.model.ifBlank { tr("ai_agent.configure_model") },
                         canSend = canSend,
                         running = taskState.isRunning,
-                        readiness = readiness,
-                        modelConfigured = if (selectedMode == AgentTaskMode.EXECUTE) modelConfigured else advisoryReady,
-                        externalEngineSelected = selectedMode == AgentTaskMode.EXECUTE && externalEngineSelected,
-                        authorizedPackages = taskState.authorizedPackages,
-                        totalTokens = taskState.usage.totalTokens,
+                        setupRequired = readiness != AgentReadiness.READY && readiness != AgentReadiness.CHECKING,
                         onSend = { submit(prompt) },
-                        onNewTask = {
-                            if (taskState.messages.any { it.role != AgentMessageRole.SYSTEM }) {
-                                showNewTaskDialog = true
-                            } else {
-                                viewModel.newTask()
-                                continuationParent = null
-                                priorOutcomeChecked = false
-                            }
-                        },
                         onCancel = viewModel::cancelTask,
-                        onHistory = {
-                            viewModel.refreshSessionHistory()
-                            showHistoryDialog = true
+                        onDevices = onOpenDevices,
+                        onModel = { if (externalEngineSelected) onOpenSettings() else showModelDialog = true },
+                        onNewTask = {
+                            if (taskState.messages.any { it.role != AgentMessageRole.SYSTEM }) showNewTaskDialog = true
+                            else { viewModel.newTask(); continuationParent = null; priorOutcomeChecked = false }
                         },
-                        onOpenSettings = {
-                            if (selectedMode != AgentTaskMode.EXECUTE || externalEngineSelected) onOpenSettings() else showModelDialog = true
-                        },
-                        onOpenEngineSettings = onOpenSettings,
-                        onOpenDevices = onOpenDevices,
-                        onQuickRecognize = {
-                            selectedMode = AgentTaskMode.EXECUTE
-                            prompt = recognizePrompt
-                        }
+                        onHistory = { viewModel.refreshSessionHistory(); showHistoryDialog = true },
+                        onSettings = onOpenSettings,
+                        onInspect = { prompt = recognizePrompt }
                     )
                 }
 
-                if (layout == AgentScreenLayout.PERMANENT_DEVICE_PANEL && !devicePanelCollapsed) {
+                if (layout == AgentScreenLayout.PERMANENT_DEVICE_PANEL && devicePreviewOpen) {
                     DevicePreviewPanel(
                         screenshot = taskState.latestScreenshot,
                         pageSignature = taskState.deviceState?.pageSignature?.value,
                         pageChanged = taskState.pageDiff?.changed,
-                        totalTokens = taskState.usage.totalTokens,
+                        totalTokens = taskState.usage.totalTokens.takeIf { taskState.usage.isKnown },
                         lastRequestUsage = taskState.lastRequestUsage,
                         contextWindowTokens = contextWindowTokens,
                         compactionCount = taskState.compactionCount,
                         lastObservedAtMs = taskState.deviceState?.capturedAt,
                         reduceMotion = reduceMotion,
                         running = taskState.isRunning,
-                        onCollapse = { devicePanelCollapsed = true },
+                        onCollapse = { devicePreviewOpen = false },
                         modifier = Modifier
                             .width(panelWidth)
                             .fillMaxHeight()
@@ -619,7 +528,7 @@ fun AiAgentScreen(
                 }
             }
 
-            if (layout == AgentScreenLayout.OVERLAY_DEVICE_PANEL && !devicePanelCollapsed) {
+            if (layout == AgentScreenLayout.OVERLAY_DEVICE_PANEL && devicePreviewOpen) {
                 Surface(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
@@ -633,20 +542,20 @@ fun AiAgentScreen(
                         screenshot = taskState.latestScreenshot,
                         pageSignature = taskState.deviceState?.pageSignature?.value,
                         pageChanged = taskState.pageDiff?.changed,
-                        totalTokens = taskState.usage.totalTokens,
+                        totalTokens = taskState.usage.totalTokens.takeIf { taskState.usage.isKnown },
                         lastRequestUsage = taskState.lastRequestUsage,
                         contextWindowTokens = contextWindowTokens,
                         compactionCount = taskState.compactionCount,
                         lastObservedAtMs = taskState.deviceState?.capturedAt,
                         reduceMotion = reduceMotion,
                         running = taskState.isRunning,
-                        onCollapse = { devicePanelCollapsed = true },
+                        onCollapse = { devicePreviewOpen = false },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
 
-            if (layout == AgentScreenLayout.SINGLE_COLUMN && showNarrowDevicePanel) {
+            if (layout == AgentScreenLayout.SINGLE_COLUMN && devicePreviewOpen) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = QadbTokens.bg1
@@ -655,67 +564,19 @@ fun AiAgentScreen(
                         screenshot = taskState.latestScreenshot,
                         pageSignature = taskState.deviceState?.pageSignature?.value,
                         pageChanged = taskState.pageDiff?.changed,
-                        totalTokens = taskState.usage.totalTokens,
+                        totalTokens = taskState.usage.totalTokens.takeIf { taskState.usage.isKnown },
                         lastRequestUsage = taskState.lastRequestUsage,
                         contextWindowTokens = contextWindowTokens,
                         compactionCount = taskState.compactionCount,
                         lastObservedAtMs = taskState.deviceState?.capturedAt,
                         reduceMotion = reduceMotion,
                         running = taskState.isRunning,
-                        onCollapse = { showNarrowDevicePanel = false },
+                        onCollapse = { devicePreviewOpen = false },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
 
-            if (layout == AgentScreenLayout.SINGLE_COLUMN && !showNarrowDevicePanel) {
-                Surface(
-                    onClick = { showNarrowDevicePanel = true },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-                        .semantics { contentDescription = l10n("查看设备画面与证据", "View device frame and evidence") },
-                    shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                    color = QadbTokens.bg2,
-                    border = BorderStroke(1.dp, QadbTokens.border)
-                ) {
-                    Text(
-                        l10n("设备画面", "Device"),
-                        color = QadbTokens.textPrimary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
-            }
-
-            if (layout != AgentScreenLayout.SINGLE_COLUMN && devicePanelCollapsed) {
-                val expandPanelDesc = stringResource(Res.string.agent_expand_panel)
-                Surface(
-                    onClick = { devicePanelCollapsed = false },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
-                        .semantics { contentDescription = expandPanelDesc },
-                    shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                    color = QadbTokens.bg1,
-                    border = BorderStroke(1.dp, QadbTokens.border)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = IconParkIcons.ChevronLeft,
-                            contentDescription = null,
-                            tint = QadbTokens.textSecondary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = expandPanelDesc,
-                            color = QadbTokens.textSecondary,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-            }
         }
     }
 
@@ -737,17 +598,14 @@ fun AiAgentScreen(
             onDismissRequest = { showNewTaskDialog = false },
             title = {
                 Text(
-                    text = l10n("开始新会话？", "Start a new session?"),
+                    text = tr("ai_agent.start_a_new_session"),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
             },
             text = {
                 Text(
-                    text = l10n(
-                        "当前对话会清空；已保存的任务历史仍可查看。",
-                        "The current conversation will be cleared. Saved task history remains available."
-                    ),
+                    text = tr("ai_agent.the_current_conversation_will_be_cleared_saved"),
                     style = TextStyle(fontSize = 13.sp, lineHeight = 20.sp)
                 )
             },
@@ -758,12 +616,12 @@ fun AiAgentScreen(
                     continuationParent = null
                     priorOutcomeChecked = false
                 }) {
-                    Text(l10n("清空并开始", "Clear and start"), color = QadbTokens.danger)
+                    Text(tr("ai_agent.clear_and_start"), color = QadbTokens.danger)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewTaskDialog = false }) {
-                    Text(l10n("取消", "Cancel"))
+                    Text(tr("ai_agent.cancel"))
                 }
             }
         )
@@ -817,9 +675,9 @@ private fun AgentHistoryDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (selected != null) {
-                    TextButton(onClick = { selectedRunId = null }) { Text(l10n("返回", "Back")) }
+                    TextButton(onClick = { selectedRunId = null }) { Text(tr("ai_agent.back")) }
                 }
-                Text(l10n("任务历史", "Task history"), fontWeight = FontWeight.SemiBold)
+                Text(tr("ai_agent.task_history"), fontWeight = FontWeight.SemiBold)
             }
         },
         text = {
@@ -836,7 +694,7 @@ private fun AgentHistoryDialog(
                         decorationBox = { inner ->
                             Box {
                                 if (search.isEmpty()) Text(
-                                    l10n("搜索标题或设备", "Search title or device"),
+                                    tr("ai_agent.search_title_or_device"),
                                     color = QadbTokens.textSecondary,
                                     fontSize = 14.sp
                                 )
@@ -857,7 +715,7 @@ private fun AgentHistoryDialog(
                                     Text(record.title, color = QadbTokens.textPrimary, maxLines = 1,
                                         overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
                                     Text(
-                                        "${formatClockTime(record.startedAtMs)} · ${record.deviceId.ifBlank { l10n("未访问设备", "No device access") }} · ${historyStatusLabel(record)}",
+                                        "${formatClockTime(record.startedAtMs)} · ${record.deviceId.ifBlank { tr("ai_agent.no_device_access") }} · ${historyStatusLabel(record)}",
                                         color = QadbTokens.textSecondary, fontSize = 12.sp
                                     )
                                 }
@@ -867,7 +725,7 @@ private fun AgentHistoryDialog(
                 } else {
                     Text(selected.title, color = QadbTokens.textPrimary, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "${selected.deviceId.ifBlank { l10n("未访问设备", "No device access") }} · ${historyStatusLabel(selected)}",
+                        "${selected.deviceId.ifBlank { tr("ai_agent.no_device_access") }} · ${historyStatusLabel(selected)}",
                         color = QadbTokens.textSecondary, fontSize = 12.sp
                     )
                     Spacer(Modifier.height(10.dp))
@@ -883,11 +741,11 @@ private fun AgentHistoryDialog(
                         }
                     }
                     Text(
-                        l10n("仅展示公开活动摘要；查看历史不会恢复设备操作。", "Public activity only; viewing history never resumes device actions."),
+                        tr("ai_agent.public_activity_only_viewing_history_never_resumes"),
                         color = QadbTokens.textSecondary, fontSize = 11.sp
                     )
                     selected.parentRunId?.let {
-                        Text(l10n("关联上一个执行段", "Linked to a previous segment"),
+                        Text(tr("ai_agent.linked_to_a_previous_segment"),
                             color = QadbTokens.textSecondary, fontSize = 11.sp)
                     }
                     if (canContinue && selected.finishedAtMs != null && selected.deviceId.isNotBlank() &&
@@ -896,16 +754,16 @@ private fun AgentHistoryDialog(
                         selected.stopOutcome != AgentStopOutcome.REQUESTED
                     ) {
                         TextButton(onClick = { onContinue(selected) }) {
-                            Text(l10n("创建新执行段", "Create new segment"))
+                            Text(tr("ai_agent.create_new_segment"))
                         }
                     }
                     if (selected.stopOutcome == AgentStopOutcome.UNCONFIRMED) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { onRecheck(selected.runId) }) {
-                                Text(l10n("重新核查所属会话与执行器", "Recheck owned session and worker"))
+                                Text(tr("ai_agent.recheck_owned_session_and_worker"))
                             }
                             TextButton(onClick = { onForceRelease(selected.runId) }) {
-                                Text(l10n("强制解除占用", "Force release device"))
+                                Text(tr("ai_agent.force_release_device"))
                             }
                         }
                         checkMessage?.takeIf { it.first == selected.runId }?.let {
@@ -918,23 +776,20 @@ private fun AgentHistoryDialog(
                         records.none { it.parentRunId == selected.runId }
                     ) {
                         TextButton(onClick = { deleteRunId = selected.runId }) {
-                            Text(l10n("删除这条历史", "Delete this history record"))
+                            Text(tr("ai_agent.delete_this_history_record"))
                         }
                     }
                     deleteMessage?.let { Text(it, color = QadbTokens.warningText, fontSize = 12.sp) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(l10n("关闭", "Close")) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("ai_agent.close")) } }
     )
     if (deleteRunId != null) {
         AlertDialog(
             onDismissRequest = { deleteRunId = null },
-            title = { Text(l10n("删除任务历史", "Delete task history")) },
-            text = { Text(l10n(
-                "只删除这条历史的标题和公开活动摘要。独立审计日志与指标仍保留；历史未保存截图。此操作不可撤销。",
-                "Only this history title and public activity summary will be deleted. Separate audit logs and metrics remain; history stores no screenshots. This cannot be undone."
-            )) },
+            title = { Text(tr("ai_agent.delete_task_history")) },
+            text = { Text(tr("ai_agent.only_this_history_title_and_public_activity")) },
             confirmButton = {
                 TextButton(onClick = {
                     val runId = deleteRunId ?: return@TextButton
@@ -944,16 +799,13 @@ private fun AgentHistoryDialog(
                             selectedRunId = null
                             deleteMessage = null
                         } else {
-                            deleteMessage = l10n(
-                                "这条历史仍在运行、停止未确认或被后续执行段引用，未删除。",
-                                "This record is active, has an unconfirmed stop, or is linked by a later segment. It was not deleted."
-                            )
+                            deleteMessage = tr("ai_agent.this_record_is_active_has_an_unconfirmed")
                         }
                     }
-                }) { Text(l10n("删除", "Delete")) }
+                }) { Text(tr("ai_agent.delete")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteRunId = null }) { Text(l10n("取消", "Cancel")) }
+                TextButton(onClick = { deleteRunId = null }) { Text(tr("ai_agent.cancel")) }
             }
         )
     }
@@ -961,182 +813,29 @@ private fun AgentHistoryDialog(
 
 @Composable
 private fun historyStatusLabel(record: AgentSessionHistoryRecord): String = when {
-    record.stopOutcome == AgentStopOutcome.UNCONFIRMED -> l10n("远端停止未确认", "Remote stop unconfirmed")
-    record.finishedAtMs == null -> l10n("运行中断，未自动继续", "Interrupted; not resumed")
-    record.needsUser -> l10n("需要接管", "Needs user")
+    record.stopOutcome == AgentStopOutcome.UNCONFIRMED -> tr("ai_agent.remote_stop_unconfirmed")
+    record.finishedAtMs == null -> tr("ai_agent.interrupted_not_resumed")
+    record.needsUser -> tr("ai_agent.needs_user")
+    record.outcome == AgentTaskOutcome.ADVISORY_COMPLETED -> tr("ai_agent.response_generated_no_device_action")
     record.outcome == AgentTaskOutcome.VERIFIED_SUCCESS -> when (record.verificationLevel) {
-        AgentVerificationLevel.DETERMINISTIC -> l10n("系统状态已验证完成", "System state verified")
-        AgentVerificationLevel.VISUAL -> l10n("根据画面确认完成", "Visual state verified")
-        AgentVerificationLevel.HUMAN_CONFIRMED -> l10n("人工已确认完成", "Human confirmed")
-        else -> l10n("已验证完成", "Verified success")
+        AgentVerificationLevel.DETERMINISTIC -> tr("ai_agent.system_state_verified")
+        AgentVerificationLevel.VISUAL -> tr("ai_agent.visual_state_verified")
+        AgentVerificationLevel.HUMAN_CONFIRMED -> tr("ai_agent.human_confirmed")
+        else -> tr("ai_agent.verified_success")
     }
-    record.outcome == AgentTaskOutcome.ENGINE_FINISHED -> l10n("执行结束 · 结果待核实", "Finished · Outcome unverified")
-    record.outcome == AgentTaskOutcome.PARTIAL -> l10n("部分完成", "Partial")
-    record.outcome == AgentTaskOutcome.NEEDS_USER -> l10n("需要接管", "Needs user")
-    record.phase == AgentRunPhase.COMPLETED -> l10n("结果待核实", "Outcome unverified")
-    record.phase == AgentRunPhase.CANCELLED -> l10n("已停止", "Stopped")
-    record.phase == AgentRunPhase.FAILED -> l10n("失败", "Failed")
-    else -> l10n("状态待核实", "Status unverified")
+    record.outcome == AgentTaskOutcome.ENGINE_FINISHED -> tr("ai_agent.finished_outcome_unverified")
+    record.outcome == AgentTaskOutcome.PARTIAL -> tr("ai_agent.partial")
+    record.outcome == AgentTaskOutcome.NEEDS_USER -> tr("ai_agent.needs_user")
+    record.phase == AgentRunPhase.COMPLETED -> tr("ai_agent.outcome_unverified")
+    record.phase == AgentRunPhase.CANCELLED -> tr("ai_agent.stopped")
+    record.phase == AgentRunPhase.FAILED -> tr("ai_agent.failed")
+    else -> tr("ai_agent.status_unverified")
 }
 
 private fun devicePanelWidth(widthDp: Float): Dp =
     if (widthDp >= 1280f) 400.dp else 320.dp
 
 // ============ Top device status bar (44dp full width) ============
-
-@Composable
-private fun AgentTopStatusBar(
-    selectedDevice: String?,
-    displayName: String?,
-    deviceInfo: DeviceInfoData?,
-    centerInfo: DeviceCenterInfoData?,
-    connected: Boolean,
-    running: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val deviceName = displayName.orEmpty().ifBlank {
-        deviceInfo?.deviceModel.orEmpty().ifBlank { selectedDevice ?: stringResource(Res.string.agent_no_device) }
-    }
-    val androidVersion = deviceInfo?.androidVersion.orEmpty()
-    val apiLevel = deviceInfo?.sdkVersion.orEmpty()
-    val androidText = if (androidVersion.isBlank()) {
-        stringResource(Res.string.agent_topbar_android_unknown)
-    } else {
-        stringResource(Res.string.agent_topbar_android, androidVersion, apiLevel.ifBlank { "--" })
-    }
-    val battery = centerInfo?.batteryLevel.orEmpty().ifBlank { "--" }
-    val isWifi = selectedDevice?.contains(":") == true ||
-        selectedDevice?.contains("_adb-tls") == true ||
-        deviceInfo?.ipAddress?.isNotBlank() == true
-    val connectionText = stringResource(if (isWifi) Res.string.wireless_connection else Res.string.usb_connection)
-    val adbText = stringResource(if (connected) Res.string.agent_connected else Res.string.agent_disconnected)
-
-    FramedStateSurface(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp)
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (connected) QadbTokens.success else QadbTokens.warning)
-                )
-                Text(
-                    text = deviceName,
-                    color = QadbTokens.textPrimary,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                TopBarDivider()
-                Text(
-                    text = androidText,
-                    color = QadbTokens.textSecondary,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.5.sp
-                )
-                TopBarDivider()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isWifi) IconParkIcons.Wifi else IconParkIcons.Usb,
-                        contentDescription = null,
-                        tint = QadbTokens.textMuted,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = connectionText,
-                        color = QadbTokens.textSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-                TopBarDivider()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = IconParkIcons.BatteryFull,
-                        contentDescription = null,
-                        tint = QadbTokens.textMuted,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Text(
-                        text = "$battery%",
-                        fontFamily = FontFamily.Monospace,
-                        color = QadbTokens.textSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(UiTokens.BadgeRadius))
-                        .background(
-                            if (running) QadbTokens.brand.copy(alpha = 0.12f)
-                            else if (connected) QadbTokens.success.copy(alpha = 0.12f)
-                            else QadbTokens.warning.copy(alpha = 0.12f)
-                        )
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(5.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (running) QadbTokens.brand
-                                    else if (connected) QadbTokens.success
-                                    else QadbTokens.warning
-                                )
-                        )
-                        Text(
-                            text = if (running) l10n("任务执行中", "Running") else if (connected) l10n("就绪", "Ready") else l10n("未连接", "Disconnected"),
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (running) QadbTokens.brand else if (connected) QadbTokens.success else QadbTokens.warning
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TopBarDivider() {
-    Box(
-        Modifier
-            .width(1.dp)
-            .height(14.dp)
-            .background(QadbTokens.border)
-    )
-}
-
-// ============ Main conversation area ============
 
 @Composable
 private fun AgentConversation(
@@ -1158,6 +857,10 @@ private fun AgentConversation(
     onConfirmStop: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (shouldShowAgentGuide(messages) && errorMessage == null && pendingConfirmation == null) {
+        AgentWorkspaceWelcome(onPrompt = onQuickPrompt, modifier = modifier.fillMaxSize())
+        return
+    }
     val listState = rememberLazyListState()
     val activeRun = publicActivity.activeRun
     val followThresholdPx = with(LocalDensity.current) { 64.dp.roundToPx() }
@@ -1244,13 +947,8 @@ private fun AgentConversation(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        AgentGuideHero(
-                            selectedMode = selectedMode,
-                            readiness = readiness,
-                            canSubmit = canSubmitQuickPrompt,
-                            onPrompt = onQuickPrompt,
-                            modifier = Modifier.widthIn(max = 680.dp)
-                        )
+                        AgentWorkspaceWelcome(onPrompt = onQuickPrompt,
+                            modifier = Modifier.widthIn(max = 760.dp))
                     }
                     is AgentConversationItem.Message -> Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -1459,11 +1157,11 @@ private fun AgentCopyChip(text: String) {
             }
             .padding(horizontal = 4.dp, vertical = 2.dp)
             .semantics {
-                contentDescription = if (copied) l10n("已复制", "Copied") else l10n("复制回复", "Copy reply")
+                contentDescription = if (copied) tr("ai_agent.copied") else tr("ai_agent.copy_reply")
             }
     ) {
         Text(
-            text = if (copied) l10n("已复制", "Copied") else l10n("复制", "Copy"),
+            text = if (copied) tr("ai_agent.copied") else tr("ai_agent.copy"),
             fontSize = 11.sp,
             color = if (copied) QadbTokens.success else QadbTokens.textSecondary
         )
@@ -1479,286 +1177,6 @@ private fun AgentStreamingResponse(text: String) {
 }
 
 // ============ Onboarding and quick prompts ============
-
-@Composable
-private fun AgentGuideHeroIcon() {
-    Box(
-        modifier = Modifier
-            .size(52.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        QadbTokens.ai.copy(alpha = 0.18f),
-                        QadbTokens.brand.copy(alpha = 0.12f)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.linearGradient(
-                    colors = listOf(
-                        QadbTokens.ai.copy(alpha = 0.5f),
-                        QadbTokens.brand.copy(alpha = 0.3f)
-                    )
-                ),
-                RoundedCornerShape(16.dp)
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        AiAgentBrandIcon(
-            contentDescription = null,
-            modifier = Modifier.size(38.dp)
-        )
-    }
-}
-
-@Composable
-private fun AgentGuideHero(
-    selectedMode: AgentTaskMode,
-    readiness: AgentReadiness,
-    canSubmit: (String) -> Boolean,
-    onPrompt: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val quickScenarios = listOf(
-        ScenarioCardSpec(
-            title = l10n("屏幕视觉速识", "Screen Vision"),
-            desc = l10n("截屏并识别当前画面的文字与控件节点", "Capture screen & recognize text and UI elements"),
-            prompt = stringResource(Res.string.agent_prompt_recognize),
-            icon = IconParkIcons.Camera,
-            accentColor = QadbTokens.ai
-        ),
-        ScenarioCardSpec(
-            title = l10n("自动导航设置", "Navigate Settings"),
-            desc = l10n("打开 Android 设置并定位到目标选项", "Open Android system settings & navigate to options"),
-            prompt = stringResource(Res.string.agent_prompt_settings),
-            icon = IconParkIcons.Setting,
-            accentColor = QadbTokens.success
-        )
-    )
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = QadbTokens.bg1,
-        border = BorderStroke(1.dp, QadbTokens.border)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            AgentGuideHeroIcon()
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = if (selectedMode == AgentTaskMode.EXECUTE) l10n("你想让这台设备完成什么？", "What should this device do?")
-                        else l10n("你想了解或规划什么？", "What would you like to ask or plan?"),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = QadbTokens.textPrimary
-                )
-                Text(
-                    text = if (selectedMode == AgentTaskMode.EXECUTE) l10n(
-                        "根据当前设备画面逐步操作；敏感动作需要确认。",
-                        "Works step by step from the current screen; sensitive actions need approval."
-                    ) else l10n(
-                        "仅使用你的输入文本，不读取或操作设备。",
-                        "Uses only your text; does not read or operate the device."
-                    ),
-                    color = QadbTokens.textSecondary,
-                    fontSize = 12.5.sp
-                )
-            }
-
-            if (selectedMode == AgentTaskMode.EXECUTE) AgentOnboardingSteps(readiness = readiness)
-
-            // Examples are limited to capabilities the screenshot engine can currently perform.
-            if (selectedMode == AgentTaskMode.EXECUTE) Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ScenarioCardItem(
-                        spec = quickScenarios[0],
-                        enabled = canSubmit(quickScenarios[0].prompt),
-                        onClick = { onPrompt(quickScenarios[0].prompt) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ScenarioCardItem(
-                        spec = quickScenarios[1],
-                        enabled = canSubmit(quickScenarios[1].prompt),
-                        onClick = { onPrompt(quickScenarios[1].prompt) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AgentOnboardingSteps(readiness: AgentReadiness) {
-    val steps = listOf(
-        l10n("连接设备", "Connect device"),
-        l10n("配置视觉模型", "Configure vision model"),
-        l10n("测试连接", "Test connection"),
-        l10n("发送第一条指令", "Send first instruction")
-    )
-    val activeStep = when (readiness) {
-        AgentReadiness.DEVICE_REQUIRED -> 0
-        AgentReadiness.MODEL_REQUIRED -> 1
-        AgentReadiness.MODEL_TEST_REQUIRED,
-        AgentReadiness.ARTEMIS_REQUIRED,
-        AgentReadiness.BRIDGE_REQUIRED,
-        AgentReadiness.ENGINE_UNAVAILABLE,
-        AgentReadiness.CHECKING -> 2
-        AgentReadiness.READY -> 3
-    }
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        steps.forEachIndexed { index, label ->
-            val completed = index < activeStep
-            val active = index == activeStep
-            Surface(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                color = when {
-                    completed -> QadbTokens.success.copy(alpha = 0.10f)
-                    active -> QadbTokens.brand.copy(alpha = 0.10f)
-                    else -> QadbTokens.bg2
-                },
-                border = BorderStroke(
-                    1.dp,
-                    when {
-                        completed -> QadbTokens.success.copy(alpha = 0.35f)
-                        active -> QadbTokens.brand.copy(alpha = 0.40f)
-                        else -> QadbTokens.border
-                    }
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (completed) "✓" else "${index + 1}",
-                        color = if (completed) QadbTokens.success else if (active) QadbTokens.brand else QadbTokens.textSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = label,
-                        color = if (active || completed) QadbTokens.textPrimary else QadbTokens.textSecondary,
-                        fontSize = 10.5.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-    }
-}
-
-private data class ScenarioCardSpec(
-    val title: String,
-    val desc: String,
-    val prompt: String,
-    val icon: ImageVector,
-    val accentColor: Color
-)
-
-@Composable
-private fun ScenarioCardItem(
-    spec: ScenarioCardSpec,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled,
-                onClick = onClick
-            ),
-        shape = RoundedCornerShape(12.dp),
-        color = if (isHovered && enabled) spec.accentColor.copy(alpha = 0.08f) else QadbTokens.bg2,
-        border = BorderStroke(
-            1.dp,
-            if (isHovered && enabled) spec.accentColor.copy(alpha = 0.45f) else QadbTokens.border
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(UiTokens.RadiusSmall))
-                    .background(spec.accentColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = spec.icon,
-                    contentDescription = null,
-                    tint = if (enabled) spec.accentColor else QadbTokens.textSecondary,
-                    modifier = Modifier.size(17.dp)
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = spec.title,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
-                    color = if (enabled) QadbTokens.textPrimary else QadbTokens.textSecondary
-                )
-                Text(
-                    text = spec.desc,
-                    fontSize = 11.5.sp,
-                    color = QadbTokens.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Icon(
-                imageVector = IconParkIcons.Right,
-                contentDescription = null,
-                tint = if (isHovered && enabled) spec.accentColor else Color.Transparent,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-    }
-}
-
-// ============ Task run card (reasoning timeline, tool calls, and progress) ============
 
 private data class ToolCallPresentation(
     val key: String,
@@ -2118,10 +1536,7 @@ private fun AgentActivityProgressCard(
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = if (metrics.deviceActionLimit > 0) {
-                        l10n(
-                            "步骤 %1\$d/%2\$d · 完成 %3\$d",
-                            "Steps %1\$d/%2\$d · %3\$d done"
-                        ).format(metrics.deviceActions, metrics.deviceActionLimit, doneCount)
+                        tr("ai_agent.steps_1_d_2_d_3_d").format(metrics.deviceActions, metrics.deviceActionLimit, doneCount)
                     } else {
                         stringResource(Res.string.agent_activity_steps_done, steps.size, doneCount)
                     },
@@ -2155,7 +1570,7 @@ private fun AgentActivityProgressCard(
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 Text(
-                    text = stringResource(
+                    text = if (!metrics.tokenUsageKnown) tr("ai_agent.token_usage_unknown") else stringResource(
                         Res.string.agent_activity_budget_tokens,
                         metrics.promptTokens,
                         metrics.completionTokens,
@@ -2277,10 +1692,7 @@ private fun AgentRunFailureCard(
         append(publicFailureLabel(failure))
         appendLine()
         appendLine(
-            l10n(
-                "阶段 ${publicFailureStageLabel(failure)} · 子系统 ${publicFailureSubsystemLabel(failure)} · 代码 ${failure.code.name.lowercase()}",
-                "Stage ${publicFailureStageLabel(failure)} · subsystem ${publicFailureSubsystemLabel(failure)} · code ${failure.code.name.lowercase()}"
-            )
+            tr("ai_agent.stage_subsystem_code", publicFailureStageLabel(failure), publicFailureSubsystemLabel(failure), failure.code.name.lowercase())
         )
         failure.technicalDetail?.takeIf { it.isNotBlank() }?.let { appendLine(it) }
     }
@@ -2313,10 +1725,7 @@ private fun AgentRunFailureCard(
                 )
             }
             Text(
-                text = l10n(
-                    "阶段 ${publicFailureStageLabel(failure)} · 子系统 ${publicFailureSubsystemLabel(failure)} · 代码 ${failure.code.name.lowercase()}",
-                    "Stage ${publicFailureStageLabel(failure)} · subsystem ${publicFailureSubsystemLabel(failure)} · code ${failure.code.name.lowercase()}"
-                ),
+                text = tr("ai_agent.stage_subsystem_code", publicFailureStageLabel(failure), publicFailureSubsystemLabel(failure), failure.code.name.lowercase()),
                 color = QadbTokens.dangerText.copy(alpha = 0.85f),
                 fontSize = UiTokens.TextCaption
             )
@@ -2348,7 +1757,7 @@ private fun AgentRunFailureCard(
                             copied = true
                         }
                     ) {
-                        Text(if (copied) l10n("已复制", "Copied") else l10n("复制详情", "Copy details"))
+                        Text(if (copied) tr("ai_agent.copied") else tr("ai_agent.copy_details"))
                     }
                 }
             }
@@ -2379,18 +1788,18 @@ private fun AgentInlineConfirmationCard(
     ) {
         stringResource(Res.string.agent_confirm_send)
     } else {
-        l10n("允许一次", "Allow once")
+        tr("ai_agent.allow_once")
     }
     val impact = when (val action = step.action) {
-        is AgentAction.ClearAppData -> l10n("将清除 ${action.packageName} 的应用数据。", "Will clear app data for ${action.packageName}.")
-        is AgentAction.UninstallPackage -> l10n("将卸载 ${action.packageName}。", "Will uninstall ${action.packageName}.")
+        is AgentAction.ClearAppData -> tr("ai_agent.will_clear_app_data_for", action.packageName)
+        is AgentAction.UninstallPackage -> tr("ai_agent.will_uninstall", action.packageName)
         is AgentAction.ExternalApproval -> when (action.actionKind) {
-            "manage_app_clear", "manage_app_clear_data" -> l10n("将清除目标应用数据。", "Will clear data for the target app.")
-            "manage_app_uninstall" -> l10n("将卸载目标应用。", "Will uninstall the target app.")
-            "manage_app_stop", "manage_app_force_stop" -> l10n("将停止目标应用。", "Will stop the target app.")
-            else -> l10n("将执行所示设备操作。", "Will perform the shown device action.")
+            "manage_app_clear", "manage_app_clear_data" -> tr("ai_agent.will_clear_data_for_the_target_app")
+            "manage_app_uninstall" -> tr("ai_agent.will_uninstall_the_target_app")
+            "manage_app_stop", "manage_app_force_stop" -> tr("ai_agent.will_stop_the_target_app")
+            else -> tr("ai_agent.will_perform_the_shown_device_action")
         }
-        else -> l10n("将执行所示设备操作。", "Will perform the shown device action.")
+        else -> tr("ai_agent.will_perform_the_shown_device_action")
     }
     Surface(
         modifier = modifier
@@ -2430,19 +1839,16 @@ private fun AgentInlineConfirmationCard(
             )
             Text(
                 text = if (step.action is AgentAction.ExternalApproval) {
-                    l10n("影响：$impact", "Impact: $impact")
+                    tr("ai_agent.impact", impact)
                 } else {
-                    l10n("设备：${boundDeviceId ?: "未知"} · 影响：$impact", "Device: ${boundDeviceId ?: "Unknown"} · Impact: $impact")
+                    tr("ai_agent.device_impact", boundDeviceId ?: tr("agent.unknown"), impact)
                 },
                 color = QadbTokens.dangerText,
                 style = MaterialTheme.typography.body2.copy(fontSize = 12.sp, lineHeight = 18.sp)
             )
             (step.action as? AgentAction.ExternalApproval)?.let { approval ->
                 Text(
-                    text = l10n(
-                        "设备：${approval.deviceId} · 目标：${approval.actionTarget}\n仅本次动作有效 · 版本 ${approval.taskVersion} · 绑定 ${approval.actionDigest.take(12)}… · 显示时剩余约 ${approval.expiresInMs / 1000} 秒，允许时重新检查",
-                        "Device: ${approval.deviceId} · Target: ${approval.actionTarget}\nOne use only · version ${approval.taskVersion} · binding ${approval.actionDigest.take(12)}… · about ${approval.expiresInMs / 1000}s left when shown; checked again on approval"
-                    ),
+                    text = tr("ai_agent.device_target_none_use_only_version_binding", approval.deviceId, approval.actionTarget, approval.taskVersion, approval.actionDigest.take(12), approval.expiresInMs / 1000),
                     color = QadbTokens.dangerText,
                     style = MaterialTheme.typography.body2.copy(fontSize = 12.sp, lineHeight = 18.sp)
                 )
@@ -2462,7 +1868,7 @@ private fun AgentInlineConfirmationCard(
                     onClick = onReject
                 )
                 AgentActionButton(
-                    label = l10n("停止任务", "Stop task"),
+                    label = tr("ai_agent.stop_task"),
                     containerColor = QadbTokens.bg1,
                     contentColor = QadbTokens.dangerText,
                     borderColor = QadbTokens.danger,
@@ -2475,485 +1881,6 @@ private fun AgentInlineConfirmationCard(
 
 // ============ Bottom input area ============
 
-@Composable
-private fun AgentComposer(
-    prompt: String,
-    onPromptChange: (String) -> Unit,
-    selectedMode: AgentTaskMode,
-    hasPriorTask: Boolean,
-    linkedContinuation: Boolean,
-    onModeChange: (AgentTaskMode) -> Unit,
-    approvalPolicy: AgentApprovalPolicy,
-    readDeviceEvidence: Boolean,
-    onReadDeviceEvidenceChange: (Boolean) -> Unit,
-    canSend: Boolean,
-    running: Boolean,
-    readiness: AgentReadiness,
-    modelConfigured: Boolean,
-    externalEngineSelected: Boolean,
-    authorizedPackages: Set<String> = emptySet(),
-    totalTokens: Int,
-    onSend: () -> Unit,
-    onNewTask: () -> Unit,
-    onCancel: () -> Unit,
-    onHistory: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenEngineSettings: () -> Unit,
-    onOpenDevices: () -> Unit,
-    onQuickRecognize: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-    var textFieldValue by remember { mutableStateOf(TextFieldValue(prompt)) }
-    LaunchedEffect(prompt) {
-        if (textFieldValue.text != prompt) {
-            textFieldValue = TextFieldValue(prompt, selection = TextRange(prompt.length))
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(QadbTokens.bg1)
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Modern AI Agent Floating Composer Container
-        Surface(
-            modifier = Modifier
-                .widthIn(max = 760.dp)
-                .fillMaxWidth()
-                .border(
-                    BorderStroke(
-                        if (focused) 1.5.dp else 1.dp,
-                        if (focused) QadbTokens.brand else QadbTokens.border
-                    ),
-                    RoundedCornerShape(16.dp)
-                )
-                .shadow(
-                    elevation = if (focused) 8.dp else 2.dp,
-                    shape = RoundedCornerShape(16.dp),
-                    spotColor = if (focused) QadbTokens.brand.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.08f)
-                ),
-            shape = RoundedCornerShape(16.dp),
-            color = QadbTokens.bg1
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AgentTaskMode.entries.forEach { mode ->
-                            val label = when (mode) {
-                                AgentTaskMode.ASK -> l10n("问答", "Ask")
-                                AgentTaskMode.PLAN -> l10n("计划", "Plan")
-                                AgentTaskMode.EXECUTE -> l10n("执行", "Execute")
-                            }
-                            Surface(
-                                onClick = { onModeChange(mode) },
-                                enabled = !running,
-                                shape = RoundedCornerShape(UiTokens.BadgeRadius),
-                                color = if (selectedMode == mode) QadbTokens.brand else QadbTokens.bg2,
-                                border = BorderStroke(1.dp, if (selectedMode == mode) QadbTokens.brand else QadbTokens.border),
-                                modifier = Modifier.semantics {
-                                    contentDescription = label
-                                    selected = selectedMode == mode
-                                }
-                            ) {
-                                Text(
-                                    text = label,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    color = if (selectedMode == mode) Color.White else QadbTokens.textPrimary,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                    }
-                    if (selectedMode == AgentTaskMode.EXECUTE) {
-                        TextButton(onClick = onOpenEngineSettings) {
-                            Text(l10n("权限", "Permissions"), fontSize = 12.sp)
-                        }
-                    } else {
-                        TextButton(
-                            onClick = { onReadDeviceEvidenceChange(!readDeviceEvidence) },
-                            enabled = !running,
-                            modifier = Modifier.semantics { selected = readDeviceEvidence }
-                        ) {
-                            Text(if (readDeviceEvidence) l10n("设备证据：本次允许", "Device evidence: allowed once")
-                                else l10n("设备证据：关闭", "Device evidence: off"), fontSize = 12.sp)
-                        }
-                    }
-                }
-                Text(
-                    text = if (selectedMode == AgentTaskMode.EXECUTE) {
-                        l10n("执行模式会读取当前设备画面或状态，并按授权操作设备；数据发送至配置的 Provider。", "Execute reads device screen or state and acts under the selected approval policy; data goes to the configured provider.")
-                    } else if (readDeviceEvidence) {
-                        l10n("本次读取所选设备的当前界面文字与状态并发送至配置的 Provider；不会截屏或操作设备。", "For this request, current interface text and state from the selected device go to the configured provider. No screenshot or device action.")
-                    } else {
-                        l10n("仅将输入文字发送至配置的 Provider；不读取或操作设备。", "Only your text is sent to the configured provider; no device access or actions.")
-                    },
-                    color = QadbTokens.textSecondary,
-                    fontSize = 11.sp
-                )
-                if (selectedMode == AgentTaskMode.EXECUTE) {
-                    Text(
-                        text = if (externalEngineSelected) {
-                            l10n("实验 Artemis：可读取所选设备画面与状态；动作经 Bridge 绑定与审批，但目前无法对所有点击识别发送、删除或密码目标。请勿交给它处理这些任务。", "Experimental Artemis can read the selected device screen and state. The Bridge binds and gates actions, but cannot identify every send, delete or password target. Do not assign those tasks to it.")
-                        } else if (approvalPolicy == AgentApprovalPolicy.CAUTIOUS) {
-                            l10n("本任务可访问：所选设备的当前画面与状态；普通导航与滚动自动执行；发送、删除及更多状态变更需逐次确认；支付、账号与密码操作受限。策略：谨慎。", "This task can access the selected device screen and state. Navigation and scrolling run automatically; sending, deletion and more state changes require confirmation. Payments, accounts and passwords are restricted. Policy: Cautious.")
-                        } else {
-                            l10n("本任务可访问：所选设备的当前画面与状态；普通导航与滚动自动执行；发送及删除需逐次确认；支付、账号与密码操作受限。策略：标准。", "This task can access the selected device screen and state. Navigation and scrolling run automatically; sending and deletion require confirmation. Payments, accounts and passwords are restricted. Policy: Standard.")
-                        },
-                        color = QadbTokens.textSecondary,
-                        fontSize = 11.sp
-                    )
-                    if (authorizedPackages.isNotEmpty()) {
-                        Text(
-                            text = l10n("当前任务已授权应用范围：${authorizedPackages.joinToString()}", "Authorized app scope for this task: ${authorizedPackages.joinToString()}"),
-                            color = QadbTokens.brandAction,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-                if (running) {
-                    Text(l10n("可先起草下一条指令；当前任务结束前不会发送。", "You can draft the next instruction; it will not be sent until the current task ends."),
-                        color = QadbTokens.textSecondary, fontSize = 11.sp)
-                } else if (hasPriorTask && !linkedContinuation) {
-                    Text(l10n("发送将开始独立新任务；若要关联上段，请从任务历史创建新执行段。", "Sending starts an independent task. To link the previous segment, create a new segment from task history."),
-                        color = QadbTokens.textSecondary, fontSize = 11.sp)
-                }
-                // 1. Text Field Area (stays editable while a task runs so the next
-                //    message can be drafted; sending is gated by canSend instead)
-                BasicTextField(
-                    value = textFieldValue,
-                    onValueChange = {
-                        textFieldValue = it
-                        onPromptChange(it.text)
-                    },
-                    textStyle = TextStyle(
-                        color = QadbTokens.textPrimary,
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
-                        fontWeight = FontWeight.Normal
-                    ),
-                    cursorBrush = SolidColor(QadbTokens.brand),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 60.dp, max = 160.dp)
-                        .onFocusChanged { focused = it.isFocused }
-                        .onPreviewKeyEvent { event ->
-                            when {
-                                event.type != KeyEventType.KeyDown -> false
-                                shouldSubmitAgentComposerOnEnter(
-                                    keyDown = true,
-                                    enter = event.key == Key.Enter,
-                                    shiftPressed = event.isShiftPressed,
-                                    composingText = textFieldValue.composition != null
-                                ) -> {
-                                    if (canSend) onSend()
-                                    true
-                                }
-                                event.key == Key.Escape && running -> {
-                                    onCancel()
-                                    true
-                                }
-                                else -> false
-                            }
-                        },
-                    maxLines = 8,
-                    decorationBox = { innerTextField ->
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            if (prompt.isEmpty()) {
-                                Text(
-                                    text = l10n(
-                                        "向智能体下达指令，例如：检查设备状态、截屏识别当前界面控件、自动打开系统设置...",
-                                        "Instruct AI Agent, e.g.: Check device health, inspect screen UI elements, open system settings..."
-                                    ),
-                                    color = QadbTokens.textSecondary,
-                                    fontSize = 13.5.sp,
-                                    style = TextStyle(lineHeight = 20.sp)
-                                )
-                            }
-                            innerTextField()
-                        }
-                    }
-                )
-
-                // Divider line inside composer
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(QadbTokens.divider)
-                )
-
-                // 2. Integrated Bottom Toolbar
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Left Quick Action Pills
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Screen Vision Pill Button
-                        if (selectedMode == AgentTaskMode.EXECUTE) {
-                            ComposerPillButton(
-                                icon = IconParkIcons.Camera,
-                                text = l10n("屏幕速识", "Quick Vision"),
-                                onClick = onQuickRecognize,
-                                contentColor = QadbTokens.ai
-                            )
-                        }
-
-                        // Model Settings Pill Button
-                        ComposerPillButton(
-                            icon = IconParkIcons.Setting,
-                            text = when {
-                                externalEngineSelected -> "Artemis"
-                                modelConfigured -> l10n("模型已配置", "Model Configured")
-                                else -> l10n("配置模型", "Configure Model")
-                            },
-                            onClick = onOpenSettings,
-                            contentColor = if (modelConfigured) QadbTokens.success else QadbTokens.warning
-                        )
-
-                        // Observation is required by the screenshot engine; this is status, not a pause control.
-                        if (selectedMode == AgentTaskMode.EXECUTE) Surface(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(UiTokens.BadgeRadius)),
-                            shape = RoundedCornerShape(UiTokens.BadgeRadius),
-                            color = QadbTokens.bg2,
-                            border = BorderStroke(1.dp, QadbTokens.border)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(if (running) QadbTokens.brand else QadbTokens.textSecondary)
-                                )
-                                Text(
-                                    text = if (running) l10n("任务执行中 · 按需观察", "Running · observes as needed") else l10n("执行时按需观察", "Observes during tasks"),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = QadbTokens.textSecondary
-                                )
-                            }
-                        }
-                    }
-
-                    // Right Actions (New Task + Send/Cancel Button)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (totalTokens > 0) {
-                            Text(
-                                text = "${totalTokens} tokens",
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                color = QadbTokens.textSecondary
-                            )
-                        }
-
-                        Surface(
-                            onClick = onHistory,
-                            shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                            color = QadbTokens.bg2,
-                            border = BorderStroke(1.dp, QadbTokens.border),
-                            modifier = Modifier.semantics {
-                                contentDescription = l10n("查看任务历史", "View task history")
-                            }
-                        ) {
-                            Icon(
-                                imageVector = IconParkIcons.Time,
-                                contentDescription = null,
-                                tint = QadbTokens.textSecondary,
-                                modifier = Modifier.padding(8.dp).size(15.dp)
-                            )
-                        }
-
-                        // New Session Button
-                        Surface(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(UiTokens.RadiusSmall))
-                                .clickable(enabled = !running, onClick = onNewTask),
-                            shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                            color = QadbTokens.bg2,
-                            border = BorderStroke(1.dp, QadbTokens.border)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = IconParkIcons.Refresh,
-                                    contentDescription = null,
-                                    tint = QadbTokens.textSecondary,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = l10n("新会话", "New"),
-                                    fontSize = 12.sp,
-                                    color = QadbTokens.textPrimary
-                                )
-                            }
-                        }
-
-                        // Prominent Send / Stop Action Button
-                        if (running) {
-                            Surface(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(UiTokens.RadiusSmall))
-                                    .clickable(onClick = onCancel),
-                                shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                                color = QadbTokens.danger
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = IconParkIcons.Close,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = l10n("终止任务", "Stop"),
-                                        fontSize = 12.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White
-                                    )
-                                }
-                            }
-                        } else {
-                            val primaryActionEnabled = when (readiness) {
-                                AgentReadiness.CHECKING -> false
-                                AgentReadiness.READY -> canSend
-                                else -> true
-                            }
-                            val primaryAction = when (readiness) {
-                                AgentReadiness.DEVICE_REQUIRED -> onOpenDevices
-                                AgentReadiness.MODEL_REQUIRED -> onOpenSettings
-                                AgentReadiness.MODEL_TEST_REQUIRED -> onOpenSettings
-                                AgentReadiness.ENGINE_UNAVAILABLE,
-                                AgentReadiness.ARTEMIS_REQUIRED,
-                                AgentReadiness.BRIDGE_REQUIRED -> onOpenEngineSettings
-                                AgentReadiness.READY -> onSend
-                                AgentReadiness.CHECKING -> ({})
-                            }
-                            val primaryLabel = when (readiness) {
-                                AgentReadiness.CHECKING -> l10n("正在检查", "Checking")
-                                AgentReadiness.DEVICE_REQUIRED -> l10n("连接设备", "Connect device")
-                                AgentReadiness.MODEL_REQUIRED -> l10n("配置模型", "Configure model")
-                                AgentReadiness.MODEL_TEST_REQUIRED -> l10n("测试模型", "Test model")
-                                AgentReadiness.ARTEMIS_REQUIRED -> l10n("Artemis 未就绪", "Artemis unavailable")
-                                AgentReadiness.BRIDGE_REQUIRED -> l10n("Bridge 未就绪", "Bridge unavailable")
-                                AgentReadiness.ENGINE_UNAVAILABLE -> l10n("引擎未就绪", "Engine unavailable")
-                                AgentReadiness.READY -> when {
-                                    linkedContinuation -> l10n("发送新执行段", "Start new segment")
-                                    hasPriorTask -> l10n("发送新任务", "Start new task")
-                                    else -> l10n("发送指令", "Send")
-                                }
-                            }
-                            Surface(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(UiTokens.RadiusSmall))
-                                    .clickable(enabled = primaryActionEnabled, onClick = primaryAction),
-                                shape = RoundedCornerShape(UiTokens.RadiusSmall),
-                                color = if (primaryActionEnabled) QadbTokens.brand else QadbTokens.bg3,
-                                border = if (primaryActionEnabled) null else BorderStroke(1.dp, QadbTokens.border)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = IconParkIcons.Send,
-                                        contentDescription = null,
-                                        tint = if (primaryActionEnabled) Color.White else QadbTokens.textSecondary,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = primaryLabel,
-                                        fontSize = 12.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (primaryActionEnabled) Color.White else QadbTokens.textSecondary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ComposerPillButton(
-    icon: ImageVector,
-    text: String,
-    onClick: () -> Unit,
-    contentColor: Color
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-
-    Surface(
-        modifier = Modifier
-            .clip(RoundedCornerShape(UiTokens.BadgeRadius))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            ),
-        shape = RoundedCornerShape(UiTokens.BadgeRadius),
-        color = if (isHovered) contentColor.copy(alpha = 0.12f) else QadbTokens.bg2,
-        border = BorderStroke(
-            1.dp,
-            if (isHovered) contentColor.copy(alpha = 0.4f) else QadbTokens.border
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(13.dp)
-            )
-            Text(
-                text = text,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.Medium,
-                color = QadbTokens.textPrimary
-            )
-        }
-    }
-}
-
 // ============ Right-side device panel ============
 
 @Composable
@@ -2961,7 +1888,7 @@ private fun DevicePreviewPanel(
     screenshot: ByteArray?,
     pageSignature: String?,
     pageChanged: Boolean?,
-    totalTokens: Int,
+    totalTokens: Int?,
     lastRequestUsage: AgentUsage?,
     contextWindowTokens: Int?,
     compactionCount: Int,
@@ -3146,12 +2073,12 @@ private fun AgentObservationCard(
             relativeAgoLabel(lastObservedAtMs)
         )
     } else {
-        l10n("尚无设备画面", "No device frame yet")
+        tr("ai_agent.no_device_frame_yet")
     }
     val pageState = when (pageChanged) {
         true -> stringResource(Res.string.agent_changed)
         false -> stringResource(Res.string.agent_stable)
-        null -> l10n("未提供", "Unavailable")
+        null -> tr("ai_agent.unavailable")
     }
     Surface(
         modifier = modifier
@@ -3186,7 +2113,7 @@ private fun AgentObservationCard(
                     AgentBadge(BadgeSpec("BETA", QadbTokens.aiContainer, QadbTokens.aiText))
                 }
                 Text(
-                    text = l10n("只读状态", "Read only"),
+                    text = tr("ai_agent.read_only"),
                     color = QadbTokens.textSecondary,
                     fontSize = 11.sp
                 )
@@ -3206,7 +2133,7 @@ private fun AgentObservationCard(
                         reduceMotion = reduceMotion
                     )
                     Text(
-                        text = if (running) l10n("任务运行中，按需获取新画面", "Task running; captures frames as needed") else l10n("未在观察；上次画面不是实时画面", "Not observing; last frame is not live"),
+                        text = if (running) tr("ai_agent.task_running_captures_frames_as_needed") else tr("ai_agent.not_observing_last_frame_is_not_live"),
                         color = QadbTokens.textSecondary,
                         fontSize = 12.sp
                     )
@@ -3234,7 +2161,7 @@ private fun AgentObservationCard(
 
 @Composable
 private fun AgentTokenCard(
-    totalTokens: Int,
+    totalTokens: Int?,
     lastRequestUsage: AgentUsage?,
     contextWindowTokens: Int?,
     compactionCount: Int,
@@ -3242,9 +2169,9 @@ private fun AgentTokenCard(
 ) {
     val ratio = agentContextFillFraction(lastRequestUsage, contextWindowTokens)
     val contextLabel = lastRequestUsage?.promptTokens?.takeIf { it > 0 }
-        ?.let(::formatNumber) ?: l10n("未提供", "Unavailable")
+        ?.let(::formatNumber) ?: tr("ai_agent.unavailable")
     val windowLabel = contextWindowTokens?.takeIf { it > 0 }
-        ?.let(::formatNumber) ?: l10n("未提供", "Unavailable")
+        ?.let(::formatNumber) ?: tr("ai_agent.unavailable")
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -3290,10 +2217,7 @@ private fun AgentTokenCard(
                         .clip(RoundedCornerShape(UiTokens.BadgeRadius))
                         .background(QadbTokens.bg3)
                         .semantics {
-                            contentDescription = l10n(
-                                "最近请求输入 $contextLabel / 上下文窗口 $windowLabel",
-                                "Last request input $contextLabel / context window $windowLabel"
-                            )
+                            contentDescription = tr("ai_agent.last_request_input_context_window", contextLabel, windowLabel)
                         }
                 ) {
                     Box(
@@ -3310,13 +2234,13 @@ private fun AgentTokenCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = l10n("任务累计 ${formatNumber(totalTokens)} tokens", "Task total ${formatNumber(totalTokens)} tokens"),
+                    text = tr("ai_agent.task_total_tokens", totalTokens?.let(::formatNumber) ?: "--"),
                     color = QadbTokens.textSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp
                 )
                 Text(
-                    text = l10n("最近输入 $contextLabel / 窗口 $windowLabel", "Last input $contextLabel / window $windowLabel"),
+                    text = tr("ai_agent.last_input_window", contextLabel, windowLabel),
                     color = QadbTokens.textSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp
@@ -3375,40 +2299,6 @@ private fun AgentStatusDot(
 }
 
 @Composable
-private fun MiniSwitch(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    description: String,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .width(36.dp)
-            .height(20.dp)
-            .clip(RoundedCornerShape(UiTokens.BadgeRadius))
-            .background(if (checked) QadbTokens.brand else QadbTokens.bg3)
-            .then(
-                if (checked) {
-                    Modifier
-                } else {
-                    Modifier.border(BorderStroke(1.dp, QadbTokens.border), RoundedCornerShape(UiTokens.BadgeRadius))
-                }
-            )
-            .clickable { onCheckedChange(!checked) }
-            .semantics { contentDescription = description },
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
-    ) {
-        Box(
-            Modifier
-                .padding(2.dp)
-                .size(16.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-        )
-    }
-}
-
-@Composable
 private fun AgentActionButton(
     label: String,
     containerColor: Color,
@@ -3446,20 +2336,22 @@ private fun AgentActionButton(
 // ============ Copy mapping and formatting ============
 
 @Composable
-private fun runStatusBadge(run: AgentRunPresentation): BadgeSpec = when (run.status) {
+private fun runStatusBadge(run: AgentRunPresentation): BadgeSpec = if (run.outcome == AgentTaskOutcome.ADVISORY_COMPLETED) {
+    BadgeSpec(tr("ai_agent.response_generated"), QadbTokens.successContainer, QadbTokens.successText)
+} else when (run.status) {
     AgentPublicRunStatus.COMPLETED -> when (run.verification.level) {
         AgentVerificationLevel.DETERMINISTIC -> BadgeSpec(
-            l10n("系统状态已验证完成", "System state verified"),
+            tr("ai_agent.system_state_verified"),
             QadbTokens.successContainer,
             QadbTokens.successText
         )
         AgentVerificationLevel.VISUAL -> BadgeSpec(
-            l10n("根据当前画面确认完成", "Visual state verified"),
+            tr("ai_agent.visual_state_verified_2"),
             QadbTokens.successContainer,
             QadbTokens.successText
         )
         AgentVerificationLevel.HUMAN_CONFIRMED -> BadgeSpec(
-            l10n("人工已确认完成", "Human confirmed"),
+            tr("ai_agent.human_confirmed"),
             QadbTokens.successContainer,
             QadbTokens.successText
         )
@@ -3470,7 +2362,7 @@ private fun runStatusBadge(run: AgentRunPresentation): BadgeSpec = when (run.sta
         )
     }
     AgentPublicRunStatus.ENGINE_FINISHED -> BadgeSpec(
-        l10n("执行结束 · 结果待核实", "Finished · Outcome unverified"),
+        tr("ai_agent.finished_outcome_unverified"),
         QadbTokens.warningContainer,
         QadbTokens.warningText
     )
@@ -3490,7 +2382,7 @@ private fun runStatusBadge(run: AgentRunPresentation): BadgeSpec = when (run.sta
         QadbTokens.warningText
     )
     AgentPublicRunStatus.CANCELLING -> BadgeSpec(
-        l10n("停止中", "Stopping"),
+        tr("ai_agent.stopping"),
         QadbTokens.infoContainer,
         QadbTokens.infoText
     )
@@ -3509,7 +2401,7 @@ private fun runStatusBadge(status: AgentPublicRunStatus): BadgeSpec = when (stat
         QadbTokens.successText
     )
     AgentPublicRunStatus.ENGINE_FINISHED -> BadgeSpec(
-        l10n("执行结束 · 结果待核实", "Finished · Outcome unverified"),
+        tr("ai_agent.finished_outcome_unverified"),
         QadbTokens.warningContainer,
         QadbTokens.warningText
     )
@@ -3529,7 +2421,7 @@ private fun runStatusBadge(status: AgentPublicRunStatus): BadgeSpec = when (stat
         QadbTokens.warningText
     )
     AgentPublicRunStatus.CANCELLING -> BadgeSpec(
-        l10n("停止中", "Stopping"),
+        tr("ai_agent.stopping"),
         QadbTokens.infoContainer,
         QadbTokens.infoText
     )
@@ -3623,7 +2515,7 @@ private fun publicStageLabel(stage: AgentPublicStage): String = stringResource(
 
 @Composable
 private fun publicToolLabel(tool: AgentPublicToolSummary): String = when (tool.kind) {
-    AgentPublicToolKind.SEMANTIC_GOAL -> l10n("执行语义设备任务", "Execute semantic device task")
+    AgentPublicToolKind.SEMANTIC_GOAL -> tr("ai_agent.execute_semantic_device_task")
     AgentPublicToolKind.OBSERVE_DEVICE -> stringResource(Res.string.agent_public_tool_observe)
     AgentPublicToolKind.FIND_APP -> stringResource(Res.string.agent_public_tool_find_app)
     AgentPublicToolKind.OPEN_APP -> stringResource(Res.string.agent_public_tool_open_app)
@@ -3677,25 +2569,25 @@ private fun publicFailureLabel(failure: AgentFailure): String = stringResource(
 )
 
 private fun publicFailureStageLabel(failure: AgentFailure): String = when (failure.stage) {
-    AgentFailureStage.CONFIGURATION -> l10n("配置", "configuration")
-    AgentFailureStage.UNDERSTANDING -> l10n("理解", "understanding")
-    AgentFailureStage.OBSERVING -> l10n("观察", "observing")
-    AgentFailureStage.PLANNING -> l10n("规划", "planning")
-    AgentFailureStage.EXECUTING -> l10n("执行", "executing")
-    AgentFailureStage.VERIFYING -> l10n("验证", "verifying")
-    AgentFailureStage.RECOVERING -> l10n("恢复", "recovering")
-    AgentFailureStage.UNKNOWN -> l10n("未知", "unknown")
+    AgentFailureStage.CONFIGURATION -> tr("ai_agent.configuration")
+    AgentFailureStage.UNDERSTANDING -> tr("ai_agent.understanding")
+    AgentFailureStage.OBSERVING -> tr("ai_agent.observing")
+    AgentFailureStage.PLANNING -> tr("ai_agent.planning")
+    AgentFailureStage.EXECUTING -> tr("ai_agent.executing")
+    AgentFailureStage.VERIFYING -> tr("ai_agent.verifying")
+    AgentFailureStage.RECOVERING -> tr("ai_agent.recovering")
+    AgentFailureStage.UNKNOWN -> tr("ai_agent.unknown")
 }
 
 private fun publicFailureSubsystemLabel(failure: AgentFailure): String = when (failure.subsystem) {
     AgentFailureSubsystem.PROVIDER -> "Provider"
-    AgentFailureSubsystem.DEVICE_TRANSPORT -> l10n("设备连接", "device transport")
-    AgentFailureSubsystem.OBSERVATION -> l10n("设备观察", "observation")
-    AgentFailureSubsystem.DEVICE_ACTION -> l10n("设备动作", "device action")
-    AgentFailureSubsystem.VERIFICATION -> l10n("完成验证", "verification")
-    AgentFailureSubsystem.SAFETY_POLICY -> l10n("安全策略", "safety policy")
-    AgentFailureSubsystem.ORCHESTRATOR -> l10n("任务编排", "orchestrator")
-    AgentFailureSubsystem.UNKNOWN -> l10n("未知", "unknown")
+    AgentFailureSubsystem.DEVICE_TRANSPORT -> tr("ai_agent.device_transport")
+    AgentFailureSubsystem.OBSERVATION -> tr("ai_agent.observation")
+    AgentFailureSubsystem.DEVICE_ACTION -> tr("ai_agent.device_action")
+    AgentFailureSubsystem.VERIFICATION -> tr("ai_agent.verification")
+    AgentFailureSubsystem.SAFETY_POLICY -> tr("ai_agent.safety_policy")
+    AgentFailureSubsystem.ORCHESTRATOR -> tr("ai_agent.orchestrator")
+    AgentFailureSubsystem.UNKNOWN -> tr("ai_agent.unknown")
 }
 
 @Composable
@@ -3715,10 +2607,10 @@ private fun actionDisplayName(action: AgentAction): String = when (action) {
     is AgentAction.ClearAppData -> stringResource(Res.string.agent_action_clear_data, action.packageName)
     is AgentAction.UninstallPackage -> stringResource(Res.string.agent_action_uninstall, action.packageName)
     is AgentAction.ExternalApproval -> when (action.actionKind) {
-        "manage_app_stop", "manage_app_force_stop" -> l10n("停止应用", "Stop app")
-        "manage_app_clear", "manage_app_clear_data" -> l10n("清除应用数据", "Clear app data")
-        "manage_app_uninstall" -> l10n("卸载应用", "Uninstall app")
-        else -> l10n("外部设备操作", "External device action")
+        "manage_app_stop", "manage_app_force_stop" -> tr("ai_agent.stop_app")
+        "manage_app_clear", "manage_app_clear_data" -> tr("ai_agent.clear_app_data")
+        "manage_app_uninstall" -> tr("ai_agent.uninstall_app")
+        else -> tr("ai_agent.external_device_action")
     }
     AgentAction.RebootDevice -> stringResource(Res.string.agent_action_reboot)
 }

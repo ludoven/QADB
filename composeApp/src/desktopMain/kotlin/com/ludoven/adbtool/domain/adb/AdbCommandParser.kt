@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.domain.adb
 
+import com.ludoven.adbtool.util.tr
 data class AdbCommand(
     val rawInput: String,
     val displayCommand: String,
@@ -34,7 +35,8 @@ sealed interface ParsedCommand {
     ) : ParsedCommand
 
     data class Invalid(
-        val message: String
+        val message: String,
+        val missingDevice: Boolean = false
     ) : ParsedCommand
 }
 
@@ -55,7 +57,7 @@ class AdbCommandParser {
             "select", "use" -> {
                 val target = tokens.getOrNull(1)
                 if (target.isNullOrBlank()) {
-                    ParsedCommand.Invalid("用法：select <deviceId>")
+                    ParsedCommand.Invalid(tr("adb_command_parser.usage_select_deviceid"))
                 } else {
                     ParsedCommand.BuiltIn(BuiltInCommandType.SELECT, listOf(target))
                 }
@@ -102,7 +104,7 @@ class AdbCommandParser {
     private fun parseRawAdb(tokens: List<String>, rawInput: String): ParsedCommand {
         val args = tokens.drop(1)
         if (args.isEmpty()) {
-            return ParsedCommand.Invalid("adb 命令不能为空")
+            return ParsedCommand.Invalid(tr("adb_command_parser.enter_an_adb_command"))
         }
         return ParsedCommand.External(
             AdbCommand(
@@ -133,42 +135,42 @@ class AdbCommandParser {
                 }
             }
             "install" -> {
-                val path = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：install <apkPath>")
+                val path = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_install_apkpath"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.External(
                     buildAdbCommand(rawInput, deviceId, listOf("install", path), requireDevice = true)
                 )
             }
             "uninstall" -> {
-                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：uninstall <packageName>")
+                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_uninstall_packagename"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.External(
                     buildAdbCommand(rawInput, deviceId, listOf("uninstall", pkg), requireDevice = true)
                 )
             }
             "start" -> {
-                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：start <packageName>")
+                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_start_packagename"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.External(
                     buildAdbCommand(rawInput, deviceId, listOf("shell", "monkey", "-p", pkg, "1"), requireDevice = true)
                 )
             }
             "stop" -> {
-                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：stop <packageName>")
+                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_stop_packagename"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.External(
                     buildAdbCommand(rawInput, deviceId, listOf("shell", "am", "force-stop", pkg), requireDevice = true)
                 )
             }
             "clear" -> {
-                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：clear <packageName>")
+                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_clear_packagename"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.External(
                     buildAdbCommand(rawInput, deviceId, listOf("shell", "pm", "clear", pkg), requireDevice = true)
                 )
             }
             "restart" -> {
-                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid("用法：restart <packageName>")
+                val pkg = tail.firstOrNull() ?: return ParsedCommand.Invalid(tr("adb_command_parser.usage_restart_packagename"))
                 if (deviceId.isNullOrBlank()) return missingDevice()
                 ParsedCommand.ExternalSequence(
                     listOf(
@@ -189,7 +191,7 @@ class AdbCommandParser {
                     "error" -> ParsedCommand.External(
                         buildAdbCommand(rawInput, deviceId, listOf("logcat", "*:E"), requireDevice = true)
                     )
-                    else -> ParsedCommand.Invalid("暂不支持该 logcat 子命令")
+                    else -> ParsedCommand.Invalid(tr("adb_command_parser.unsupported_logcat_subcommand"))
                 }
             }
             "battery" -> {
@@ -222,7 +224,7 @@ class AdbCommandParser {
                     buildAdbCommand(rawInput, deviceId, listOf("exec-out", "screencap", "-p"), requireDevice = true)
                 )
             }
-            else -> ParsedCommand.Invalid("未知命令：$head\n输入 help 查看支持的命令。")
+            else -> ParsedCommand.Invalid(tr("adb_command_parser.unknown_command_ntype_help_for_a_list", head))
         }
     }
 
@@ -245,7 +247,7 @@ class AdbCommandParser {
     }
 
     private fun missingDevice(): ParsedCommand.Invalid {
-        return ParsedCommand.Invalid("当前未选择设备，请先连接设备或执行 devices 查看设备列表。")
+        return ParsedCommand.Invalid(tr("adb_command_parser.no_device_selected_connect_one_or_run"), missingDevice = true)
     }
 
     private fun tokenize(input: String): List<String> {

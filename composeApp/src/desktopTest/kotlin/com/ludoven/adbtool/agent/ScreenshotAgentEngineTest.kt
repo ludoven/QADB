@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.agent
 
+import com.ludoven.adbtool.util.l10n
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,7 +61,7 @@ class ScreenshotAgentEngineTest {
         val result = engine.runTask()
 
         assertEquals(2, result.steps.size)
-        assertTrue(result.messages.last().text.contains("没有检测到持续进展"))
+        assertTrue(result.messages.last().text.contains(l10n("没有检测到持续进展", "No sustained progress")))
         assertEquals(0, model.progressCalls)
     }
 
@@ -84,7 +85,7 @@ class ScreenshotAgentEngineTest {
         assertEquals(4, result.steps.size)
         assertEquals(2, model.progressCalls)
         assertTrue(result.needsUser)
-        assertTrue(result.messages.last().text.contains("4 步硬限制"))
+        assertTrue(result.messages.last().text.contains(l10n("4 步硬限制", "4 step limit")))
     }
 
     @Test
@@ -184,7 +185,7 @@ class ScreenshotAgentEngineTest {
         assertEquals(1, confirmationCount)
         assertEquals(1, device.executed.size)
         assertTrue(result.needsUser)
-        assertTrue(result.messages.last().text.contains("未自动重复执行"))
+        assertTrue(result.messages.last().text.contains(l10n("未自动重复执行", "not repeated")))
     }
 
     @Test
@@ -205,7 +206,7 @@ class ScreenshotAgentEngineTest {
         ).run("发送消息", "device", onState = {}, confirmSensitiveAction = { true })
 
         assertTrue(result.needsUser)
-        assertTrue(result.messages.last().text.contains("原授权失效"))
+        assertTrue(result.messages.last().text.contains(l10n("原授权失效", "Approval expired")))
         assertTrue(device.executed.isEmpty())
     }
 

@@ -34,8 +34,14 @@ object AdbPathManager {
         val source: AdbSource = AdbSource.NONE,
         val version: String? = null,
         val isReady: Boolean = false,
-        val message: String? = null
-    )
+        val isChecking: Boolean = false
+    ) {
+        val message: String? get() = when {
+            isReady -> null
+            isChecking -> tr("adb_path.checking_adb")
+            else -> friendlyInitializationError(null)
+        }
+    }
 
     private data class SavedPreference(
         val source: AdbSource?,
@@ -51,12 +57,12 @@ object AdbPathManager {
     private val configFile = File(System.getProperty("user.home"), ".adb_path_config")
     private const val APP_RESOURCES_DIR_PROPERTY = "compose.application.resources.dir"
     private const val HELP_URL = "https://ludoven.github.io/QADB/guide/getting-started.html"
-    private const val FRIENDLY_INIT_ERROR = "ADB 初始化失败，请检查 QADB 是否有执行权限，或手动选择 adb 路径。"
+    private val FRIENDLY_INIT_ERROR get() = tr("adb_path.adb_failed_to_start_check_that_qadb")
     private const val ADB_PROBE_TIMEOUT_MS = 5_000L
     private const val ADB_PROBE_OUTPUT_TIMEOUT_MS = 500L
 
     private val _adbEnvironment = MutableStateFlow(
-        AdbEnvironment(message = "正在检测 ADB 环境...")
+        AdbEnvironment(isChecking = true)
     )
     val adbEnvironment: StateFlow<AdbEnvironment> = _adbEnvironment.asStateFlow()
 
@@ -114,8 +120,7 @@ object AdbPathManager {
             _adbEnvironment.value = AdbEnvironment(
                 path = path.takeIf { it.isNotBlank() },
                 source = AdbSource.CUSTOM,
-                isReady = false,
-                message = friendlyInitializationError(validation.error)
+                isReady = false
             )
             false
         }
@@ -123,7 +128,7 @@ object AdbPathManager {
 
     fun reset() {
         deleteSavedPreference()
-        _adbEnvironment.value = AdbEnvironment(message = "已恢复自动检测 ADB。")
+        _adbEnvironment.value = AdbEnvironment(isChecking = true)
     }
 
     fun friendlyInitializationError(rawError: String?): String {
@@ -132,10 +137,10 @@ object AdbPathManager {
 
     fun sourceDisplayName(source: AdbSource): String {
         return when (source) {
-            AdbSource.SYSTEM -> "系统 ADB"
-            AdbSource.BUNDLED -> "QADB 内置 ADB"
-            AdbSource.CUSTOM -> "自定义 ADB"
-            AdbSource.NONE -> "未就绪"
+            AdbSource.SYSTEM -> tr("adb_path.system_adb")
+            AdbSource.BUNDLED -> tr("adb_path.bundled_adb")
+            AdbSource.CUSTOM -> tr("adb_path.custom_adb")
+            AdbSource.NONE -> tr("adb_path.not_ready")
         }
     }
 
@@ -143,7 +148,7 @@ object AdbPathManager {
         if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
             Desktop.getDesktop().browse(URI(HELP_URL))
         } else {
-            throw IllegalStateException("当前系统不支持打开浏览器。")
+            throw IllegalStateException(tr("adb_path.your_system_cannot_open_a_browser"))
         }
     }
 
@@ -233,8 +238,7 @@ object AdbPathManager {
                     AdbEnvironment(
                         path = path,
                         source = AdbSource.CUSTOM,
-                        isReady = false,
-                        message = friendlyInitializationError(validation.error)
+                        isReady = false
                     )
                 }
             }
@@ -262,8 +266,7 @@ object AdbPathManager {
         if (bundledPath == null) {
             return AdbEnvironment(
                 source = AdbSource.NONE,
-                isReady = false,
-                message = friendlyInitializationError("Bundled ADB not found")
+                isReady = false
             )
         }
 
@@ -280,8 +283,7 @@ object AdbPathManager {
             AdbEnvironment(
                 path = bundledPath.absolutePath,
                 source = AdbSource.BUNDLED,
-                isReady = false,
-                message = friendlyInitializationError(validation.error)
+                isReady = false
             )
         }
     }

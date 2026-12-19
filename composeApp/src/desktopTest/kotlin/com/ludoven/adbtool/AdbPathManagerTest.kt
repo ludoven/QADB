@@ -1,5 +1,6 @@
 package com.ludoven.adbtool
 
+import com.ludoven.adbtool.util.l10n
 import com.ludoven.adbtool.util.AdbPathManager
 import com.ludoven.adbtool.util.AdbProcessTimeoutContext
 import java.io.File
@@ -39,7 +40,7 @@ class AdbPathManagerTest {
     fun friendlyInitializationErrorDoesNotExposeRawCommandFailure() {
         val message = AdbPathManager.friendlyInitializationError("adb: command not found")
 
-        assertEquals("ADB 初始化失败，请检查 QADB 是否有执行权限，或手动选择 adb 路径。", message)
+        assertEquals(l10n("ADB 初始化失败，请检查 QADB 是否有执行权限，或手动选择 adb 路径。", "ADB failed to start. Check that QADB can run it, or choose the ADB executable manually."), message)
         assertFalse(message.contains("command not found"))
     }
 

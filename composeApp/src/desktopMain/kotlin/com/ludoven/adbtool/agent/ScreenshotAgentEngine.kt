@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.agent
 
+import com.ludoven.adbtool.util.tr
 import java.security.MessageDigest
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -104,7 +105,7 @@ interface ScreenshotAgentGateway {
 }
 
 class RoutedScreenshotAgentGateway(
-    private val providers: AgentProviderRepository = AgentProviderRuntime.repository,
+    private val providers: AgentProviderSource = AgentProviderRuntime.repository,
     private val client: ScreenshotAgentModelClient = OpenAiCompatibleClient()
 ) : ScreenshotAgentGateway {
     override suspend fun decide(request: ScreenshotAgentRequest): ScreenshotAgentDecisionResult {
@@ -313,7 +314,7 @@ class ScreenshotAgentEngine(
                     val window = history.takeLast(progressCheckInterval)
                     if (!hasLocalProgress(window)) {
                         return needsUser(
-                            "任务在第 $actionCount 步后没有检测到持续进展，已停止以避免重复操作。"
+                            tr("screenshot_agent_engine.no_sustained_progress_after_steps_stopped_to", actionCount)
                         )
                     }
                     val progressResult = assessProgressWithSingleProtocolRetry(
@@ -339,7 +340,7 @@ class ScreenshotAgentEngine(
                         ProgressVerdict.CONTINUE -> {
                             val milestone = progress.assessment.nextMilestone.orEmpty()
                             if (progress.assessment.evidence.isBlank() || milestone.isBlank()) {
-                                return needsUser("进度检查没有给出可验证证据或下一目标，已停止。")
+                                return needsUser(tr("screenshot_agent_engine.stopped_because_the_progress_check_returned_no"))
                             }
                             state = state.copy(
                                 executionDetails = (state.executionDetails +
@@ -384,7 +385,7 @@ class ScreenshotAgentEngine(
                 }
                 val irreversibleKey = action.irreversibleKey()
                 if (irreversibleKey != null && irreversibleKey in uncertainIrreversibleActions) {
-                    return needsUser("上一次不可逆操作的结果不明确，未自动重复执行。")
+                    return needsUser(tr("screenshot_agent_engine.the_last_irreversible_action_has_an_unknown"))
                 }
 
                 val capabilityReason = withTimeout(SCREENSHOT_AGENT_DEVICE_TIMEOUT_MS) {
@@ -425,7 +426,7 @@ class ScreenshotAgentEngine(
                 )
                 publish()
                 if (risk.level == AgentRiskLevel.CONFIRMATION_REQUIRED) {
-                    if (!confirmSensitiveAction(step)) return needsUser("用户取消了需要确认的操作。")
+                    if (!confirmSensitiveAction(step)) return needsUser(tr("screenshot_agent_engine.you_cancelled_the_action"))
                     val targetPkg = when (action) {
                         is AgentAction.LaunchPackage -> action.packageName
                         is AgentAction.ForceStopPackage -> action.packageName
@@ -437,14 +438,14 @@ class ScreenshotAgentEngine(
                         state = state.copy(authorizedPackages = state.authorizedPackages + targetPkg)
                     }
                     val refreshed = runCatching { observeFresh(deviceId) }.getOrElse {
-                        return needsUser("确认后无法重新观察设备，未执行该操作。")
+                        return needsUser(tr("screenshot_agent_engine.could_not_check_the_device_after_confirmation"))
                     }
                     if (refreshed.visualFingerprint() != observation.visualFingerprint() ||
                         refreshed.uiHierarchy != observation.uiHierarchy ||
                         refreshed.screenWidth != observation.screenWidth ||
                         refreshed.screenHeight != observation.screenHeight
                     ) {
-                        return needsUser("确认期间设备画面已变化，原授权失效；请重新提交目标。")
+                        return needsUser(tr("screenshot_agent_engine.the_device_screen_changed_approval_expired_submit"))
                     }
                     action = when (action) {
                         is AgentAction.Tap -> action.copy(observationId = refreshed.observationId)
@@ -452,7 +453,7 @@ class ScreenshotAgentEngine(
                         else -> action
                     }
                     validateScreenshotAgentAction(action, refreshed).getOrElse {
-                        return needsUser("确认后的操作目标已失效，未执行该操作。")
+                        return needsUser(tr("screenshot_agent_engine.the_target_changed_after_confirmation_no_action"))
                     }
                     observation = refreshed
                     step = step.copy(action = action, status = AgentStepStatus.RUNNING)
@@ -485,7 +486,7 @@ class ScreenshotAgentEngine(
                 val postObservation = runCatching { observeFresh(deviceId) }.getOrElse { error ->
                     if (irreversibleKey != null) uncertainIrreversibleActions += irreversibleKey
                     return needsUser(
-                        "操作已执行，但无法获取新的设备截图确认结果：${error.message ?: "unknown observation error"}"
+                        tr("screenshot_agent_engine.action_executed_could_not_capture_the_result", error.message ?: "unknown observation error")
                     )
                 }
                 val afterFingerprint = postObservation.visualFingerprint()
@@ -525,11 +526,11 @@ class ScreenshotAgentEngine(
                 publish()
 
                 if (history.hasRepeatedNoProgressLoop()) {
-                    return needsUser("检测到相同页面上的重复操作，已停止以避免循环。")
+                    return needsUser(tr("screenshot_agent_engine.repeated_actions_on_the_same_screen_stopped"))
                 }
             }
             return needsUser(
-                "已达到 $hardActionLimit 步硬限制并强制停止。当前画面已保留，可由用户确认后继续新任务。"
+                tr("screenshot_agent_engine.stopped_at_the_step_limit_review_the", hardActionLimit)
             )
         } catch (cancelled: CancellationException) {
             state = state.copy(

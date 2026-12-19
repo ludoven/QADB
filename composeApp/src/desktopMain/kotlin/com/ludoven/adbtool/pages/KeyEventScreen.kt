@@ -140,7 +140,7 @@ import com.ludoven.adbtool.viewmodel.KeyEventRecord
 import com.ludoven.adbtool.viewmodel.KeyEventViewModel
 import com.ludoven.adbtool.widget.InlineStatusBanner
 import com.ludoven.adbtool.widget.InlineStatusTone
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Toolkit
@@ -335,7 +335,7 @@ fun KeyEventScreen(
             title = { Text(stringResource(Res.string.key_long_press_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                    Text(l10n("按键: $lpName", "Key: $lpName"))
+                    Text(tr("key_event.key", lpName))
                     OutlinedTextField(
                         value = duration,
                         onValueChange = { duration = it.filter(Char::isDigit) },
@@ -412,7 +412,7 @@ private fun KeyEventContent(
 
         if (showConnectionWarning && selectedDevice.isNullOrBlank()) {
             InlineStatusBanner(
-                text = l10n("当前没有选择设备。按键面板可预览命令，发送前需要先连接并选择设备。", "No device is selected. The key panel can preview commands, but sending needs a connected selected device."),
+                text = tr("key_event.no_device_is_selected_the_key_panel"),
                 tone = InlineStatusTone.Warning,
                 icon = IconParkIcons.Info
             )
@@ -489,7 +489,7 @@ private fun DeviceTextInputPanel(
     onSend: () -> Unit
 ) {
     SectionSurface(
-        title = l10n("发送文本", "Send text"),
+        title = tr("key_event.send_text"),
         icon = null,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -521,7 +521,7 @@ private fun DeviceTextInputPanel(
                             value = text,
                             visualTransformation = VisualTransformation.None,
                             innerTextField = innerTextField,
-                            placeholder = { Text(l10n("输入要发送到设备的文本", "Text to send to device"), maxLines = 1) },
+                            placeholder = { Text(tr("key_event.text_to_send_to_device"), maxLines = 1) },
                             singleLine = true,
                             enabled = !isSending,
                             isError = false,
@@ -557,7 +557,7 @@ private fun DeviceTextInputPanel(
                 ) {
                     Icon(IconParkIcons.Send, contentDescription = null, modifier = Modifier.size(UiTokens.IconSmall))
                     Spacer(Modifier.width(UiTokens.SpaceSmall))
-                    Text(if (isSending) l10n("发送中", "Sending") else l10n("发送", "Send"))
+                    Text(if (isSending) tr("key_event.sending") else tr("key_event.send"))
                 }
             }
             message?.takeIf { it.isNotBlank() }?.let {
@@ -626,7 +626,7 @@ private fun VisualKeyPanel(
     onAction: (KeyAction) -> Unit
 ) {
     SectionSurface(
-        title = l10n("遥控器", "Remote control"),
+        title = tr("key_event.remote_control"),
         icon = null,
         modifier = Modifier
             .fillMaxWidth()
@@ -771,7 +771,7 @@ private fun AdvancedOperationsPanel(
     onCopyPreview: () -> Unit
 ) {
     SectionSurface(
-        title = l10n("高级操作", "Advanced operations"),
+        title = tr("key_event.advanced_operations"),
         icon = null,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -945,7 +945,7 @@ private fun AdvancedSwitchRow(
 @Composable
 private fun RecentSentPanel(records: List<KeyEventRecord>, onClear: () -> Unit) {
     SectionSurface(
-        title = l10n("最近操作", "Recent operations"),
+        title = tr("key_event.recent_operations"),
         icon = IconParkIcons.Schedule,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -968,7 +968,7 @@ private fun RecentSentPanel(records: List<KeyEventRecord>, onClear: () -> Unit) 
             ) {
                 if (records.isEmpty()) {
                     Text(
-                        text = l10n("暂无发送记录", "No send history"),
+                        text = tr("key_event.no_send_history"),
                         modifier = Modifier.padding(horizontal = UiTokens.SpaceMedium, vertical = UiTokens.SpaceLarge),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1029,10 +1029,10 @@ private fun iconForCode(code: Int): ImageVector = when (code) {
 
 @Composable
 private fun keyActionDisplayLabel(action: KeyAction, fallback: String): String = when (action.code) {
-    KC.MENU -> l10n("菜单", "Menu")
-    KC.POWER -> l10n("电源", "Power")
-    KC.VOL_UP -> l10n("音量+", "Volume +")
-    KC.VOL_DOWN -> l10n("音量-", "Volume -")
+    KC.MENU -> tr("key_event.menu")
+    KC.POWER -> tr("key_event.power")
+    KC.VOL_UP -> tr("key_event.volume")
+    KC.VOL_DOWN -> tr("key_event.volume_2")
     else -> fallback
 }
 

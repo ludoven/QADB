@@ -42,22 +42,19 @@ import com.ludoven.adbtool.agent.AgentTaskRunnerReadiness
 import com.ludoven.adbtool.agent.AgentTaskRunnerRecovery
 import com.ludoven.adbtool.agent.ArtemisEngineRuntime
 import com.ludoven.adbtool.agent.ArtemisEnginePreferences
-import com.ludoven.adbtool.agent.SelectableAgentTaskRunner
 import com.ludoven.adbtool.agent.artemis.DeviceLeaseManager
 import com.ludoven.adbtool.agent.artemis.DeviceLeaseRuntime
 import com.ludoven.adbtool.agent.artemis.ExternalTaskRecord
 import com.ludoven.adbtool.agent.artemis.ExternalTaskRuntime
 import com.ludoven.adbtool.agent.ResolvedAgentProvider
 import com.ludoven.adbtool.agent.RealAgentDeviceGateway
-import com.ludoven.adbtool.agent.RoutedScreenshotAgentGateway
-import com.ludoven.adbtool.agent.ScreenshotAgentEngine
 import com.ludoven.adbtool.agent.AgentUsage
 import com.ludoven.adbtool.agent.agentFailureFrom
 import com.ludoven.adbtool.agent.toPublicMetrics
 import com.ludoven.adbtool.agent.toPublicStage
 import com.ludoven.adbtool.agent.toPublicToolResult
 import com.ludoven.adbtool.agent.toPublicToolSummary
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -70,6 +67,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -94,19 +92,15 @@ internal fun ExternalTaskRecord.blocksNewDeviceTask(deviceId: String): Boolean =
 class AiAgentViewModel(
     private val configRepository: AiConfigRepository = AiConfiguration.repository,
     deviceGateway: AgentDeviceGateway = RealAgentDeviceGateway(),
-    agentTaskRunner: AgentTaskRunner = SelectableAgentTaskRunner(
-        screenshotRunner = ScreenshotAgentEngine(
-            model = RoutedScreenshotAgentGateway(),
-            deviceGateway = deviceGateway
-        ),
-        deviceGateway = deviceGateway
-    ),
+    agentTaskRunner: AgentTaskRunner? = null,
     private val providerRepository: AgentProviderRepository = AgentProviderRuntime.repository,
     private val deviceLeaseManager: DeviceLeaseManager = DeviceLeaseRuntime.manager,
     private val artemisPreferences: ArtemisEnginePreferences = ArtemisEngineRuntime.preferences,
     private val sessionHistoryStore: AgentSessionHistoryStore = AgentSessionHistoryRuntime.store
 ) : BaseViewModel() {
-    private val agentTaskRunner: AgentTaskRunner = agentTaskRunner
+    private val agentTaskRunner: AgentTaskRunner = agentTaskRunner ?: com.ludoven.adbtool.agent.createProjectAgentTaskRunner(
+        deviceGateway, providerRepository, artemisPreferences
+    )
     private val _state = MutableStateFlow(AgentTaskUiState())
     val state: StateFlow<AgentTaskUiState> = _state.asStateFlow()
 
@@ -139,12 +133,12 @@ class AiAgentViewModel(
 
     init {
         viewModelScope.launch {
-            artemisPreferences.configuration.collect {
-                refreshConfigurationStatus()
-            }
+            combine(providerRepository.profiles, providerRepository.bindings, artemisPreferences.configuration) {
+                _, _, _ -> Unit
+            }.collect { refreshConfigurationStatus() }
         }
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { (agentTaskRunner as? AgentTaskRunnerRecovery)?.reconcileExternalTasks() }
+            runCatching { (this@AiAgentViewModel.agentTaskRunner as? AgentTaskRunnerRecovery)?.reconcileExternalTasks() }
         }
         refreshTaskLogs()
         refreshRunMetrics()
@@ -160,8 +154,7 @@ class AiAgentViewModel(
             // the process-wide engine choice.  Only query managed Artemis readiness
             // when this ViewModel actually owns a runner that exposes that contract.
             val artemisEnabled = artemisPreferences.configuration.value.enabled &&
-                agentTaskRunner is AgentTaskRunnerReadiness
-            runCatching { configRepository.isReady() }
+                this@AiAgentViewModel.agentTaskRunner is AgentTaskRunnerReadiness
             val provider = runCatching {
                 providerRepository.ensureMigration()
                 providerRepository.resolve(AgentModelRole.BRAIN)
@@ -215,10 +208,7 @@ class AiAgentViewModel(
                 parent.stopOutcome == AgentStopOutcome.REQUESTED
             ) {
                 publicStateSynchronizer.serialized {
-                    _state.value = _state.value.copy(errorMessage = l10n(
-                        "无法从该历史段继续；请先核对设备效果、原设备与停止状态。",
-                        "Cannot continue this segment. Check the device outcome, original device and stop state first."
-                    ))
+                    _state.value = _state.value.copy(errorMessage = tr("ai_agent.cannot_continue_this_segment_check_the_device"))
                 }
                 return false
             }
@@ -227,14 +217,11 @@ class AiAgentViewModel(
             publicStateSynchronizer.serialized {
                 _state.value = _state.value.copy(
                     errorMessage = if (mode != AgentTaskMode.EXECUTE) {
-                        l10n("请先配置可回答文本的 Provider。", "Configure a text-capable provider first.")
+                        tr("ai_agent.configure_a_text_capable_provider_first")
                     } else if (_externalEngineSelected.value) {
-                        l10n("请先启动本机 Artemis 服务，并通过其设备和 Provider 就绪检查", "Start the local Artemis service and pass its device/provider readiness check")
+                        tr("ai_agent.start_the_local_artemis_service_and_pass")
                     } else {
-                        l10n(
-                            "请先在设置中配置并测试支持视觉与工具调用的 BRAIN Provider（L3）",
-                            "Configure and test a BRAIN provider with L3 vision and tool calling"
-                        )
+                        tr("ai_agent.configure_and_test_a_brain_provider_with")
                     }
                 )
             }
@@ -243,7 +230,7 @@ class AiAgentViewModel(
         if ((mode == AgentTaskMode.EXECUTE || readDeviceEvidence) && selectedDeviceId.isNullOrBlank()) {
             publicStateSynchronizer.serialized {
                 _state.value = _state.value.copy(
-                    errorMessage = l10n("请先连接并选择一台设备", "Connect and select a device first")
+                    errorMessage = tr("ai_agent.connect_and_select_a_device_first")
                 )
             }
             return false
@@ -253,10 +240,7 @@ class AiAgentViewModel(
                 ExternalTaskRuntime.registry.recent().any { it.blocksNewDeviceTask(selectedDeviceId.orEmpty()) }))
         ) {
             publicStateSynchronizer.serialized {
-                _state.value = _state.value.copy(errorMessage = l10n(
-                    "该设备有未决的 Artemis 会话；请先核实远端执行与停止状态。",
-                    "This device has an unresolved Artemis session. Verify its remote execution and stop state first."
-                ))
+                _state.value = _state.value.copy(errorMessage = tr("ai_agent.this_device_has_an_unresolved_artemis_session"))
             }
             return false
         }
@@ -289,10 +273,7 @@ class AiAgentViewModel(
             val initialState = AgentTaskUiState()
             if (mode == AgentTaskMode.EXECUTE && !deviceLeaseManager.tryAcquire(executionDeviceId, runId)) {
                 _state.value = _state.value.copy(
-                    errorMessage = l10n(
-                        "该设备已有一个 Agent 任务在运行，请先停止或等待它完成",
-                        "Another Agent task is already running on this device"
-                    )
+                    errorMessage = tr("ai_agent.another_agent_task_is_already_running_on")
                 )
                 return@serialized null
             }
@@ -430,7 +411,7 @@ class AiAgentViewModel(
                     isRunning = false,
                     needsUser = false,
                     phase = AgentRunPhase.FAILED,
-                    errorMessage = l10n("智能体任务失败，请重试。", "The agent task failed. Please retry."),
+                    errorMessage = tr("ai_agent.the_agent_task_failed_please_retry"),
                     failure = report
                 )
             )
@@ -586,12 +567,12 @@ class AiAgentViewModel(
 
     /** Rechecks one owned session; it never submits, resumes, or manually overrides a device action. */
     fun recheckExternalStop(runId: String) {
-        _externalStopCheckMessage.value = runId to l10n("正在核查所属会话和执行器…", "Checking the owned session and worker…")
+        _externalStopCheckMessage.value = runId to tr("ai_agent.checking_the_owned_session_and_worker")
         viewModelScope.launch(Dispatchers.IO) {
             val record = ExternalTaskRuntime.registry.find(runId)
             val recovery = agentTaskRunner as? AgentTaskRunnerRecovery
             if (record == null || recovery == null) {
-                _externalStopCheckMessage.value = runId to l10n("找不到可核查的 Artemis 会话。", "No owned Artemis session is available to check.")
+                _externalStopCheckMessage.value = runId to tr("ai_agent.no_owned_artemis_session_is_available_to")
                 return@launch
             }
             val failure = runCatching { recovery.reconcileExternalTasks() }.exceptionOrNull()
@@ -610,15 +591,12 @@ class AiAgentViewModel(
                         _state.value = _state.value.copy(stopOutcome = AgentStopOutcome.CONFIRMED)
                     }
                 }
-                _externalStopCheckMessage.value = runId to l10n(
-                    "已确认执行器静止；此会话不再阻止同设备新任务。",
-                    "Worker quiescence confirmed; this session no longer blocks the device."
-                )
+                _externalStopCheckMessage.value = runId to tr("ai_agent.worker_quiescence_confirmed_this_session_no_longer")
             } else {
                 val detail = if (failure != null) {
-                    l10n("外部服务无响应或连接失败（${failure.message?.take(60) ?: "connection error"}）。若确认设备已静止，可点击强制解除。", "External service unreachable. If device is idle, click Force Release to unlock.")
+                    tr("ai_agent.external_service_unreachable_if_the_device_is", failure.message?.take(60) ?: "connection error")
                 } else {
-                    l10n("仍无法确认执行器静止；同设备任务继续受阻。若外部进程已终止，可点击强制解除。", "Worker quiescence unconfirmed; device remains blocked. If process terminated, click Force Release.")
+                    tr("ai_agent.worker_quiescence_unconfirmed_device_remains_blocked_if")
                 }
                 _externalStopCheckMessage.value = runId to detail
             }
@@ -649,10 +627,7 @@ class AiAgentViewModel(
                 _state.value = _state.value.copy(stopOutcome = AgentStopOutcome.CONFIRMED)
             }
         }
-        _externalStopCheckMessage.value = runId to l10n(
-            "已人工解除该会话对设备的占用（标记为孤儿会话释放）；此设备可重新开始新任务。",
-            "Manually released the device lock for this session (marked as orphaned); this device is now available."
-        )
+        _externalStopCheckMessage.value = runId to tr("ai_agent.manually_released_the_device_lock_for_this")
         refreshSessionHistory()
         return true
     }

@@ -11,22 +11,7 @@ permissions:
 
 jobs:
   verify-desktop:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Run desktop tests
-        run: ./gradlew --no-daemon :composeApp:desktopTest
+    uses: ./.github/workflows/desktop-ci.yml
 
   build-macos:
     needs: verify-desktop
@@ -65,11 +50,24 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android SDK
+        shell: bash
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build DMG
         run: ./gradlew :composeApp:packageReleaseDmg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify packaged database and helpers
+        run: python scripts/verify_distribution.py composeApp/build/compose/binaries/main-release/app/QADB.app
 
       - name: Rename macOS DMG with architecture
         run: |
@@ -116,11 +114,24 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android SDK
+        shell: bash
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build MSI, EXE and distributable app image
         run: .\gradlew.bat :composeApp:packageReleaseMsi :composeApp:packageReleaseExe :composeApp:createReleaseDistributable
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify packaged database and helpers
+        run: python scripts/verify_distribution.py composeApp/build/compose/binaries/main-release/app/QADB
 
       - name: Build ZIP portable package
         shell: pwsh
@@ -180,11 +191,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fakeroot rpm
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android SDK
+        shell: bash
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build DEB, RPM and distributable app image
-        run: ./gradlew :composeApp:packageReleaseDeb :composeApp:packageReleaseRpm :composeApp:packageReleaseAppImage
+        run: ./gradlew :composeApp:packageReleaseDeb :composeApp:packageReleaseRpm :composeApp:createReleaseDistributable
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify packaged database and helpers
+        run: python scripts/verify_distribution.py composeApp/build/compose/binaries/main-release/app/QADB
 
       - name: Rename Linux packages with architecture
         run: |
@@ -236,6 +260,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
+      - uses: actions/checkout@v4
       - name: Download macOS artifacts
         uses: actions/download-artifact@v4
         with:
@@ -258,13 +283,21 @@ jobs:
       - name: List release assets
         run: find release-assets -type f -print
 
+      - name: Generate artifact checksums
+        run: |
+          cd release-assets
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
+          draft: true
+          body_path: CHANGELOG-${{ github.ref_name }}.md
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
+            release-assets/SHA256SUMS.txt
             release-assets/macos/*.dmg
             release-assets/windows/msi/*.msi
             release-assets/windows/exe/*.exe

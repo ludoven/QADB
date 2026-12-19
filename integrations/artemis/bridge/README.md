@@ -42,3 +42,80 @@ tasks, tracing, device disconnect, and lock release. If cleanup or an actuator
 result is missing, QADB keeps the stop unconfirmed and blocks a new task on the
 same device. A restart of the managed runtime loses its in-memory run control;
 the desktop does not infer quiescence from an absent run.
+
+## Desktop adapter behavior
+
+- A completed session remains `ENGINE_FINISHED` / `UNVERIFIED` until QADB has
+  session-bound verification evidence. A free-form `Checker: verified` summary
+  and verification inherited from an earlier task are not such evidence.
+- Failed or denied trace actions retain their result and original step identity.
+  Missing coordinates or unsupported action kinds never become fabricated taps.
+- Missing token totals remain unknown; a total is derived only when both input
+  and output counts are provided. Large counters saturate instead of overflowing.
+- A live runtime cannot silently reuse a changed provider environment or port.
+  Settle/reconcile existing tasks and restart QADB to apply these changes;
+  automatic process replacement is not implemented.
+- `SqliteBridgeLedger` supports `close()` and context-manager cleanup. Owners
+  must close it before removing its database, including in Windows tests.
+
+Local verification without Android SDK helper builds (JDK 17):
+
+```powershell
+.\gradlew.bat :composeApp:desktopTest '-Pqadb.includeAndroidHelpers=false' --offline
+python -m unittest discover -s integrations/artemis/bridge -p test_qadb_bridge.py
+```
+
+For the complete HTTP route suite, use an isolated Python 3.12 environment:
+
+```powershell
+python -m venv build/bridge-tests
+./build/bridge-tests/Scripts/python.exe -m pip install -r integrations/artemis/requirements-test.txt
+./build/bridge-tests/Scripts/python.exe -m unittest discover -s integrations/artemis/bridge -p 'test_*.py'
+```
+
+On Unix use `build/bridge-tests/bin/python`. The test lock pins FastAPI and
+Starlette to the pinned upstream lock versions so an unrelated global Python
+installation cannot break the Bridge HTTP tests. These are test dependencies;
+they do not replace the full upstream runtime lock.
+
+These checks do not replace real-device or cross-platform release acceptance.
+
+## QADB Agent composition
+
+The desktop now admits each task through `createProjectAgentTaskRunner`.
+`AgentProviderRepository` remains the configuration authority, including the
+one-time migration of legacy single-model settings. `AgentProviderSource` lets
+model gateways use either that repository or an `AgentRunProviderSnapshot`.
+The admission snapshot captures role bindings, credentials, request options and
+capability evidence under one repository lock. It is process-local and must
+never be serialized. Model or key edits apply to subsequent runs.
+
+| User mode | Model role | Runtime | Device access |
+| --- | --- | --- | --- |
+| Ask | RESPONDER | AdvisoryAgentRunner | None by default; one authorized read if requested |
+| Plan | RESPONDER | AdvisoryAgentRunner | Same read-only policy; no plan execution |
+| Execute | BRAIN | ScreenshotAgentEngine + QADB ADB gateway | Existing selected-device binding and action confirmation |
+| Execute with experimental Artemis enabled | BRAIN | Managed local Artemis + QADB Bridge | Existing owned-session and policy-gate contract |
+
+The ViewModel owns task state, cancellation, device leases and history; the
+composition owns provider and engine admission; model gateways own the wire
+protocol; device gateways own Android I/O. Advisory modes share the injected
+QADB device gateway, publish answer chunks, and finish as `ADVISORY_COMPLETED`.
+They do not claim a verified Android effect, even when authorized evidence was
+read. The UI and persisted history label these runs as generated responses.
+
+Artemis projects the resolved BRAIN provider instead of reading old global
+single-model settings or inferring a native API from a model name. Patch 0007
+loads `QADB_ARTEMIS_LLM_CONFIG` before checkout defaults. Its default and fallback
+use the same selected model. Together with patch 0001, this reaches all worker
+and utility nodes. The projection currently supports OpenAI-compatible Bearer
+providers with text, vision and tools; unsupported custom headers/body options
+are rejected with a local-engine suggestion rather than silently dropped.
+Readiness and cold-start recovery both use this projection. Recovery of a live
+owned runtime can inspect its original connection without changing its models.
+
+Apply and verify the complete seven-patch stack before using an existing
+experimental Artemis checkout. `verify_runtime.py` tests worker policy and
+managed model expansion without provider or device requests. LF checkout rules
+keep manifest checksums stable across platforms. An upstream model contract test
+is not a real model/daemon/device acceptance test; packaging remains unvalidated.

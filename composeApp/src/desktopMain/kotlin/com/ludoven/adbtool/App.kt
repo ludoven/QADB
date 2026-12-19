@@ -86,7 +86,7 @@ import com.ludoven.adbtool.entity.AdbFunctionType
 import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.util.AdbTool
 import com.ludoven.adbtool.util.AppBehaviorPreferences
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.AppViewModel
 import com.ludoven.adbtool.viewmodel.AiAgentViewModel
 import com.ludoven.adbtool.viewmodel.CommonModel
@@ -127,7 +127,6 @@ fun App() {
     val agentFeatureEnabled by agentFeaturePreferences.enabled.collectAsState()
     val behaviorPreferences = remember { AppBehaviorPreferences.store }
     LaunchedEffect(Unit) {
-        LanguageManager.initialize()
         ThemeManager.initialize()
         AdbPathManager.getAdbPath()
         if (behaviorPreferences.autoDetectDeviceOnLaunch.value) {
@@ -154,18 +153,18 @@ fun App() {
             ),
             SidebarGroup(
                 id = "common",
-                label = l10n("命令", "Commands"),
+                label = tr("app.commands"),
                 icon = IconParkIcons.Command,
                 defaultRoute = "common",
-                items = listOf(TabItem(l10n("命令", "Commands"), IconParkIcons.Command, "common")),
+                items = listOf(TabItem(tr("app.commands"), IconParkIcons.Command, "common")),
                 collapsible = false
             ),
             SidebarGroup(
                 id = "device-control",
-                label = l10n("设备控制", "Device Control"),
+                label = tr("app.device_control"),
                 icon = IconParkIcons.Phone,
                 defaultRoute = "device-control",
-                items = listOf(TabItem(l10n("设备控制", "Device Control"), IconParkIcons.Phone, "device-control")),
+                items = listOf(TabItem(tr("app.device_control"), IconParkIcons.Phone, "device-control")),
                 collapsible = false
             ),
             SidebarGroup(
@@ -186,10 +185,10 @@ fun App() {
             ),
             SidebarGroup(
                 id = "diagnostics",
-                label = l10n("诊断", "Diagnostics"),
+                label = tr("app.diagnostics"),
                 icon = IconParkIcons.ChartLine,
                 defaultRoute = "diagnostics",
-                items = listOf(TabItem(l10n("诊断", "Diagnostics"), IconParkIcons.ChartLine, "diagnostics")),
+                items = listOf(TabItem(tr("app.diagnostics"), IconParkIcons.ChartLine, "diagnostics")),
                 collapsible = false
             ),
             SidebarGroup(
@@ -203,10 +202,10 @@ fun App() {
             *listOfNotNull(
                 SidebarGroup(
                     id = "ai",
-                    label = l10n("AI Agent", "AI Agent"),
+                    label = "AI Agent",
                     icon = IconParkIcons.AiAssistant,
                     defaultRoute = "ai",
-                    items = listOf(TabItem(l10n("AI Agent", "AI Agent"), IconParkIcons.AiAssistant, "ai")),
+                    items = listOf(TabItem("AI Agent", IconParkIcons.AiAssistant, "ai")),
                     collapsible = false
                 ).takeIf { agentFeatureEnabled }
             ).toTypedArray(),
@@ -568,17 +567,17 @@ fun App() {
     if (showRebootConfirm) {
         AlertDialog(
             onDismissRequest = { showRebootConfirm = false },
-            title = { Text(l10n("确认重启设备", "Confirm Device Reboot")) },
-            text = { Text(l10n("即将重启连接的设备，设备上的未保存数据可能丢失。是否继续？", "The connected device will reboot. Unsaved data may be lost. Continue?")) },
+            title = { Text(tr("app.confirm_device_reboot")) },
+            text = { Text(tr("app.the_connected_device_will_reboot_unsaved_data")) },
             confirmButton = {
                 TextButton(onClick = {
                     showRebootConfirm = false
                     commonModel.executeAdbAction(AdbFunctionType.REBOOT_DEVICE)
-                }) { Text(l10n("确认重启", "Reboot")) }
+                }) { Text(tr("app.reboot")) }
             },
             dismissButton = {
                 TextButton(onClick = { showRebootConfirm = false }) {
-                    Text(l10n("取消", "Cancel"))
+                    Text(tr("app.cancel"))
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface
@@ -680,7 +679,7 @@ private fun ScreenRecordConfigDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(if (state.isRecording) l10n("隐藏", "Hide") else l10n("取消", "Cancel"))
+                    Text(if (state.isRecording) tr("app.hide") else tr("app.cancel"))
                 }
                 Button(
                     onClick = {
@@ -702,10 +701,10 @@ private fun ScreenRecordConfigDialog(
                 ) {
                     Text(
                         text = when {
-                            state.isStopping -> l10n("正在保存", "Saving")
-                            state.isRecording -> l10n("停止并保存", "Stop and save")
-                            selectedMode == ScreenRecordMode.Manual -> l10n("开始录屏", "Start recording")
-                            else -> l10n("按 ${durationText.ifBlank { "15" }} 秒录制", "Record ${durationText.ifBlank { "15" }}s")
+                            state.isStopping -> tr("app.saving")
+                            state.isRecording -> tr("app.stop_and_save")
+                            selectedMode == ScreenRecordMode.Manual -> tr("app.start_recording")
+                            else -> tr("app.record_s", durationText.ifBlank { "15" })
                         },
                         color = actionContentColor,
                         fontWeight = FontWeight.SemiBold
@@ -770,16 +769,16 @@ private fun ScreenRecordDialogHeader(isRecording: Boolean) {
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
-                text = if (isRecording) l10n("录屏中", "Recording") else l10n("录屏设置", "Screen record settings"),
+                text = if (isRecording) tr("app.recording") else tr("app.screen_record_settings"),
                 color = ScreenRecordVisualTokens.Text,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 text = if (isRecording) {
-                    l10n("停止后自动保存到本地", "Stop to save the recording locally")
+                    tr("app.stop_to_save_the_recording_locally")
                 } else {
-                    l10n("选择录制方式、时长和保存行为", "Choose mode, duration, and save behavior")
+                    tr("app.choose_mode_duration_and_save_behavior")
                 },
                 color = ScreenRecordVisualTokens.Muted,
                 style = MaterialTheme.typography.bodySmall,
@@ -806,8 +805,8 @@ private fun ScreenRecordSetupPanel(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ScreenRecordModeCard(
-                title = l10n("手动停止", "Manual stop"),
-                description = l10n("开始后由你控制结束时间", "Start now and stop when ready"),
+                title = tr("app.manual_stop"),
+                description = tr("app.start_now_and_stop_when_ready"),
                 icon = IconParkIcons.Video,
                 accentColor = ScreenRecordVisualTokens.Primary,
                 selected = selectedMode == ScreenRecordMode.Manual,
@@ -815,8 +814,8 @@ private fun ScreenRecordSetupPanel(
                 onClick = { onModeSelected(ScreenRecordMode.Manual) }
             )
             ScreenRecordModeCard(
-                title = l10n("固定时长", "Fixed duration"),
-                description = l10n("到时自动结束并保存", "Stop automatically and save"),
+                title = tr("app.fixed_duration"),
+                description = tr("app.stop_automatically_and_save"),
                 icon = IconParkIcons.Time,
                 accentColor = ScreenRecordVisualTokens.Primary,
                 selected = selectedMode == ScreenRecordMode.Fixed,
@@ -925,14 +924,14 @@ private fun ScreenRecordOptionsCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = l10n("录制选项", "Recording options"),
+                text = tr("app.recording_options"),
                 color = ScreenRecordVisualTokens.Text,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.weight(1f))
             ScreenRecordStatusPill(
-                text = if (selectedMode == ScreenRecordMode.Manual) l10n("手动", "Manual") else l10n("固定", "Fixed"),
+                text = if (selectedMode == ScreenRecordMode.Manual) tr("app.manual") else tr("app.fixed"),
                 color = ScreenRecordVisualTokens.Primary
             )
         }
@@ -967,7 +966,7 @@ private fun ScreenRecordOptionsCard(
                     value = durationText,
                     onValueChange = onDurationTextChange,
                     singleLine = true,
-                    label = { Text(l10n("自定义秒数", "Custom seconds")) },
+                    label = { Text(tr("app.custom_seconds")) },
                     placeholder = { Text("15") },
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -979,28 +978,25 @@ private fun ScreenRecordOptionsCard(
                     modifier = Modifier.weight(1f)
                 )
                 ScreenRecordStatusPill(
-                    text = if (fixedDurationValid) l10n("1-180 秒", "1-180s") else l10n("需 1-180 秒", "Needs 1-180s"),
+                    text = if (fixedDurationValid) tr("app.1_180s") else tr("app.needs_1_180s"),
                     color = if (fixedDurationValid) ScreenRecordVisualTokens.Success else ScreenRecordVisualTokens.Danger
                 )
             }
         } else {
             ScreenRecordInfoRow(
-                label = l10n("时长", "Duration"),
-                value = l10n("不固定，由你手动停止", "Open-ended until manually stopped"),
+                label = tr("app.duration"),
+                value = tr("app.open_ended_until_manually_stopped"),
                 valueColor = ScreenRecordVisualTokens.Primary
             )
             ScreenRecordInfoRow(
-                label = l10n("保存", "Save"),
-                value = l10n("停止后自动拉取到本地", "Pulled locally after stop"),
+                label = tr("app.save"),
+                value = tr("app.pulled_locally_after_stop"),
                 valueColor = ScreenRecordVisualTokens.Text
             )
         }
 
         Text(
-            text = l10n(
-                "Android 原生 screenrecord 单次最长通常为 180 秒；长时间录制建议使用手动模式分段保存。",
-                "Android screenrecord usually caps a single session at 180 seconds. Use manual mode for segmented long recordings."
-            ),
+            text = tr("app.android_screenrecord_usually_caps_a_single_session"),
             color = ScreenRecordVisualTokens.Muted,
             style = MaterialTheme.typography.bodySmall
         )
@@ -1081,19 +1077,19 @@ private fun ScreenRecordRunningPanel(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = l10n("正在录制设备屏幕", "Recording device screen"),
+                    text = tr("app.recording_device_screen"),
                     color = ScreenRecordVisualTokens.Text,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = l10n("停止后会自动保存并拉取到本地", "Stop to save and pull the file locally"),
+                    text = tr("app.stop_to_save_and_pull_the_file"),
                     color = ScreenRecordVisualTokens.Muted,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             ScreenRecordStatusPill(
-                text = if (state.isStopping) l10n("保存中", "Saving") else l10n("进行中", "Live"),
+                text = if (state.isStopping) tr("app.saving_2") else tr("app.live"),
                 color = if (state.isStopping) ScreenRecordVisualTokens.Warning else ScreenRecordVisualTokens.Danger
             )
         }
@@ -1105,9 +1101,9 @@ private fun ScreenRecordRunningPanel(
         )
 
         ScreenRecordInfoRow(
-            label = l10n("保存位置", "Save path"),
+            label = tr("app.save_path"),
             value = state.localPath.ifBlank {
-                l10n("停止后生成本地文件", "Local file will be created after stop")
+                tr("app.local_file_will_be_created_after_stop")
             },
             valueColor = ScreenRecordVisualTokens.Text
         )
@@ -1122,11 +1118,11 @@ private fun ScreenRecordTimerPanel(
 ) {
     val primaryValue = remainingSeconds?.let(::formatScreenRecordDuration)
         ?: formatScreenRecordDuration(elapsedSeconds)
-    val primaryLabel = if (remainingSeconds == null) l10n("已录制", "Elapsed") else l10n("剩余时间", "Remaining")
+    val primaryLabel = if (remainingSeconds == null) tr("app.elapsed") else tr("app.remaining")
     val supporting = if (remainingSeconds == null) {
-        l10n("手动停止模式", "Manual stop mode")
+        tr("app.manual_stop_mode")
     } else {
-        l10n("已录制 ${formatScreenRecordDuration(elapsedSeconds)}", "Elapsed ${formatScreenRecordDuration(elapsedSeconds)}")
+        tr("app.elapsed_2", formatScreenRecordDuration(elapsedSeconds))
     }
     val progress = if (totalSeconds == null || totalSeconds <= 0) {
         null

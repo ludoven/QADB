@@ -35,6 +35,11 @@
       "path": "patches/0006-ack-worker-quiescence-after-cleanup.patch",
       "sha256": "7094a022d284feaefcad44c9dcafd66628b9f24e782be0c7a257f30a8a1cb2c7",
       "purpose": "Report worker cleanup completion after the owned task ends so stop can require no in-flight actuator dispatch."
+    },
+    {
+      "path": "patches/0007-load-qadb-run-model-configuration.patch",
+      "sha256": "df1bd5be3e8c00273a0799e87866010c7d7c73f640aff645df753e238d3c5be1",
+      "purpose": "Use the QADB task admission model snapshot for all upstream model nodes and refuse invalid managed configuration."
     }
   ],
   "provider_profiles": {
@@ -54,7 +59,7 @@
     "payload": [
       {
         "path": "bridge/qadb_bridge.py",
-        "sha256": "81db7e8ce3d40a3b9bf71c760aa08ae54450ab8de0af52a249c51903b0cb3676"
+        "sha256": "b8ce908018fef7ea99d5a1a5161e80e722b18cc6be226808af06c63fb48fbbc8"
       },
       {
         "path": "bridge/qadb_bridge_app.py",

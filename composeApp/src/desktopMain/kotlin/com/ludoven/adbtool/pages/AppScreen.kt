@@ -59,8 +59,7 @@ import com.ludoven.adbtool.entity.AppInfoData
 import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.ui.icons.IconParkIcons
 import com.ludoven.adbtool.ui.mac.*
-import com.ludoven.adbtool.util.copyPlainTextToClipboard
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.AppViewModel
 import com.ludoven.adbtool.widget.FeedbackToast
 import com.ludoven.adbtool.widget.FramedStateSurface
@@ -204,7 +203,7 @@ private fun AppSearchField(
             decorationBox = { innerTextField ->
                 if (value.isBlank()) {
                     Text(
-                        text = l10n("搜索应用名称或包名", "Search app name or package"),
+                        text = tr("app.search_app_name_or_package"),
                         color = AppVisualTokens.Tertiary,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -225,7 +224,7 @@ private fun AppSearchField(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = l10n("清除", "Clear"),
+                    contentDescription = tr("app.clear"),
                     tint = AppVisualTokens.Text,
                     modifier = Modifier.size(10.dp)
                 )
@@ -245,7 +244,7 @@ private fun AppRefreshIconButton(onClick: () -> Unit, enabled: Boolean) {
                 color = MaterialTheme.colorScheme.inverseSurface
             ) {
                 Text(
-                    text = l10n("刷新应用列表", "Refresh app list"),
+                    text = tr("app.refresh_app_list"),
                     modifier = Modifier.padding(horizontal = UiTokens.SpaceSmall, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.inverseOnSurface
@@ -270,7 +269,7 @@ private fun AppRefreshIconButton(onClick: () -> Unit, enabled: Boolean) {
         ) {
             Icon(
                 IconParkIcons.Refresh,
-                contentDescription = l10n("刷新", "Refresh"),
+                contentDescription = tr("app.refresh"),
                 modifier = Modifier.size(UiTokens.IconSmall),
                 tint = if (enabled) AppVisualTokens.Text else AppVisualTokens.Muted.copy(alpha = 0.35f)
             )
@@ -362,13 +361,13 @@ private fun ViewModeSegmentedControl(
         SegmentedIconButton(
             icon = Icons.AutoMirrored.Filled.ViewList,
             selected = !isGridView,
-            tooltip = l10n("列表视图", "List view"),
+            tooltip = tr("app.list_view"),
             onClick = { onModeChange(false) }
         )
         SegmentedIconButton(
             icon = Icons.Default.GridView,
             selected = isGridView,
-            tooltip = l10n("网格视图", "Grid view"),
+            tooltip = tr("app.grid_view"),
             onClick = { onModeChange(true) }
         )
     }
@@ -595,7 +594,7 @@ fun AppScreen(
                     verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
                 ) {
                     Text(
-                        text = l10n("应用列表", "Application List"),
+                        text = tr("app.application_list"),
                         style = MaterialTheme.typography.titleMedium,
                         fontSize = UiTokens.TextSection,
                         fontWeight = FontWeight.SemiBold,
@@ -604,7 +603,7 @@ fun AppScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = l10n("查看、搜索与管理当前连接设备上的应用程序", "View, search, and manage applications on the current device"),
+                        text = tr("app.view_search_and_manage_applications_on_the"),
                         style = MaterialTheme.typography.bodySmall,
                         color = AppVisualTokens.Muted,
                         maxLines = 1,
@@ -659,9 +658,9 @@ fun AppScreen(
                         Text(
                             text = if (isInstalling) {
                                 val progress = installProgress?.let { " ($it)" } ?: ""
-                                l10n("安装中", "Installing") + progress
+                                tr("app.installing") + progress
                             } else {
-                                l10n("批量安装应用", "Batch install")
+                                tr("app.batch_install")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium
@@ -698,7 +697,7 @@ fun AppScreen(
                             ) {
                                 CircularProgressIndicator()
                                 Text(
-                                    text = l10n("正在读取应用列表...", "Loading installed applications..."),
+                                    text = tr("app.loading_installed_applications"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = AppVisualTokens.Muted
                                 )
@@ -815,11 +814,11 @@ fun AppScreen(
                         viewModel.executeAdbAction(type, app.packageName)
                         pendingDangerAction = null
                     }
-                ) { Text(l10n("确认", "Confirm")) }
+                ) { Text(tr("app.confirm")) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDangerAction = null }) {
-                    Text(l10n("取消", "Cancel"))
+                    Text(tr("app.cancel"))
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface
@@ -840,22 +839,22 @@ fun AppScreen(
 
 private fun appSortModeLabel(mode: AppSortMode): String {
     return when (mode) {
-        AppSortMode.Name -> l10n("按名称", "By name")
-        AppSortMode.Size -> l10n("按大小", "By size")
-        AppSortMode.Version -> l10n("按版本", "By version")
-        AppSortMode.InstallTime -> l10n("按安装时间", "By install time")
-        AppSortMode.Recent -> l10n("按最近使用", "By recent")
+        AppSortMode.Name -> tr("app.by_name")
+        AppSortMode.Size -> tr("app.by_size")
+        AppSortMode.Version -> tr("app.by_version")
+        AppSortMode.InstallTime -> tr("app.by_install_time")
+        AppSortMode.Recent -> tr("app.by_recent")
     }
 }
 
 private fun appTabLabel(filter: AppFilter): String {
     return when (filter) {
-        AppFilter.ALL -> l10n("全部应用", "All")
-        AppFilter.USER -> l10n("用户应用", "User")
-        AppFilter.SYSTEM -> l10n("系统应用", "System")
-        AppFilter.DEBUGGABLE -> l10n("可调试", "Debuggable")
-        AppFilter.RECENT -> l10n("最近使用", "Recent")
-        AppFilter.RUNNING -> l10n("运行中", "Running")
+        AppFilter.ALL -> tr("app.all")
+        AppFilter.USER -> tr("app.user")
+        AppFilter.SYSTEM -> tr("app.system")
+        AppFilter.DEBUGGABLE -> tr("app.debuggable")
+        AppFilter.RECENT -> tr("app.recent")
+        AppFilter.RUNNING -> tr("app.running")
     }
 }
 
@@ -894,9 +893,9 @@ private fun AppTypeTag(
 @Composable
 private fun StatusPill(isRunning: Boolean, isDisabled: Boolean = false) {
     val text = when {
-        isDisabled -> l10n("已禁用", "Disabled")
-        isRunning -> l10n("运行中", "Running")
-        else -> l10n("未运行", "Stopped")
+        isDisabled -> tr("app.disabled")
+        isRunning -> tr("app.running")
+        else -> tr("app.stopped")
     }
     val color = when {
         isDisabled -> AppVisualTokens.Danger
@@ -943,12 +942,12 @@ private fun AppListColumnHeader() {
             .padding(horizontal = UiTokens.SpaceSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppColumnHeaderText(l10n("应用", "App"), Modifier.weight(2.4f))
-        AppColumnHeaderText(l10n("类型", "Type"), Modifier.weight(1.1f))
-        AppColumnHeaderText(l10n("版本", "Version"), Modifier.weight(0.85f))
-        AppColumnHeaderText(l10n("大小", "Size"), Modifier.weight(0.8f))
-        AppColumnHeaderText(l10n("状态", "Status"), Modifier.weight(0.9f))
-        AppColumnHeaderText(l10n("操作", "Actions"), Modifier.weight(0.55f))
+        AppColumnHeaderText(tr("app.app"), Modifier.weight(2.4f))
+        AppColumnHeaderText(tr("app.type"), Modifier.weight(1.1f))
+        AppColumnHeaderText(tr("app.version"), Modifier.weight(0.85f))
+        AppColumnHeaderText(tr("app.size"), Modifier.weight(0.8f))
+        AppColumnHeaderText(tr("app.status"), Modifier.weight(0.9f))
+        AppColumnHeaderText(tr("app.actions"), Modifier.weight(0.55f))
     }
 }
 
@@ -1052,9 +1051,9 @@ private fun AppListRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppTypeTag(text = if (app.isSystemApp) l10n("系统", "System") else l10n("用户", "User"))
+                AppTypeTag(text = if (app.isSystemApp) tr("app.system_2") else tr("app.user_2"))
                 if (app.isDebuggable) {
-                    AppTypeTag(text = l10n("调试", "Debug"), accent = AppVisualTokens.Primary)
+                    AppTypeTag(text = tr("app.debug"), accent = AppVisualTokens.Primary)
                 }
             }
 
@@ -1139,7 +1138,7 @@ private fun AppActionMenu(
         ) {
             Icon(
                 imageVector = IconParkIcons.More,
-                contentDescription = l10n("更多操作", "More actions"),
+                contentDescription = tr("app.more_actions"),
                 tint = AppVisualTokens.Muted,
                 modifier = Modifier.size(UiTokens.IconSmall)
             )
@@ -1178,7 +1177,7 @@ private fun AppActionDropdownMenu(
     ) {
         AppActionMenuItem(
             icon = Icons.Default.ContentCopy,
-            text = l10n("复制包名", "Copy package"),
+            text = tr("app.copy_package"),
             iconTint = AppVisualTokens.Primary
         ) {
             onDismiss()
@@ -1186,7 +1185,7 @@ private fun AppActionDropdownMenu(
         }
         AppActionMenuItem(
             icon = IconParkIcons.Right,
-            text = l10n("打开详情", "Open details"),
+            text = tr("app.open_details"),
             iconTint = AppVisualTokens.Primary
         ) {
             onDismiss()
@@ -1194,15 +1193,15 @@ private fun AppActionDropdownMenu(
         }
         AppActionMenuItem(
             icon = if (app.isRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
-            text = if (app.isRunning) l10n("强行停止", "Force stop") else l10n("启动应用", "Launch app"),
+            text = if (app.isRunning) tr("app.force_stop") else tr("app.launch_app"),
             iconTint = if (app.isRunning) AppVisualTokens.Warning else AppVisualTokens.Success
         ) {
             onDismiss()
             if (app.isRunning) {
                 onRequestDangerAction(
                     AdbFunctionType.FORCE_STOP,
-                    l10n("确认强行停止应用", "Confirm force stop"),
-                    l10n("将强行停止 $appName。", "App $appName will be force stopped.")
+                    tr("app.confirm_force_stop"),
+                    tr("app.app_will_be_force_stopped", appName)
                 )
             } else {
                 onAction(AdbFunctionType.LAUNCH)
@@ -1210,19 +1209,19 @@ private fun AppActionDropdownMenu(
         }
         AppActionMenuItem(
             icon = Icons.Default.DeleteSweep,
-            text = l10n("清除数据", "Clear data"),
+            text = tr("app.clear_data"),
             iconTint = AppVisualTokens.Primary
         ) {
             onDismiss()
             onRequestDangerAction(
                 AdbFunctionType.CLEAR_DATA,
-                l10n("确认清除应用数据", "Confirm clear app data"),
-                l10n("将清除 $appName 的本地数据，该操作不可撤销。", "This will clear local data of $appName. This action cannot be undone.")
+                tr("app.confirm_clear_app_data"),
+                tr("app.this_will_clear_local_data_of_this", appName)
             )
         }
         AppActionMenuItem(
             icon = IconParkIcons.Download,
-            text = l10n("导出 APK", "Export APK"),
+            text = tr("app.export_apk"),
             iconTint = AppVisualTokens.Success
         ) {
             onDismiss()
@@ -1230,7 +1229,7 @@ private fun AppActionDropdownMenu(
         }
         AppActionMenuItem(
             icon = Icons.Default.PrivacyTip,
-            text = l10n("查看权限", "View permissions"),
+            text = tr("app.view_permissions"),
             iconTint = AppVisualTokens.Primary
         ) {
             onDismiss()
@@ -1242,15 +1241,15 @@ private fun AppActionDropdownMenu(
         )
         AppActionMenuItem(
             icon = Icons.Default.Delete,
-            text = l10n("卸载应用", "Uninstall app"),
+            text = tr("app.uninstall_app"),
             iconTint = AppVisualTokens.Danger,
             textColor = AppVisualTokens.Danger
         ) {
             onDismiss()
             onRequestDangerAction(
                 AdbFunctionType.UNINSTALL,
-                l10n("确认卸载应用", "Confirm uninstall"),
-                l10n("将从设备卸载 $appName，请确认继续。", "App $appName will be uninstalled from device. Continue?")
+                tr("app.confirm_uninstall"),
+                tr("app.app_will_be_uninstalled_from_device_continue", appName)
             )
         }
     }
@@ -1382,7 +1381,7 @@ private fun AppGridCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                AppTypeTag(text = if (app.isSystemApp) l10n("系统", "System") else l10n("用户", "User"))
+                AppTypeTag(text = if (app.isSystemApp) tr("app.system_2") else tr("app.user_2"))
                 if (app.isRunning) {
                     StatusPill(isRunning = true)
                 } else if (app.size.isNotBlank() && app.size != "-") {
@@ -1429,13 +1428,13 @@ private fun AppListFooter(count: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = l10n("共 $count 个应用", "$count apps in total"),
+            text = tr("app.apps_in_total", count),
             style = MaterialTheme.typography.bodySmall,
             color = AppVisualTokens.Tertiary,
             fontSize = 11.5.sp
         )
         Text(
-            text = l10n("右键点击应用可快速执行操作", "Right-click any item for quick actions"),
+            text = tr("app.right_click_any_item_for_quick_actions"),
             style = MaterialTheme.typography.bodySmall,
             color = AppVisualTokens.Tertiary.copy(alpha = 0.7f),
             fontSize = 11.sp
@@ -1444,69 +1443,6 @@ private fun AppListFooter(count: Int) {
 }
 
 // ── Custom Canvas Empty State Illustrations ─────────────────────────────────
-
-@Composable
-private fun NoDeviceAppIllustration() {
-    val brand = QadbTokens.brand
-    val muted = QadbTokens.textMuted
-
-    Canvas(modifier = Modifier.size(88.dp, 68.dp)) {
-        val w = size.width
-        val h = size.height
-        val strokeStyle = Stroke(width = 2.2f, cap = StrokeCap.Round)
-
-        val phoneW = w * 0.36f
-        val phoneH = h * 0.70f
-        val phoneL = w * 0.12f
-        val phoneT = h * 0.08f
-        drawRoundRect(
-            color = brand,
-            topLeft = Offset(phoneL, phoneT),
-            size = Size(phoneW, phoneH),
-            cornerRadius = CornerRadius(8f),
-            style = strokeStyle
-        )
-        drawRoundRect(
-            color = brand.copy(alpha = 0.4f),
-            topLeft = Offset(phoneL + phoneW * 0.3f, phoneT + 4f),
-            size = Size(phoneW * 0.4f, 2.5f),
-            cornerRadius = CornerRadius(1f)
-        )
-        drawLine(
-            color = brand.copy(alpha = 0.4f),
-            start = Offset(phoneL + phoneW * 0.3f, phoneT + phoneH - 6f),
-            end = Offset(phoneL + phoneW * 0.7f, phoneT + phoneH - 6f),
-            strokeWidth = 2f,
-            cap = StrokeCap.Round
-        )
-
-        val iconSize = 13f
-        val appOffsets = listOf(
-            Offset(w * 0.58f, h * 0.15f),
-            Offset(w * 0.78f, h * 0.18f),
-            Offset(w * 0.60f, h * 0.44f),
-            Offset(w * 0.80f, h * 0.48f)
-        )
-        appOffsets.forEachIndexed { idx, offset ->
-            drawRoundRect(
-                color = if (idx % 2 == 0) brand.copy(alpha = 0.6f) else muted.copy(alpha = 0.4f),
-                topLeft = offset,
-                size = Size(iconSize, iconSize),
-                cornerRadius = CornerRadius(3.5f),
-                style = Stroke(width = 1.6f)
-            )
-        }
-
-        val dashPath = listOf(
-            Offset(w * 0.50f, h * 0.35f),
-            Offset(w * 0.53f, h * 0.35f),
-            Offset(w * 0.56f, h * 0.35f)
-        )
-        dashPath.forEach { pt ->
-            drawCircle(color = muted.copy(alpha = 0.5f), radius = 1.5f, center = pt)
-        }
-    }
-}
 
 @Composable
 private fun NoMatchingAppsIllustration() {
@@ -1563,11 +1499,8 @@ private fun AppEmptyState(
 ) {
     if (reason == AppListEmptyReason.NO_DEVICE) {
         DeviceRequiredState(
-            title = l10n("未连接设备", "No device connected"),
-            description = l10n(
-                "连接并选择设备后即可查看、搜索和管理应用。",
-                "Connect and select a device to view, search, and manage apps."
-            ),
+            title = tr("app.no_device_connected"),
+            description = tr("app.connect_and_select_a_device_to_view"),
             onRefreshDevices = onRefreshDevices,
             onOpenWirelessConnection = onOpenWirelessConnection,
             onOpenTroubleshooting = onOpenTroubleshooting,
@@ -1589,7 +1522,7 @@ private fun AppEmptyState(
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                text = l10n("暂无匹配应用", "No matching apps found"),
+                text = tr("app.no_matching_apps_found"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = AppVisualTokens.Text,
@@ -1597,7 +1530,7 @@ private fun AppEmptyState(
             )
 
             Text(
-                text = l10n("尝试调整搜索关键字、切换分类筛选或刷新应用列表。", "Try adjusting your search terms, changing filter categories, or refreshing."),
+                text = tr("app.try_adjusting_your_search_terms_changing_filter"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppVisualTokens.Muted,
                 textAlign = TextAlign.Center,
@@ -1617,7 +1550,7 @@ private fun AppEmptyState(
                 ) {
                     Icon(IconParkIcons.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(UiTokens.SpaceSmall))
-                    Text(text = l10n("刷新应用列表", "Refresh app list"), color = QadbColors.onPrimary, fontSize = 12.5.sp)
+                    Text(text = tr("app.refresh_app_list"), color = QadbColors.onPrimary, fontSize = 12.5.sp)
                 }
             }
         }
@@ -1641,15 +1574,15 @@ private fun AppDetailPage(
     onRequestDangerAction: (AdbFunctionType, String, String) -> Unit = { type, _, _ -> onAction(type) },
     modifier: Modifier = Modifier
 ) {
-    val detailTabs = remember(appInfo) {
+    val detailTabs = remember(appInfo, com.ludoven.adbtool.util.LocalAppLanguage.current) {
         listOf(
-            DetailTab(l10n("概览", "Overview")),
-            DetailTab(l10n("权限", "Permissions"), appInfo.totalPermissionCount.takeIf { it > 0 }),
-            DetailTab(l10n("Activity", "Activity"), appInfo.activityDetails.size.takeIf { it > 0 }),
-            DetailTab(l10n("Service", "Service"), appInfo.serviceDetails.size.takeIf { it > 0 }),
-            DetailTab(l10n("Receiver", "Receiver"), appInfo.receiverDetails.size.takeIf { it > 0 }),
-            DetailTab(l10n("Provider", "Provider"), appInfo.providerDetails.size.takeIf { it > 0 }),
-            DetailTab(l10n("签名", "Signature"), appInfo.signatureDetails.size.takeIf { it > 0 })
+            DetailTab(tr("app.overview")),
+            DetailTab(tr("app.permissions"), appInfo.totalPermissionCount.takeIf { it > 0 }),
+            DetailTab("Activity", appInfo.activityDetails.size.takeIf { it > 0 }),
+            DetailTab("Service", appInfo.serviceDetails.size.takeIf { it > 0 }),
+            DetailTab("Receiver", appInfo.receiverDetails.size.takeIf { it > 0 }),
+            DetailTab("Provider", appInfo.providerDetails.size.takeIf { it > 0 }),
+            DetailTab(tr("app.signature"), appInfo.signatureDetails.size.takeIf { it > 0 })
         )
     }
     var selectedTab by remember { mutableStateOf(detailTabs.first().title) }
@@ -1679,14 +1612,14 @@ private fun AppDetailPage(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = l10n("返回", "Back"),
+                        contentDescription = tr("app.back"),
                         tint = AppVisualTokens.Text,
                         modifier = Modifier.size(16.dp)
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
-                        text = l10n("应用详情", "Application Details"),
+                        text = tr("app.application_details"),
                         style = MaterialTheme.typography.titleMedium,
                         color = AppVisualTokens.Text,
                         fontWeight = FontWeight.SemiBold
@@ -1735,13 +1668,13 @@ private fun AppDetailPage(
 
             // Tab Content
             when (selectedTab) {
-                l10n("概览", "Overview") -> AppInfoDetailContent(appInfo, onCopy)
-                l10n("权限", "Permissions") -> PermissionDetailContent(appInfo, onCopy)
-                l10n("Activity", "Activity") -> ActivityDetailContent(appInfo, onCopy)
-                l10n("Service", "Service") -> ServiceDetailContent(appInfo, onCopy)
-                l10n("Receiver", "Receiver") -> ReceiverDetailContent(appInfo, onCopy)
-                l10n("Provider", "Provider") -> ProviderDetailContent(appInfo, onCopy)
-                l10n("签名", "Signature") -> SignatureDetailContent(appInfo, onCopy)
+                tr("app.overview") -> AppInfoDetailContent(appInfo, onCopy)
+                tr("app.permissions") -> PermissionDetailContent(appInfo, onCopy)
+                "Activity" -> ActivityDetailContent(appInfo, onCopy)
+                "Service" -> ServiceDetailContent(appInfo, onCopy)
+                "Receiver" -> ReceiverDetailContent(appInfo, onCopy)
+                "Provider" -> ProviderDetailContent(appInfo, onCopy)
+                tr("app.signature") -> SignatureDetailContent(appInfo, onCopy)
                 else -> DetailPlaceholder(selectedTab)
             }
         }
@@ -1805,7 +1738,7 @@ private fun DetailHeaderCard(
                                 overflow = TextOverflow.Ellipsis
                             )
                             StatusPill(isRunning = appInfo.isRunning)
-                            AppTypeTag(text = if (appInfo.isSystemApp) l10n("系统应用", "System") else l10n("用户应用", "User"))
+                            AppTypeTag(text = if (appInfo.isSystemApp) tr("app.system") else tr("app.user"))
                         }
 
                         // Copyable Package Name pill
@@ -1899,7 +1832,7 @@ private fun CopyableCodePill(
         )
         Icon(
             Icons.Default.ContentCopy,
-            contentDescription = l10n("复制", "Copy"),
+            contentDescription = tr("app.copy"),
             tint = if (isHovered) AppVisualTokens.Primary else AppVisualTokens.Muted,
             modifier = Modifier.size(12.dp)
         )
@@ -1935,7 +1868,7 @@ private fun HeaderStorageUsageCard(
         verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
     ) {
         Text(
-            text = l10n("存储占用", "Storage Breakdown"),
+            text = tr("app.storage_breakdown"),
             style = MaterialTheme.typography.labelMedium,
             color = AppVisualTokens.Muted,
             fontWeight = FontWeight.SemiBold
@@ -1950,9 +1883,9 @@ private fun HeaderStorageUsageCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                StorageLegend(AppVisualTokens.Primary, l10n("应用大小", "App size"), appInfo.appSize)
-                StorageLegend(AppVisualTokens.Warning, l10n("应用数据", "App data"), appInfo.dataSize)
-                StorageLegend(AppVisualTokens.Muted, l10n("缓存数据", "Cache"), appInfo.cacheSize)
+                StorageLegend(AppVisualTokens.Primary, tr("app.app_size"), appInfo.appSize)
+                StorageLegend(AppVisualTokens.Warning, tr("app.app_data"), appInfo.dataSize)
+                StorageLegend(AppVisualTokens.Muted, tr("app.cache"), appInfo.cacheSize)
                 HorizontalDivider(color = AppVisualTokens.Divider.copy(alpha = 0.6f), modifier = Modifier.padding(vertical = 2.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1960,7 +1893,7 @@ private fun HeaderStorageUsageCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = l10n("总计", "Total"),
+                        text = tr("app.total"),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = AppVisualTokens.Text
@@ -1991,7 +1924,7 @@ private fun DetailActionsPanel(
         // Main Launch / Stop action button
         DetailActionButton(
             icon = if (appInfo.isRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
-            text = if (appInfo.isRunning) l10n("停止应用", "Stop app") else l10n("启动应用", "Launch app"),
+            text = if (appInfo.isRunning) tr("app.stop_app") else tr("app.launch_app"),
             tint = QadbColors.onPrimary,
             bgColor = if (appInfo.isRunning) AppVisualTokens.Warning else AppVisualTokens.Primary,
             modifier = Modifier.width(128.dp)
@@ -2002,7 +1935,7 @@ private fun DetailActionsPanel(
         // Refresh button
         DetailActionButton(
             icon = IconParkIcons.Refresh,
-            text = l10n("刷新", "Refresh"),
+            text = tr("app.refresh"),
             tint = AppVisualTokens.Text,
             bgColor = AppVisualTokens.Soft.copy(alpha = 0.6f),
             modifier = Modifier.width(96.dp)
@@ -2011,22 +1944,22 @@ private fun DetailActionsPanel(
         // Clear Data button
         DetailActionButton(
             icon = Icons.Default.DeleteSweep,
-            text = l10n("清除数据", "Clear data"),
+            text = tr("app.clear_data"),
             tint = AppVisualTokens.Text,
             bgColor = AppVisualTokens.Soft.copy(alpha = 0.6f),
             modifier = Modifier.width(116.dp)
         ) {
             onRequestDangerAction(
                 AdbFunctionType.CLEAR_DATA,
-                l10n("确认清除数据", "Confirm Clear Data"),
-                l10n("将清除该应用的全部数据，此操作不可撤销。是否继续？", "This will clear all app data. This cannot be undone. Continue?")
+                tr("app.confirm_clear_data"),
+                tr("app.this_will_clear_all_app_data_this")
             )
         }
 
         // Export APK button
         DetailActionButton(
             icon = IconParkIcons.Download,
-            text = l10n("导出 APK", "Export APK"),
+            text = tr("app.export_apk"),
             tint = AppVisualTokens.Text,
             bgColor = AppVisualTokens.Soft.copy(alpha = 0.6f),
             modifier = Modifier.width(116.dp)
@@ -2037,15 +1970,15 @@ private fun DetailActionsPanel(
         // Danger uninstall button
         DetailActionButton(
             icon = Icons.Default.Delete,
-            text = l10n("卸载应用", "Uninstall"),
+            text = tr("app.uninstall"),
             tint = AppVisualTokens.Danger,
             bgColor = AppVisualTokens.Danger.copy(alpha = 0.08f),
             modifier = Modifier.width(110.dp)
         ) {
             onRequestDangerAction(
                 AdbFunctionType.UNINSTALL,
-                l10n("确认卸载应用", "Confirm Uninstall"),
-                l10n("将彻底卸载此应用，应用数据将被清除。是否继续？", "This app will be uninstalled and its data will be erased. Continue?")
+                tr("app.confirm_uninstall_2"),
+                tr("app.this_app_will_be_uninstalled_and_its")
             )
         }
     }
@@ -2228,19 +2161,19 @@ private fun DetailSectionCard(
 @Composable
 private fun BasicInfoCard(appInfo: AppInfoData, onCopy: (String) -> Unit, modifier: Modifier = Modifier) {
     val infoItems = listOf(
-        l10n("应用名称", "App name") to (appInfo.appName.ifBlank { appInfo.packageName } to false),
-        l10n("包名", "Package") to (appInfo.packageName to true),
-        l10n("版本名称", "Version name") to (appInfo.versionName to true),
-        l10n("版本号", "Version code") to (appInfo.versionCode to true),
-        l10n("最小 SDK", "Min SDK") to (appInfo.minSdk to true),
-        l10n("目标 SDK", "Target SDK") to (appInfo.targetSdk to true),
-        l10n("安装位置", "Install location") to (appInfo.installLocation to false),
-        l10n("应用类型", "App type") to ((if (appInfo.isSystemApp) l10n("系统应用", "System app") else l10n("用户应用", "User app")) to false),
-        l10n("应用大小", "App size") to (appInfo.appSize to true),
-        l10n("数据目录", "Data dir") to (appInfo.dataDir to true),
-        l10n("APK 路径", "APK path") to (appInfo.apkPath to true)
+        tr("app.app_name") to (appInfo.appName.ifBlank { appInfo.packageName } to false),
+        tr("app.package") to (appInfo.packageName to true),
+        tr("app.version_name") to (appInfo.versionName to true),
+        tr("app.version_code") to (appInfo.versionCode to true),
+        tr("app.min_sdk") to (appInfo.minSdk to true),
+        tr("app.target_sdk") to (appInfo.targetSdk to true),
+        tr("app.install_location") to (appInfo.installLocation to false),
+        tr("app.app_type") to ((if (appInfo.isSystemApp) tr("app.system_app") else tr("app.user_app")) to false),
+        tr("app.app_size") to (appInfo.appSize to true),
+        tr("app.data_dir") to (appInfo.dataDir to true),
+        tr("app.apk_path") to (appInfo.apkPath to true)
     )
-    DetailSectionCard(title = l10n("基本信息", "Basic info"), modifier = modifier) {
+    DetailSectionCard(title = tr("app.basic_info"), modifier = modifier) {
         DetailInfoGrid(items = infoItems, onCopy = onCopy)
     }
 }
@@ -2325,7 +2258,7 @@ private fun DetailInfoGridCell(
             ) {
                 Icon(
                     Icons.Default.ContentCopy,
-                    contentDescription = l10n("复制", "Copy"),
+                    contentDescription = tr("app.copy"),
                     tint = AppVisualTokens.Primary,
                     modifier = Modifier.size(13.dp)
                 )
@@ -2406,26 +2339,26 @@ private fun StorageLegend(color: Color, label: String, value: String) {
 
 @Composable
 private fun ProcessInfoCard(appInfo: AppInfoData, modifier: Modifier = Modifier) {
-    DetailSectionCard(title = l10n("进程信息", "Process info"), modifier = modifier) {
-        DetailInfoRow(l10n("主进程", "Main process"), appInfo.packageName, isMono = true)
-        DetailInfoRow(l10n("进程 ID (PID)", "Process ID (PID)"), appInfo.processId, isMono = true)
-        DetailInfoRow(l10n("内存占用", "Memory usage"), appInfo.memoryUsage, isMono = true)
-        DetailInfoRow(l10n("状态", "Status"), if (appInfo.isRunning) l10n("运行中", "Running") else l10n("未运行", "Stopped"))
-        DetailInfoRow(l10n("启动时间", "Start time"), appInfo.startTime)
+    DetailSectionCard(title = tr("app.process_info"), modifier = modifier) {
+        DetailInfoRow(tr("app.main_process"), appInfo.packageName, isMono = true)
+        DetailInfoRow(tr("app.process_id_pid"), appInfo.processId, isMono = true)
+        DetailInfoRow(tr("app.memory_usage"), appInfo.memoryUsage, isMono = true)
+        DetailInfoRow(tr("app.status"), if (appInfo.isRunning) tr("app.running") else tr("app.stopped"))
+        DetailInfoRow(tr("app.start_time"), appInfo.startTime)
     }
 }
 
 @Composable
 private fun PermissionSummaryCard(appInfo: AppInfoData, modifier: Modifier = Modifier) {
-    DetailSectionCard(title = l10n("权限统计", "Permission summary"), modifier = modifier) {
+    DetailSectionCard(title = tr("app.permission_summary"), modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
         ) {
-            PermissionTile(l10n("危险权限", "Dangerous"), appInfo.dangerousPermissionCount, Icons.Default.GppMaybe, AppVisualTokens.Danger, Modifier.weight(1f))
-            PermissionTile(l10n("隐私权限", "Privacy"), appInfo.privacyPermissionCount, Icons.Default.Lock, AppVisualTokens.Primary, Modifier.weight(1f))
-            PermissionTile(l10n("普通权限", "Normal"), appInfo.normalPermissionCount, IconParkIcons.Info, AppVisualTokens.Muted, Modifier.weight(1f))
-            PermissionTile(l10n("全部权限", "All"), appInfo.totalPermissionCount, IconParkIcons.Application, AppVisualTokens.Tertiary, Modifier.weight(1f))
+            PermissionTile(tr("app.dangerous"), appInfo.dangerousPermissionCount, Icons.Default.GppMaybe, AppVisualTokens.Danger, Modifier.weight(1f))
+            PermissionTile(tr("app.privacy"), appInfo.privacyPermissionCount, Icons.Default.Lock, AppVisualTokens.Primary, Modifier.weight(1f))
+            PermissionTile(tr("app.normal"), appInfo.normalPermissionCount, IconParkIcons.Info, AppVisualTokens.Muted, Modifier.weight(1f))
+            PermissionTile(tr("app.all_2"), appInfo.totalPermissionCount, IconParkIcons.Application, AppVisualTokens.Tertiary, Modifier.weight(1f))
         }
     }
 }
@@ -2471,11 +2404,11 @@ private fun PermissionTile(
 
 @Composable
 private fun OperationLogCard(appInfo: AppInfoData, modifier: Modifier = Modifier) {
-    DetailSectionCard(title = l10n("操作记录", "Operation log"), modifier = modifier) {
-        OperationRow(l10n("首次安装", "Installed"), appInfo.firstInstallTime)
-        OperationRow(l10n("最近更新", "Updated"), appInfo.lastUpdateTime)
-        OperationRow(l10n("读取详情", "Inspected"), l10n("当前会话", "Current session"))
-        OperationRow(l10n("运行状态", "State"), if (appInfo.isRunning) l10n("运行中", "Running") else l10n("未运行", "Stopped"))
+    DetailSectionCard(title = tr("app.operation_log"), modifier = modifier) {
+        OperationRow(tr("app.installed"), appInfo.firstInstallTime)
+        OperationRow(tr("app.updated"), appInfo.lastUpdateTime)
+        OperationRow(tr("app.inspected"), tr("app.current_session"))
+        OperationRow(tr("app.state"), if (appInfo.isRunning) tr("app.running") else tr("app.stopped"))
     }
 }
 
@@ -2545,11 +2478,8 @@ private fun PermissionDetailContent(appInfo: AppInfoData, onCopy: (String) -> Un
     }
 
     DetailSectionCard(
-        title = l10n("权限管理", "Permission Management"),
-        subtitle = l10n(
-            "已声明 ${appInfo.totalPermissionCount} 项权限，其中 ${appInfo.dangerousPermissionCount} 项涉及敏感硬件或个人隐私数据。",
-            "Declared ${appInfo.totalPermissionCount} permissions, ${appInfo.dangerousPermissionCount} involve sensitive hardware or privacy data."
-        ),
+        title = tr("app.permission_management"),
+        subtitle = tr("app.declared_permissions_involve_sensitive_hardware_or_privacy", appInfo.totalPermissionCount, appInfo.dangerousPermissionCount),
         modifier = Modifier.fillMaxWidth()
     ) {
         // Summary metrics
@@ -2557,9 +2487,9 @@ private fun PermissionDetailContent(appInfo: AppInfoData, onCopy: (String) -> Un
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
         ) {
-            PermissionTile(l10n("危险权限", "Dangerous"), appInfo.dangerousPermissionCount, Icons.Default.GppMaybe, AppVisualTokens.Danger, Modifier.weight(1f))
-            PermissionTile(l10n("隐私权限", "Privacy"), appInfo.privacyPermissionCount, Icons.Default.Lock, AppVisualTokens.Primary, Modifier.weight(1f))
-            PermissionTile(l10n("普通权限", "Normal"), appInfo.normalPermissionCount, IconParkIcons.Info, AppVisualTokens.Muted, Modifier.weight(1f))
+            PermissionTile(tr("app.dangerous"), appInfo.dangerousPermissionCount, Icons.Default.GppMaybe, AppVisualTokens.Danger, Modifier.weight(1f))
+            PermissionTile(tr("app.privacy"), appInfo.privacyPermissionCount, Icons.Default.Lock, AppVisualTokens.Primary, Modifier.weight(1f))
+            PermissionTile(tr("app.normal"), appInfo.normalPermissionCount, IconParkIcons.Info, AppVisualTokens.Muted, Modifier.weight(1f))
         }
 
         // Filter pills
@@ -2596,10 +2526,10 @@ private fun PermissionDetailContent(appInfo: AppInfoData, onCopy: (String) -> Un
                     ) {
                         Text(
                             text = when (filter) {
-                                PermissionFilter.ALL -> l10n("全部", "All")
-                                PermissionFilter.DANGEROUS -> l10n("危险权限", "Dangerous")
-                                PermissionFilter.PRIVACY -> l10n("隐私权限", "Privacy")
-                                PermissionFilter.NORMAL -> l10n("普通权限", "Normal")
+                                PermissionFilter.ALL -> tr("app.all_3")
+                                PermissionFilter.DANGEROUS -> tr("app.dangerous")
+                                PermissionFilter.PRIVACY -> tr("app.privacy")
+                                PermissionFilter.NORMAL -> tr("app.normal")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = if (selected) AppVisualTokens.Primary else AppVisualTokens.Text,
@@ -2627,8 +2557,8 @@ private fun PermissionDetailContent(appInfo: AppInfoData, onCopy: (String) -> Un
         if (filteredPermissions.isEmpty()) {
             DetailEmptyState(
                 illustration = { EmptyPermissionIllustration() },
-                title = l10n("无相关权限", "No permissions found"),
-                subtitle = l10n("当前筛选条件下未检测到相关权限条目。", "No permission entries matching current filter.")
+                title = tr("app.no_permissions_found"),
+                subtitle = tr("app.no_permission_entries_matching_current_filter")
             )
         } else {
             Column(
@@ -2730,9 +2660,9 @@ private fun DetailPermissionRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (isDangerous) {
-                AppTypeTag(text = l10n("危险", "Dangerous"), accent = AppVisualTokens.Danger)
+                AppTypeTag(text = tr("app.dangerous_2"), accent = AppVisualTokens.Danger)
             } else if (isPrivacy) {
-                AppTypeTag(text = l10n("隐私", "Privacy"), accent = AppVisualTokens.Primary)
+                AppTypeTag(text = tr("app.privacy_2"), accent = AppVisualTokens.Primary)
             }
             if (isHovered) {
                 Box(
@@ -2745,7 +2675,7 @@ private fun DetailPermissionRow(
                 ) {
                     Icon(
                         Icons.Default.ContentCopy,
-                        contentDescription = l10n("复制", "Copy"),
+                        contentDescription = tr("app.copy"),
                         tint = AppVisualTokens.Primary,
                         modifier = Modifier.size(13.dp)
                     )
@@ -2758,16 +2688,16 @@ private fun DetailPermissionRow(
 @Composable
 private fun ActivityDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit) {
     DetailSectionCard(
-        title = l10n("活动（Activity）", "Activities"),
-        subtitle = l10n("该应用包含的所有 Activity 界面组件清单，共 ${appInfo.activityDetails.size} 个。", "All Activity UI components for this application (${appInfo.activityDetails.size} total)."),
+        title = tr("app.activities"),
+        subtitle = tr("app.all_activity_ui_components_for_this_application", appInfo.activityDetails.size),
         modifier = Modifier.fillMaxWidth()
     ) {
         DetailComponentSection(
             items = appInfo.activityDetails,
             type = "Activity",
             icon = IconParkIcons.Application,
-            emptyTitle = l10n("未解析到 Activity", "No Activities Found"),
-            emptySubtitle = l10n("该应用未导出或未检测到 Activity 组件定义。", "No Activity component definitions detected in package."),
+            emptyTitle = tr("app.no_activities_found"),
+            emptySubtitle = tr("app.no_activity_component_definitions_detected_in_package"),
             onCopy = onCopy
         )
     }
@@ -2776,16 +2706,16 @@ private fun ActivityDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit
 @Composable
 private fun ServiceDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit) {
     DetailSectionCard(
-        title = l10n("服务（Service）", "Services"),
-        subtitle = l10n("后台常驻或绑定服务组件清单，共 ${appInfo.serviceDetails.size} 个。", "Background and bound service components (${appInfo.serviceDetails.size} total)."),
+        title = tr("app.services"),
+        subtitle = tr("app.background_and_bound_service_components_total", appInfo.serviceDetails.size),
         modifier = Modifier.fillMaxWidth()
     ) {
         DetailComponentSection(
             items = appInfo.serviceDetails,
             type = "Service",
             icon = IconParkIcons.Cpu,
-            emptyTitle = l10n("未解析到 Service", "No Services Found"),
-            emptySubtitle = l10n("该应用未声明任何后台 Service 服务组件。", "No Service components declared by this application."),
+            emptyTitle = tr("app.no_services_found"),
+            emptySubtitle = tr("app.no_service_components_declared_by_this_application"),
             onCopy = onCopy
         )
     }
@@ -2794,16 +2724,16 @@ private fun ServiceDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit)
 @Composable
 private fun ReceiverDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit) {
     DetailSectionCard(
-        title = l10n("广播接收器（Broadcast Receiver）", "Receivers"),
-        subtitle = l10n("静态注册的广播接收器清单，共 ${appInfo.receiverDetails.size} 个。", "Statically registered Broadcast Receivers (${appInfo.receiverDetails.size} total)."),
+        title = tr("app.receivers"),
+        subtitle = tr("app.statically_registered_broadcast_receivers_total", appInfo.receiverDetails.size),
         modifier = Modifier.fillMaxWidth()
     ) {
         DetailComponentSection(
             items = appInfo.receiverDetails,
             type = "Receiver",
             icon = IconParkIcons.Wifi,
-            emptyTitle = l10n("未解析到 Receiver", "No Receivers Found"),
-            emptySubtitle = l10n("该应用未静态注册广播接收器组件。", "No static Broadcast Receivers declared in package."),
+            emptyTitle = tr("app.no_receivers_found"),
+            emptySubtitle = tr("app.no_static_broadcast_receivers_declared_in_package"),
             onCopy = onCopy
         )
     }
@@ -2812,16 +2742,16 @@ private fun ReceiverDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit
 @Composable
 private fun ProviderDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit) {
     DetailSectionCard(
-        title = l10n("内容提供者（Content Provider）", "Providers"),
-        subtitle = l10n("数据共享与存储提供者清单，共 ${appInfo.providerDetails.size} 个。", "Data sharing and Content Providers (${appInfo.providerDetails.size} total)."),
+        title = tr("app.providers"),
+        subtitle = tr("app.data_sharing_and_content_providers_total", appInfo.providerDetails.size),
         modifier = Modifier.fillMaxWidth()
     ) {
         DetailComponentSection(
             items = appInfo.providerDetails,
             type = "Provider",
             icon = IconParkIcons.HardDisk,
-            emptyTitle = l10n("未解析到 Provider", "No Providers Found"),
-            emptySubtitle = l10n("该应用未声明 Content Provider 内容提供者组件。", "No Content Providers declared by this application."),
+            emptyTitle = tr("app.no_providers_found"),
+            emptySubtitle = tr("app.no_content_providers_declared_by_this_application"),
             onCopy = onCopy
         )
     }
@@ -2935,7 +2865,7 @@ private fun DetailComponentCard(
             ) {
                 Icon(
                     Icons.Default.ContentCopy,
-                    contentDescription = l10n("复制", "Copy"),
+                    contentDescription = tr("app.copy"),
                     tint = AppVisualTokens.Primary,
                     modifier = Modifier.size(13.dp)
                 )
@@ -2947,15 +2877,15 @@ private fun DetailComponentCard(
 @Composable
 private fun SignatureDetailContent(appInfo: AppInfoData, onCopy: (String) -> Unit) {
     DetailSectionCard(
-        title = l10n("签名与证书信息", "Signature & Certificates"),
-        subtitle = l10n("应用的数字签名证书指纹及校验数据。", "Digital signature certificate fingerprints and verification data."),
+        title = tr("app.signature_certificates"),
+        subtitle = tr("app.digital_signature_certificate_fingerprints_and_verification_data"),
         modifier = Modifier.fillMaxWidth()
     ) {
         if (appInfo.signatureDetails.isEmpty()) {
             DetailEmptyState(
                 illustration = { EmptySignatureIllustration() },
-                title = l10n("未解析到签名信息", "No Signature Info"),
-                subtitle = l10n("当前设备或系统未返回该应用的签名证书详细信息。", "Device did not return signature certificate details for this app.")
+                title = tr("app.no_signature_info"),
+                subtitle = tr("app.device_did_not_return_signature_certificate_details")
             )
         } else {
             Column(
@@ -2999,7 +2929,7 @@ private fun SignatureDetailContent(appInfo: AppInfoData, onCopy: (String) -> Uni
                             ) {
                                 Icon(
                                     Icons.Default.ContentCopy,
-                                    contentDescription = l10n("复制", "Copy"),
+                                    contentDescription = tr("app.copy"),
                                     tint = AppVisualTokens.Muted,
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -3220,7 +3150,7 @@ private fun DetailPlaceholder(title: String) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = l10n("当前版本暂未解析该分类数据", "This category is not parsed in current version"),
+                text = tr("app.this_category_is_not_parsed_in_current"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

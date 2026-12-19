@@ -102,7 +102,7 @@ interface ResolvedAgentModelClient : AgentModelClient {
 }
 
 class RoutedAgentBrainGateway(
-    private val providers: AgentProviderRepository = AgentProviderRuntime.repository,
+    private val providers: AgentProviderSource = AgentProviderRuntime.repository,
     private val client: ResolvedAgentModelClient = OpenAiCompatibleClient()
 ) : AgentBrainGateway {
     override suspend fun decide(request: AgentBrainRequest): AgentBrainResult {
@@ -139,7 +139,7 @@ class RoutedAgentBrainGateway(
 }
 
 class RoutedAgentModelGateway(
-    private val providers: AgentProviderRepository = AgentProviderRuntime.repository,
+    private val providers: AgentProviderSource = AgentProviderRuntime.repository,
     private val client: AgentModelClient = OpenAiCompatibleClient()
 ) : AgentModelGateway {
     override fun supportsVision(): Boolean =

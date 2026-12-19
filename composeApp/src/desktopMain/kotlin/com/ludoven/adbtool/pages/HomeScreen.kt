@@ -2,33 +2,26 @@ package com.ludoven.adbtool.pages
 
 import com.ludoven.adbtool.ui.mac.*
 import com.ludoven.adbtool.QadbColors
-import com.ludoven.adbtool.QadbPalette
 import com.ludoven.adbtool.UiTokens
 import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.entity.DeviceCenterInfoData
 import com.ludoven.adbtool.widget.FeedbackToast
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 
 import adbtool_desktop.composeapp.generated.resources.Res
 import adbtool_desktop.composeapp.generated.resources.*
 import adbtool_desktop.composeapp.generated.resources.battery_level
 import adbtool_desktop.composeapp.generated.resources.connected
-import adbtool_desktop.composeapp.generated.resources.connected_for
-import adbtool_desktop.composeapp.generated.resources.connection_info
 import adbtool_desktop.composeapp.generated.resources.connection_type
 import adbtool_desktop.composeapp.generated.resources.cpu_usage
 import adbtool_desktop.composeapp.generated.resources.device_info
 import adbtool_desktop.composeapp.generated.resources.android_version
 import adbtool_desktop.composeapp.generated.resources.build_fingerprint
-import adbtool_desktop.composeapp.generated.resources.device_overview
 import adbtool_desktop.composeapp.generated.resources.device_model
-import adbtool_desktop.composeapp.generated.resources.device_mirror
-import adbtool_desktop.composeapp.generated.resources.device_status
 import adbtool_desktop.composeapp.generated.resources.disconnected
 import adbtool_desktop.composeapp.generated.resources.disconnect
 import adbtool_desktop.composeapp.generated.resources.font_scale
 import adbtool_desktop.composeapp.generated.resources.ip_address
-import adbtool_desktop.composeapp.generated.resources.install_apk_short
 import adbtool_desktop.composeapp.generated.resources.key_screenshot_short
 import adbtool_desktop.composeapp.generated.resources.kernel_version
 import adbtool_desktop.composeapp.generated.resources.last_refresh
@@ -37,19 +30,14 @@ import adbtool_desktop.composeapp.generated.resources.manufacturer
 import adbtool_desktop.composeapp.generated.resources.memory_usage
 import adbtool_desktop.composeapp.generated.resources.no_device
 import adbtool_desktop.composeapp.generated.resources.no_device_available
-import adbtool_desktop.composeapp.generated.resources.no_device_info
 import adbtool_desktop.composeapp.generated.resources.offline
 import adbtool_desktop.composeapp.generated.resources.online
-import adbtool_desktop.composeapp.generated.resources.open_shell
 import adbtool_desktop.composeapp.generated.resources.quick_actions
 import adbtool_desktop.composeapp.generated.resources.refresh
 import adbtool_desktop.composeapp.generated.resources.port
 import adbtool_desktop.composeapp.generated.resources.rom_version
 import adbtool_desktop.composeapp.generated.resources.screen_resolution
-import adbtool_desktop.composeapp.generated.resources.select_device
-import adbtool_desktop.composeapp.generated.resources.select_device_hint
 import adbtool_desktop.composeapp.generated.resources.storage_usage
-import adbtool_desktop.composeapp.generated.resources.transfer_speed
 import adbtool_desktop.composeapp.generated.resources.updated_ago
 import adbtool_desktop.composeapp.generated.resources.latency
 import adbtool_desktop.composeapp.generated.resources.usb_connection
@@ -57,7 +45,6 @@ import adbtool_desktop.composeapp.generated.resources.wireless_connection
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -69,7 +56,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -136,24 +122,12 @@ import androidx.compose.ui.unit.dp
 import com.ludoven.adbtool.entity.DeviceInfoData
 import com.ludoven.adbtool.ui.icons.IconParkIcons
 import com.ludoven.adbtool.util.AdbTool
-import com.ludoven.adbtool.util.AdbPathManager
 import com.ludoven.adbtool.util.CommandHistoryRecord
 import com.ludoven.adbtool.util.CommandHistoryStore
 import com.ludoven.adbtool.util.CommandHistoryTask
 import com.ludoven.adbtool.util.isWirelessAdbConnection
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.DevicesViewModel
-import com.ludoven.adbtool.widget.DashboardMetricCard
-import com.ludoven.adbtool.widget.DashboardPanel
-import com.ludoven.adbtool.widget.DeviceInfoCell
-import com.ludoven.adbtool.widget.DeviceMetaChip
-import com.ludoven.adbtool.widget.DiagnosticAlertRow
-import com.ludoven.adbtool.widget.GlassCard
-import com.ludoven.adbtool.widget.HomeToolbarActionButton
-import com.ludoven.adbtool.widget.LabeledValueRow
-import com.ludoven.adbtool.widget.OutlineActionButton
-import com.ludoven.adbtool.widget.QuickActionTile
-import com.ludoven.adbtool.widget.QuickActionCard
 import com.ludoven.adbtool.widget.ConnectionStatusBadge
 import java.time.Duration
 import java.time.LocalDateTime
@@ -255,8 +229,8 @@ fun HomeScreen(
     val connectionStatus = stringResource(
         if (isConnected) Res.string.online else Res.string.offline
     )
-    val noConnectedDeviceMessage = l10n("没有连接设备", "No connected device")
-    val foregroundUnavailableMessage = l10n("未读取到当前应用", "Current app not found")
+    val noConnectedDeviceMessage = tr("home.no_connected_device")
+    val foregroundUnavailableMessage = tr("home.current_app_not_found")
 
     suspend fun loadForegroundAppForDevice(deviceId: String) {
         isForegroundLoading = true
@@ -323,7 +297,7 @@ fun HomeScreen(
         HomeStatusCardModel(
             title = stringResource(Res.string.cpu_usage),
             value = centerInfo?.cpuUsage.orDash(),
-            supporting = l10n("当前 CPU 使用率", "Current CPU usage"),
+            supporting = tr("home.current_cpu_usage"),
             icon = IconParkIcons.Cpu,
             accentColor = HomeVisualTokens.Purple,
             progress = parsePercentProgress(centerInfo?.cpuUsage),
@@ -349,7 +323,7 @@ fun HomeScreen(
         HomeStatusCardModel(
             title = stringResource(Res.string.battery_status),
             value = centerInfo?.batteryLevel.orDash(),
-            supporting = batterySupporting.ifBlank { l10n("状态未采集", "Status not collected") },
+            supporting = batterySupporting.ifBlank { tr("home.status_not_collected") },
             icon = IconParkIcons.BatteryFull,
             accentColor = batteryAccent,
             progress = batteryProgress,
@@ -747,7 +721,7 @@ private fun EmptyDeviceIdentity(
                             .background(Color(0xFFFF9F0A))
                     )
                     Text(
-                        text = l10n("等待连接", "Waiting"),
+                        text = tr("home.waiting"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Medium
@@ -757,7 +731,7 @@ private fun EmptyDeviceIdentity(
         }
 
         Text(
-            text = l10n("连接 Android 手机、平板或车机后即可开始使用全部调试与管理工具", "Connect your Android device via USB or Wi-Fi to start debugging and management."),
+            text = tr("home.connect_your_android_device_via_usb_or"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -1068,7 +1042,7 @@ private fun EmptyConnectGuidePanel(
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
-                    text = l10n("3 步接入", "3 Steps"),
+                    text = tr("home.3_steps"),
                     style = MaterialTheme.typography.labelSmall,
                     color = QadbColors.primary,
                     fontWeight = FontWeight.SemiBold
@@ -1247,21 +1221,21 @@ private fun EmptyDeviceConnectionModesSection(
             EmptyConnectionModeCard(
                 icon = IconParkIcons.Usb,
                 iconAccent = QadbColors.primary,
-                title = l10n("USB 有线连接", "USB Cable Connection"),
-                badge = l10n("推荐 · 即插即用", "Recommended · Plug & Play"),
-                desc = l10n("支持极速传输、无延迟投屏与固件刷写。插入后请在手机通知栏选择「传输文件 (MTP)」模式。", "High-speed data, ultra-low latency screen mirroring, and file management. Set USB mode to MTP."),
+                title = tr("home.usb_cable_connection"),
+                badge = tr("home.recommended_plug_play"),
+                desc = tr("home.high_speed_data_ultra_low_latency_screen"),
                 actionLabel = null,
                 onAction = null,
-                footerHint = l10n("无需额外配置 · 即插即用", "Plug & play ready · No setup needed"),
+                footerHint = tr("home.plug_play_ready_no_setup_needed"),
                 modifier = Modifier.fillMaxWidth()
             )
             EmptyConnectionModeCard(
                 icon = IconParkIcons.Wifi,
                 iconAccent = QadbColors.teal,
-                title = l10n("Wi-Fi 无线调试", "Wi-Fi Wireless Debugging"),
-                badge = l10n("免线缆 · 局域网", "Cable-Free · LAN"),
-                desc = l10n("无需数据线，在相同局域网下通过 IP 与端口号配对连接，支持 Android 11+ 六位配对码快速配对。", "Debug untethered on the same local Wi-Fi network. Supports Android 11+ wireless pairing code."),
-                actionLabel = l10n("配置无线连接 →", "Setup Wireless →"),
+                title = tr("home.wi_fi_wireless_debugging"),
+                badge = tr("home.cable_free_lan"),
+                desc = tr("home.debug_untethered_on_the_same_local_wi"),
+                actionLabel = tr("home.setup_wireless"),
                 onAction = onOpenWirelessConnection,
                 footerHint = null,
                 modifier = Modifier.fillMaxWidth()
@@ -1277,12 +1251,12 @@ private fun EmptyDeviceConnectionModesSection(
             EmptyConnectionModeCard(
                 icon = IconParkIcons.Usb,
                 iconAccent = QadbColors.primary,
-                title = l10n("USB 有线连接", "USB Cable Connection"),
-                badge = l10n("推荐 · 即插即用", "Recommended · Plug & Play"),
-                desc = l10n("支持极速传输、无延迟投屏与固件刷写。插入后请在手机通知栏选择「传输文件 (MTP)」模式。", "High-speed data, ultra-low latency screen mirroring, and file management. Set USB mode to MTP."),
+                title = tr("home.usb_cable_connection"),
+                badge = tr("home.recommended_plug_play"),
+                desc = tr("home.high_speed_data_ultra_low_latency_screen"),
                 actionLabel = null,
                 onAction = null,
-                footerHint = l10n("无需额外配置 · 即插即用", "Plug & play ready · No setup needed"),
+                footerHint = tr("home.plug_play_ready_no_setup_needed"),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -1290,10 +1264,10 @@ private fun EmptyDeviceConnectionModesSection(
             EmptyConnectionModeCard(
                 icon = IconParkIcons.Wifi,
                 iconAccent = QadbColors.teal,
-                title = l10n("Wi-Fi 无线调试", "Wi-Fi Wireless Debugging"),
-                badge = l10n("免线缆 · 局域网", "Cable-Free · LAN"),
-                desc = l10n("无需数据线，在相同局域网下通过 IP 与端口号配对连接，支持 Android 11+ 六位配对码快速配对。", "Debug untethered on the same local Wi-Fi network. Supports Android 11+ wireless pairing code."),
-                actionLabel = l10n("配置无线连接 →", "Setup Wireless →"),
+                title = tr("home.wi_fi_wireless_debugging"),
+                badge = tr("home.cable_free_lan"),
+                desc = tr("home.debug_untethered_on_the_same_local_wi"),
+                actionLabel = tr("home.setup_wireless"),
                 onAction = onOpenWirelessConnection,
                 footerHint = null,
                 modifier = Modifier
@@ -1482,7 +1456,7 @@ private fun EmptyDeviceTroubleshootingBanner(
                     )
                 }
                 Text(
-                    text = l10n("无法识别设备？快速排查建议", "Device Not Detected? Quick Troubleshooting Tips"),
+                    text = tr("home.device_not_detected_quick_troubleshooting_tips"),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold
@@ -1495,13 +1469,13 @@ private fun EmptyDeviceTroubleshootingBanner(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     TroubleshootingItem(
-                        text = l10n("1. 确认 USB 线支持数据传输（非单纯充电线），并尝试更换电脑 USB 口", "1. Ensure USB cable supports data transfer (not charge-only), or try another USB port.")
+                        text = tr("home.1_ensure_usb_cable_supports_data_transfer")
                     )
                     TroubleshootingItem(
-                        text = l10n("2. 手机未弹出调试授权时，可尝试重新插拔或在开发者选项中「撤销 USB 调试授权」重试", "2. If no prompt appears, reconnect or revoke USB debugging authorizations in Developer Options.")
+                        text = tr("home.2_if_no_prompt_appears_reconnect_or")
                     )
                     TroubleshootingItem(
-                        text = l10n("3. 关闭其他手机助手或安卓模拟器，避免 ADB 5037 端口被占用冲突", "3. Close other phone managers or emulators to avoid ADB 5037 port conflict.")
+                        text = tr("home.3_close_other_phone_managers_or_emulators")
                     )
                 }
             } else {
@@ -1510,15 +1484,15 @@ private fun EmptyDeviceTroubleshootingBanner(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     TroubleshootingItem(
-                        text = l10n("1. 确认 USB 线支持数据传输（非纯充电线），可更换电脑 USB 接口", "1. Ensure USB cable supports data transfer, or try another USB port."),
+                        text = tr("home.1_ensure_usb_cable_supports_data_transfer_2"),
                         modifier = Modifier.weight(1f)
                     )
                     TroubleshootingItem(
-                        text = l10n("2. 若未弹授权框，可重新插拔或在开发者选项中撤销授权后重试", "2. If no prompt appears, reconnect or revoke authorizations in Developer Options."),
+                        text = tr("home.2_if_no_prompt_appears_reconnect_or_2"),
                         modifier = Modifier.weight(1f)
                     )
                     TroubleshootingItem(
-                        text = l10n("3. 关闭其他助手软件或模拟器，避免 5037 端口冲突", "3. Close other assistants/emulators to avoid port 5037 conflict."),
+                        text = tr("home.3_close_other_assistants_emulators_to_avoid"),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1878,128 +1852,6 @@ private fun OpenSourceDeviceIcon(active: Boolean = true, dense: Boolean = false)
 }
 
 @Composable
-private fun HomeCommandEntry(
-    modifier: Modifier = Modifier,
-    compactLayout: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = modifier
-            .height(if (compactLayout) 52.dp else 64.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(UiTokens.RadiusLarge))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), RoundedCornerShape(UiTokens.RadiusLarge))
-            .homeNoRippleClickable(onClick = onClick)
-            .padding(horizontal = UiTokens.SpaceLarge),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-    ) {
-        Icon(
-            imageVector = IconParkIcons.Search,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(19.dp)
-        )
-        Text(
-            text = stringResource(Res.string.home_command_palette_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Box(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), RoundedCornerShape(UiTokens.RadiusMedium))
-                .padding(horizontal = UiTokens.SpaceSmall, vertical = UiTokens.SpaceXSmall),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "⌘K",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeStatusOverviewPanel(
-    modifier: Modifier = Modifier,
-    compactLayout: Boolean,
-    deviceInfo: DeviceInfoData?,
-    deviceName: String,
-    selectedDevice: String?,
-    connectionType: String,
-    connectedDuration: String,
-    relativeUpdated: String
-) {
-    HomePlainSection(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = if (compactLayout) 14.dp else 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            HomeSectionTitle(text = stringResource(Res.string.home_device_summary))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(HomeVisualTokens.Divider)
-            )
-
-            val leftRows = listOf(
-                stringResource(Res.string.device_model) to deviceInfo?.deviceModel.orDash(),
-                stringResource(Res.string.android_version) to formatAndroidVersionWithApi(deviceInfo?.androidVersion, deviceInfo?.sdkVersion),
-                stringResource(Res.string.kernel_version) to deviceInfo?.kernelVersion.orDash(),
-                stringResource(Res.string.manufacturer) to deviceInfo?.manufacturer.orDash(),
-                stringResource(Res.string.screen_resolution) to deviceInfo?.screenResolution.orDash(),
-                stringResource(Res.string.connected_for) to connectedDuration
-            )
-            val rightRows = listOf(
-                stringResource(Res.string.ip_address) to deviceInfo?.ipAddress.orDash(),
-                stringResource(Res.string.port) to extractPort(selectedDevice, deviceInfo?.ipAddress),
-                stringResource(Res.string.connection_type) to connectionType,
-                stringResource(Res.string.mac_address) to deviceInfo?.macAddress.orDash(),
-                stringResource(Res.string.home_device_serial) to deviceName,
-                stringResource(Res.string.last_refresh) to stringResource(Res.string.updated_ago, relativeUpdated)
-            )
-
-            if (compactLayout) {
-                Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                    (leftRows + rightRows).forEach { row ->
-                        HomeCompactInfoRow(label = row.first, value = row.second)
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceXXLarge),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    HomeInfoColumn(
-                        rows = leftRows,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .height(128.dp)
-                            .background(HomeVisualTokens.Divider)
-                    )
-                    HomeInfoColumn(
-                        rows = rightRows,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun HomeForegroundAppSection(
     modifier: Modifier = Modifier,
     compactLayout: Boolean,
@@ -2026,7 +1878,7 @@ private fun HomeForegroundAppSection(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                HomeSectionTitle(text = l10n("当前打开的应用", "Current Open App"))
+                HomeSectionTitle(text = tr("home.current_open_app"))
                 Spacer(modifier = Modifier.weight(1f))
                 HomeRefreshIconButton(
                     enabled = !isLoading,
@@ -2066,9 +1918,9 @@ private fun HomeForegroundAppSection(
                         verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
                     ) {
                         val title = when {
-                            isLoading -> l10n("正在读取当前应用", "Reading current app")
+                            isLoading -> tr("home.reading_current_app")
                             foregroundApp != null -> foregroundApp.appName
-                            else -> l10n("暂未读取到应用信息", "App information not loaded")
+                            else -> tr("home.app_information_not_loaded")
                         }
                         Text(
                             text = title,
@@ -2088,7 +1940,7 @@ private fun HomeForegroundAppSection(
                             )
                         } else {
                             Text(
-                                text = errorMessage ?: l10n("设备连接后会自动读取当前打开的应用。", "The current app is read once after the device connects."),
+                                text = errorMessage ?: tr("home.the_current_app_is_read_once_after"),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 2,
@@ -2099,13 +1951,13 @@ private fun HomeForegroundAppSection(
                 }
 
                 HomeIconActionButton(
-                    text = l10n("查看应用", "View App"),
+                    text = tr("home.view_app"),
                     icon = IconParkIcons.Application,
                     enabled = detailsPackageName != null,
                     onClick = { detailsPackageName?.let(onOpenDetails) }
                 )
                 HomeIconActionButton(
-                    text = l10n("抓取界面", "Capture"),
+                    text = tr("home.capture"),
                     icon = IconParkIcons.Camera,
                     enabled = !isLoading,
                     onClick = onScreenshot
@@ -2157,11 +2009,11 @@ private fun HomeCommandHistorySection(
             verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
         ) {
             Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                HomeSectionTitle(text = l10n("执行记录", "Command History"))
+                HomeSectionTitle(text = tr("home.command_history"))
             }
             if (history.isEmpty()) {
                 Text(
-                    text = l10n("暂无执行记录", "No commands executed yet"),
+                    text = tr("home.no_commands_executed_yet"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = UiTokens.SpaceSmall)
@@ -2177,7 +2029,7 @@ private fun HomeCommandHistorySection(
 
 @Composable
 private fun HomeCommandHistoryRow(entry: CommandHistoryRecord) {
-    val status = if (entry.succeeded) l10n("成功", "Succeeded") else l10n("失败", "Failed")
+    val status = if (entry.succeeded) tr("home.succeeded") else tr("home.failed")
     val statusColor = if (entry.succeeded) HomeVisualTokens.Success else HomeVisualTokens.Danger
     val time = DateTimeFormatter.ofPattern("HH:mm").format(
         LocalDateTime.ofInstant(
@@ -2221,15 +2073,15 @@ private fun HomeCommandHistoryRow(entry: CommandHistoryRecord) {
 }
 
 private fun CommandHistoryTask.displayName(): String = when (this) {
-    CommandHistoryTask.INSTALL_APK -> l10n("安装应用", "Install App")
-    CommandHistoryTask.UNINSTALL_APP -> l10n("卸载应用", "Uninstall App")
-    CommandHistoryTask.SCREENSHOT -> l10n("截图", "Screenshot")
+    CommandHistoryTask.INSTALL_APK -> tr("home.install_app")
+    CommandHistoryTask.UNINSTALL_APP -> tr("home.uninstall_app")
+    CommandHistoryTask.SCREENSHOT -> tr("home.screenshot")
 }
 
 private fun CommandHistoryTask.targetDisplayName(): String = when (this) {
-    CommandHistoryTask.INSTALL_APK -> l10n("已连接设备", "Connected device")
-    CommandHistoryTask.UNINSTALL_APP -> l10n("设备应用", "Device app")
-    CommandHistoryTask.SCREENSHOT -> l10n("当前屏幕", "Current screen")
+    CommandHistoryTask.INSTALL_APK -> tr("home.connected_device")
+    CommandHistoryTask.UNINSTALL_APP -> tr("home.device_app")
+    CommandHistoryTask.SCREENSHOT -> tr("home.current_screen")
 }
 
 @Composable
@@ -2263,57 +2115,6 @@ private fun HomeRefreshIconButton(
             modifier = Modifier
                 .size(UiTokens.IconSmall)
                 .rotate(iconRotation)
-        )
-    }
-}
-
-@Composable
-private fun PrimaryHomeButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(38.dp)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(UiTokens.RadiusMedium))
-            .homeNoRippleClickable(onClick = onClick)
-            .padding(horizontal = UiTokens.SpaceSmall),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun SecondaryHomeButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(38.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(UiTokens.RadiusMedium))
-            .border(1.dp, QadbColors.border, RoundedCornerShape(UiTokens.RadiusMedium))
-            .homeNoRippleClickable(onClick = onClick)
-            .padding(horizontal = UiTokens.SpaceSmall),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2549,137 +2350,6 @@ private fun HomeStatusUsageChart(
 }
 
 @Composable
-private fun HomeMetricsStripPanel(
-    metricItems: List<HomeMetricModel>,
-    compactLayout: Boolean,
-    denseLayout: Boolean
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(QadbColors.divider))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = if (compactLayout) 14.dp else 16.dp,
-                    vertical = if (denseLayout) 12.dp else 13.dp
-                )
-        ) {
-            HomeMetricOverviewRow(
-                items = metricItems,
-                compactLayout = compactLayout
-            )
-        }
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(QadbColors.divider))
-    }
-}
-
-@Composable
-private fun HomeMetricOverviewRow(
-    items: List<HomeMetricModel>,
-    compactLayout: Boolean
-) {
-    if (compactLayout) {
-        Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-            items.chunked(2).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-                ) {
-                    rowItems.forEach { item ->
-                        HomeMetricOverviewCell(
-                            modifier = Modifier.weight(1f),
-                            item = item
-                        )
-                    }
-                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceLarge),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items.forEachIndexed { index, item ->
-                HomeMetricOverviewCell(
-                    modifier = Modifier.weight(1f),
-                    item = item
-                )
-                if (index != items.lastIndex) {
-                    Box(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .height(54.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeMetricOverviewCell(
-    item: HomeMetricModel,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(UiTokens.IconMedium),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null,
-                    tint = QadbColors.textSecondary,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
-            Text(
-                text = stringResource(item.titleKey),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Text(
-            text = item.value,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = item.supporting.ifBlank { "--" },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        HomeStatusUsageChart(
-            progress = item.progress,
-            accentColor = item.accentColor,
-            chartSize = 44.dp
-        )
-    }
-}
-
-@Composable
 private fun HomePlainSection(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
@@ -2704,445 +2374,6 @@ private fun HomeSectionTitle(text: String) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
-}
-
-@Composable
-private fun HomeInfoColumn(
-    rows: List<Pair<String, String>>,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-    ) {
-        rows.forEach { row ->
-            HomeCompactInfoRow(label = row.first, value = row.second)
-        }
-    }
-}
-
-@Composable
-private fun HomeCompactInfoRow(
-    label: String,
-    value: String
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium),
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(0.72f)
-        )
-        Text(
-            text = value,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DeviceHeroPanel(
-    compactLayout: Boolean,
-    denseLayout: Boolean,
-    deviceName: String,
-    androidVersion: String,
-    connectionType: String,
-    connectionStatus: String,
-    batteryInfo: String,
-    screenResolution: String,
-    selectedDeviceAddress: String,
-    ipAddress: String,
-    relativeUpdated: String,
-    isConnected: Boolean,
-    isLoading: Boolean,
-    devices: List<String>,
-    deviceDisplayNames: Map<String, String>,
-    selectorExpanded: Boolean,
-    onSelectorExpandedChange: (Boolean) -> Unit,
-    onDeviceSelected: (String) -> Unit,
-    onRefresh: () -> Unit,
-    onOpenShell: () -> Unit,
-    onInstallApk: () -> Unit,
-    onScreenshot: () -> Unit,
-    onOpenLogcat: () -> Unit
-) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(UiTokens.RadiusLarge),
-        borderStroke = BorderStroke(1.dp, QadbColors.selectedBorder)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = when {
-                        compactLayout -> UiTokens.SpaceLarge
-                        denseLayout -> UiTokens.SpaceLarge
-                        else -> UiTokens.SpaceXLarge
-                    },
-                    vertical = if (denseLayout) 14.dp else 18.dp
-                ),
-            verticalArrangement = Arrangement.spacedBy(if (denseLayout) 12.dp else 16.dp)
-        ) {
-            if (compactLayout) {
-                Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)) {
-                    DeviceHeroIdentity(
-                        compactLayout = compactLayout,
-                        denseLayout = denseLayout,
-                        deviceName = deviceName,
-                        androidVersion = androidVersion,
-                        connectionType = connectionType,
-                        batteryInfo = batteryInfo,
-                        screenResolution = screenResolution,
-                        isConnected = isConnected
-                    )
-                    HomeToolbarActionButton(
-                        text = stringResource(Res.string.refresh),
-                        icon = IconParkIcons.Refresh,
-                        tint = MaterialTheme.colorScheme.primary,
-                        enabled = !isLoading,
-                        onClick = onRefresh,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceXXLarge)
-                ) {
-                    DeviceHeroIdentity(
-                        modifier = Modifier.weight(1f),
-                        compactLayout = compactLayout,
-                        denseLayout = denseLayout,
-                        deviceName = deviceName,
-                        androidVersion = androidVersion,
-                        connectionType = connectionType,
-                        batteryInfo = batteryInfo,
-                        screenResolution = screenResolution,
-                        isConnected = isConnected
-                    )
-                    HomeToolbarActionButton(
-                        text = stringResource(Res.string.refresh),
-                        icon = IconParkIcons.Refresh,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        enabled = !isLoading,
-                        onClick = onRefresh,
-                        modifier = Modifier.width(if (denseLayout) 116.dp else 124.dp)
-                    )
-                }
-            }
-
-            Box {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.Transparent, RoundedCornerShape(UiTokens.RadiusMedium))
-                        .homeNoRippleClickable(enabled = devices.isNotEmpty()) { onSelectorExpandedChange(!selectorExpanded) }
-                        .padding(horizontal = if (compactLayout) 2.dp else if (denseLayout) 96.dp else 116.dp, vertical = 0.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
-                    ) {
-                        Text(
-                            text = selectedDeviceAddress,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = listOf(
-                                connectionStatus,
-                                stringResource(Res.string.updated_ago, relativeUpdated),
-                                ipAddress.takeIf { it != selectedDeviceAddress }.orEmpty()
-                            ).filter { it.isNotBlank() && it != "--" }.joinToString(" · "),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(
-                                if (isConnected) QadbColors.success else MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(UiTokens.BadgeRadius)
-                            )
-                    )
-                    Icon(
-                        imageVector = IconParkIcons.ArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                DropdownMenu(
-                    expanded = selectorExpanded,
-                    onDismissRequest = { onSelectorExpandedChange(false) },
-                    modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-                ) {
-                    if (devices.isEmpty()) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.no_device_available)) },
-                            onClick = { onSelectorExpandedChange(false) },
-                            enabled = false
-                        )
-                    } else {
-                        devices.forEach { deviceId ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = formatDeviceDisplay(deviceId, deviceDisplayNames[deviceId]),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                onClick = {
-                                    onDeviceSelected(deviceId)
-                                    onSelectorExpandedChange(false)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            HomeToolbarActions(
-                compactLayout = compactLayout,
-                enabled = true,
-                onOpenShell = onOpenShell,
-                onInstallApk = onInstallApk,
-                onScreenshot = onScreenshot,
-                onOpenLogcat = onOpenLogcat
-            )
-        }
-    }
-}
-
-@Composable
-private fun DeviceHeroIdentity(
-    compactLayout: Boolean,
-    denseLayout: Boolean,
-    deviceName: String,
-    androidVersion: String,
-    connectionType: String,
-    batteryInfo: String,
-    screenResolution: String,
-    isConnected: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (denseLayout) 16.dp else 18.dp)
-    ) {
-        OpenSourceDeviceIcon(active = isConnected, dense = denseLayout)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(if (denseLayout) 8.dp else 12.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-            ) {
-                Text(
-                    text = deviceName,
-                    style = if (denseLayout) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                ConnectionStatusBadge(
-                    text = stringResource(if (isConnected) Res.string.connected else Res.string.disconnected),
-                    active = isConnected
-                )
-            }
-            val chips = listOf<@Composable () -> Unit>(
-                { DeviceMetaChip(text = connectionType, icon = IconParkIcons.Link) },
-                { DeviceMetaChip(text = androidVersion, icon = IconParkIcons.Phone, tint = QadbColors.success) },
-                { DeviceMetaChip(text = screenResolution, icon = IconParkIcons.HardDisk) },
-                { DeviceMetaChip(text = batteryInfo, icon = IconParkIcons.BatteryFull, tint = QadbColors.textSecondary) }
-            )
-            if (compactLayout) {
-                Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                    chips.chunked(2).forEach { rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)) {
-                            rowItems.forEach { chip -> chip() }
-                        }
-                    }
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (denseLayout) 14.dp else 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    chips.forEach { chip -> chip() }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeToolbarActions(
-    compactLayout: Boolean,
-    enabled: Boolean,
-    onOpenShell: () -> Unit,
-    onInstallApk: () -> Unit,
-    onScreenshot: () -> Unit,
-    onOpenLogcat: () -> Unit
-) {
-    val actions = listOf(
-        HomeToolbarAction(stringResource(Res.string.install_apk_short), IconParkIcons.Download, HomeVisualTokens.Primary, onInstallApk),
-        HomeToolbarAction(stringResource(Res.string.key_screenshot_short), IconParkIcons.Camera, HomeVisualTokens.Cyan, onScreenshot),
-        HomeToolbarAction(stringResource(Res.string.shell_command), IconParkIcons.Terminal, HomeVisualTokens.Purple, onOpenShell),
-        HomeToolbarAction(stringResource(Res.string.terminal_tab_logcat), IconParkIcons.Info, HomeVisualTokens.Warning, onOpenLogcat)
-    )
-
-    if (compactLayout) {
-        Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-            actions.chunked(2).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-                ) {
-                    rowItems.forEach { action ->
-                        HomeToolbarActionButton(
-                            text = action.title,
-                            icon = action.icon,
-                            tint = action.tint,
-                            enabled = enabled,
-                            onClick = action.onClick,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            actions.forEach { action ->
-                HomeToolbarActionButton(
-                    text = action.title,
-                    icon = action.icon,
-                    tint = action.tint,
-                    enabled = enabled,
-                    onClick = action.onClick,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NoDevicePanel() {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(UiTokens.RadiusLarge),
-        borderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = UiTokens.SpaceXXXLarge),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            Icon(
-                imageVector = IconParkIcons.Phone,
-                contentDescription = null,
-                modifier = Modifier.size(58.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-            )
-            Text(
-                text = stringResource(Res.string.no_device_available),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = stringResource(Res.string.select_device_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun DeviceSummaryPanel(
-    modifier: Modifier = Modifier,
-    deviceInfo: DeviceInfoData?,
-    connectionType: String,
-    connectedDuration: String,
-    denseLayout: Boolean = false
-) {
-    DashboardPanel(
-        modifier = modifier,
-        title = stringResource(Res.string.device_overview),
-        icon = IconParkIcons.Info
-    ) {
-        if (deviceInfo == null) {
-            Text(
-                text = stringResource(Res.string.no_device_info),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            return@DashboardPanel
-        }
-
-        val rows = buildList {
-            add(stringResource(Res.string.device_model) to deviceInfo.deviceModel.orDash())
-            add(stringResource(Res.string.android_version) to formatAndroidVersionWithApi(deviceInfo.androidVersion, deviceInfo.sdkVersion))
-            add(stringResource(Res.string.manufacturer) to deviceInfo.manufacturer.orDash())
-            add(stringResource(Res.string.kernel_version) to deviceInfo.kernelVersion.orDash())
-            add(stringResource(Res.string.ip_address) to deviceInfo.ipAddress.orDash())
-            add(stringResource(Res.string.mac_address) to deviceInfo.macAddress.orDash())
-            add(stringResource(Res.string.screen_resolution) to deviceInfo.screenResolution.orDash())
-            if (!denseLayout) {
-                add(stringResource(Res.string.connection_type) to connectionType)
-                add(stringResource(Res.string.connected_for) to connectedDuration)
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(if (denseLayout) 7.dp else 9.dp)) {
-            rows.forEach { row ->
-                LabeledValueRow(label = row.first, value = row.second)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(if (denseLayout) UiTokens.SpaceSmall else UiTokens.SpaceMedium))
-        Text(
-            text = stringResource(Res.string.home_view_details),
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
-        )
-    }
 }
 
 @Composable
@@ -3190,14 +2421,14 @@ private fun HomeQuickActionsSection(
             IconParkIcons.Application,
             HomeVisualTokens.Purple,
             onOpenAppManager,
-            l10n("查看应用", "View apps")
+            tr("home.view_apps")
         ),
         HomeToolbarAction(
-            l10n("投屏控制", "Mirror Control"),
+            tr("home.mirror_control"),
             IconParkIcons.CastScreen,
             HomeVisualTokens.Success,
             onMirrorDevice,
-            l10n("投屏到电脑", "Mirror to desktop")
+            tr("home.mirror_to_desktop")
         )
     )
 
@@ -3247,7 +2478,7 @@ private fun HomeDeviceInfoSummarySection(
             value = deviceInfo?.manufacturer.orDash()
         ),
         HomeInfoSummaryRow(
-            label = l10n("设备序列号", "Device Serial"),
+            label = tr("home.device_serial"),
             value = selectedDevice.orDash()
         ),
         HomeInfoSummaryRow(
@@ -3255,7 +2486,7 @@ private fun HomeDeviceInfoSummarySection(
             value = deviceInfo?.screenResolution.orDash()
         ),
         HomeInfoSummaryRow(
-            label = l10n("连接速率", "Connection Speed"),
+            label = tr("home.connection_speed"),
             value = deviceInfo?.connectionSpeed.orDash()
         ),
         HomeInfoSummaryRow(
@@ -3297,7 +2528,7 @@ private fun HomeDeviceInfoSummarySection(
             value = deviceInfo?.androidVersion.orDash()
         ),
         HomeInfoSummaryRow(
-            label = l10n("SDK / API", "SDK / API"),
+            label = "SDK / API",
             value = deviceInfo?.sdkVersion.orDash()
         ),
         HomeInfoSummaryRow(
@@ -3337,7 +2568,7 @@ private fun HomeDeviceInfoSummarySection(
             }
         }
         HomeInfoPanel(
-            title = l10n("系统详情", "System Details"),
+            title = tr("home.system_details"),
             minHeight = if (compactLayout) 163.dp else 320.dp
         ) {
             SelectionContainer {
@@ -3377,21 +2608,6 @@ private fun HomeInfoPanel(
             content()
         }
     }
-}
-
-@Composable
-private fun HomeDeviceInfoGroupHeader(
-    text: String,
-    highlighted: Boolean
-) {
-    Text(
-        text = text,
-        color = if (highlighted) HomeVisualTokens.Primary else HomeVisualTokens.Muted,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
 }
 
 @Composable
@@ -3503,823 +2719,6 @@ private fun HomeCompactActionCell(
     }
 }
 
-@Composable
-private fun HomeBottomStatusBar(
-    modifier: Modifier = Modifier,
-    connectionType: String,
-    ipAddress: String,
-    port: String,
-    latency: String,
-    relativeUpdated: String
-) {
-    Column(
-        modifier = modifier
-            .height(UiTokens.ListRowHeight)
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = UiTokens.SpaceSmall, vertical = UiTokens.SpaceSmall),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            HomeBottomStatusItem(
-                icon = IconParkIcons.Wifi,
-                label = stringResource(Res.string.connected),
-                value = connectionType
-            )
-            HomeBottomStatusItem(
-                icon = IconParkIcons.Phone,
-                label = "IP",
-                value = ipAddress
-            )
-            HomeBottomStatusItem(
-                icon = IconParkIcons.Terminal,
-                label = l10n("端口", "Port"),
-                value = port
-            )
-            HomeBottomStatusItem(
-                icon = IconParkIcons.Speed,
-                label = l10n("延迟", "Latency"),
-                value = latency
-            )
-            HomeBottomStatusItem(
-                icon = IconParkIcons.Schedule,
-                label = l10n("刷新", "Refresh"),
-                value = stringResource(Res.string.updated_ago, relativeUpdated)
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .background(HomeVisualTokens.Primary.copy(alpha = 0.08f), RoundedCornerShape(UiTokens.RadiusMedium)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = IconParkIcons.Refresh,
-                    contentDescription = stringResource(Res.string.refresh),
-                    tint = HomeVisualTokens.Primary,
-                    modifier = Modifier.size(UiTokens.IconSmall)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeBottomStatusItem(
-    icon: ImageVector,
-    label: String,
-    value: String
-) {
-    Row(
-        modifier = Modifier
-            .padding(horizontal = UiTokens.SpaceXSmall, vertical = UiTokens.SpaceXSmall),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = HomeVisualTokens.Primary.copy(alpha = 0.78f),
-            modifier = Modifier.size(13.dp)
-        )
-        Text(
-            text = label,
-            color = HomeVisualTokens.Muted,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = value,
-            color = HomeVisualTokens.Text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun DiagnosticsPanel(
-    codes: List<HomeDiagnosticCode>,
-    compactLayout: Boolean,
-    onOpenFileManager: () -> Unit,
-    onOpenLogcat: () -> Unit,
-    onRefresh: () -> Unit
-) {
-    DashboardPanel(
-        title = stringResource(Res.string.home_diagnostics),
-        icon = IconParkIcons.Info
-    ) {
-        val models = codes.map { code ->
-            when (code) {
-                HomeDiagnosticCode.NO_DEVICE -> HomeDiagnosticUiModel(
-                    title = stringResource(Res.string.home_no_device_alert),
-                    message = stringResource(Res.string.home_no_device_alert_desc),
-                    actionText = stringResource(Res.string.refresh),
-                    icon = IconParkIcons.Phone,
-                    accentColor = QadbPalette.Slate,
-                    onClick = onRefresh
-                )
-                HomeDiagnosticCode.STORAGE_LOW -> HomeDiagnosticUiModel(
-                    title = stringResource(Res.string.home_storage_low),
-                    message = stringResource(Res.string.home_storage_low_desc),
-                    actionText = stringResource(Res.string.home_view_details),
-                    icon = IconParkIcons.StorageCard,
-                    accentColor = QadbPalette.Blue,
-                    onClick = onOpenFileManager
-                )
-                HomeDiagnosticCode.LATENCY_HIGH -> HomeDiagnosticUiModel(
-                    title = stringResource(Res.string.home_latency_high),
-                    message = stringResource(Res.string.home_latency_high_desc),
-                    actionText = stringResource(Res.string.home_view_details),
-                    icon = IconParkIcons.Speed,
-                    accentColor = QadbPalette.Orange,
-                    onClick = onOpenLogcat
-                )
-                HomeDiagnosticCode.BATTERY_LOW -> HomeDiagnosticUiModel(
-                    title = stringResource(Res.string.home_battery_low),
-                    message = stringResource(Res.string.home_battery_low_desc),
-                    actionText = stringResource(Res.string.refresh),
-                    icon = IconParkIcons.BatteryFull,
-                    accentColor = QadbPalette.Orange,
-                    onClick = onRefresh
-                )
-                HomeDiagnosticCode.HEALTHY -> HomeDiagnosticUiModel(
-                    title = stringResource(Res.string.home_device_healthy),
-                    message = stringResource(Res.string.home_device_healthy_desc),
-                    actionText = stringResource(Res.string.home_view_details),
-                    icon = IconParkIcons.CheckCircle,
-                    accentColor = QadbPalette.Green,
-                    onClick = onRefresh
-                )
-            }
-        }
-
-        if (compactLayout) {
-            Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                models.forEach { model ->
-                    DiagnosticAlertRow(
-                        title = model.title,
-                        message = model.message,
-                        actionText = model.actionText,
-                        icon = model.icon,
-                        accentColor = model.accentColor,
-                        onClick = model.onClick
-                    )
-                }
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                models.chunked(2).forEach { rowModels ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-                    ) {
-                        rowModels.forEach { model ->
-                            DiagnosticAlertRow(
-                                modifier = Modifier.weight(1f),
-                                title = model.title,
-                                message = model.message,
-                                actionText = model.actionText,
-                                icon = model.icon,
-                                accentColor = model.accentColor,
-                                onClick = model.onClick
-                            )
-                        }
-                        if (rowModels.size == 1) Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeviceControlPanel(
-    compactLayout: Boolean,
-    deviceName: String,
-    androidVersion: String,
-    connectionInfo: String,
-    batteryInfo: String,
-    isConnected: Boolean,
-    isLoading: Boolean,
-    devices: List<String>,
-    deviceDisplayNames: Map<String, String>,
-    selectedDevice: String?,
-    selectedDeviceLabel: String,
-    selectedDeviceAddress: String,
-    selectedDeviceStatus: String,
-    selectorExpanded: Boolean,
-    onSelectorExpandedChange: (Boolean) -> Unit,
-    onDeviceSelected: (String) -> Unit,
-    onRefresh: () -> Unit,
-    onDisconnect: () -> Unit
-) {
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(UiTokens.RadiusLarge),
-        borderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = UiTokens.SpaceLarge, vertical = UiTokens.SpaceMedium),
-            verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            if (compactLayout) {
-                Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)) {
-                    DeviceHeadline(
-                        deviceName = deviceName,
-                        androidVersion = androidVersion,
-                        connectionInfo = connectionInfo,
-                        batteryInfo = batteryInfo,
-                        isConnected = isConnected
-                    )
-                    DeviceControlActions(
-                        compactLayout = true,
-                        isLoading = isLoading,
-                        isConnected = isConnected,
-                        onRefresh = onRefresh,
-                        onDisconnect = onDisconnect
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceXLarge)
-                ) {
-                    DeviceHeadline(
-                        modifier = Modifier.weight(1f),
-                        deviceName = deviceName,
-                        androidVersion = androidVersion,
-                        connectionInfo = connectionInfo,
-                        batteryInfo = batteryInfo,
-                        isConnected = isConnected
-                    )
-                    DeviceControlActions(
-                        compactLayout = false,
-                        isLoading = isLoading,
-                        isConnected = isConnected,
-                        onRefresh = onRefresh,
-                        onDisconnect = onDisconnect
-                    )
-                }
-            }
-
-            DeviceSelectorCard(
-                devices = devices,
-                deviceDisplayNames = deviceDisplayNames,
-                selectedDevice = selectedDevice,
-                selectedDeviceLabel = selectedDeviceLabel,
-                selectedDeviceAddress = selectedDeviceAddress,
-                selectedDeviceStatus = selectedDeviceStatus,
-                isConnected = isConnected,
-                expanded = selectorExpanded,
-                onExpandedChange = onSelectorExpandedChange,
-                onDeviceSelected = onDeviceSelected
-            )
-        }
-    }
-}
-
-@Composable
-private fun DeviceControlActions(
-    compactLayout: Boolean,
-    isLoading: Boolean,
-    isConnected: Boolean,
-    onRefresh: () -> Unit,
-    onDisconnect: () -> Unit
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-        OutlineActionButton(
-            modifier = if (compactLayout) Modifier.weight(1f) else Modifier,
-            text = stringResource(Res.string.refresh),
-            icon = IconParkIcons.Refresh,
-            tint = MaterialTheme.colorScheme.primary,
-            enabled = !isLoading,
-            onClick = onRefresh,
-            noRipple = true
-        )
-        OutlineActionButton(
-            modifier = if (compactLayout) Modifier.weight(1f) else Modifier,
-            text = stringResource(Res.string.disconnect),
-            icon = IconParkIcons.Close,
-            tint = MaterialTheme.colorScheme.error,
-            enabled = isConnected && !isLoading,
-            onClick = onDisconnect,
-            noRipple = true
-        )
-    }
-}
-
-@Composable
-private fun DeviceHeadline(
-    deviceName: String,
-    androidVersion: String,
-    connectionInfo: String,
-    batteryInfo: String,
-    isConnected: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-        ) {
-            Icon(
-                imageVector = IconParkIcons.Phone,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = deviceName,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            ConnectionStatusBadge(
-                text = stringResource(if (isConnected) Res.string.connected else Res.string.disconnected),
-                active = isConnected
-            )
-        }
-        Text(
-            text = androidVersion,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = "$connectionInfo · ${stringResource(Res.string.battery_level)} $batteryInfo",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DeviceSelectorCard(
-    devices: List<String>,
-    deviceDisplayNames: Map<String, String>,
-    selectedDevice: String?,
-    selectedDeviceLabel: String,
-    selectedDeviceAddress: String,
-    selectedDeviceStatus: String,
-    isConnected: Boolean,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onDeviceSelected: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-    ) {
-        Text(
-            text = stringResource(Res.string.select_device),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold
-        )
-
-        Box {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                        RoundedCornerShape(UiTokens.RadiusMedium)
-                    )
-                    .homeNoRippleClickable(
-                        enabled = devices.isNotEmpty(),
-                        onClick = { onExpandedChange(!expanded) }
-                    )
-                    .padding(horizontal = UiTokens.SpaceMedium, vertical = UiTokens.SpaceSmall),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                            RoundedCornerShape(UiTokens.RadiusMedium)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = IconParkIcons.Phone,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(UiTokens.IconSmall)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
-                ) {
-                    Text(
-                        text = selectedDeviceLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = selectedDeviceAddress,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = selectedDeviceStatus,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-                ) {
-                    Icon(
-                        imageVector = IconParkIcons.ArrowDown,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .background(
-                                if (isConnected) QadbColors.success else MaterialTheme.colorScheme.outlineVariant,
-                                RoundedCornerShape(UiTokens.BadgeRadius)
-                            )
-                    )
-                }
-            }
-
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { onExpandedChange(false) },
-                modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-            ) {
-                if (devices.isEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.no_device_available)) },
-                        onClick = { onExpandedChange(false) },
-                        enabled = false
-                    )
-                } else {
-                    devices.forEach { deviceId ->
-                        val displayName = formatDeviceDisplay(deviceId, deviceDisplayNames[deviceId])
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = displayName,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            onClick = {
-                                onDeviceSelected(deviceId)
-                                onExpandedChange(false)
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeviceInfoPanel(
-    modifier: Modifier = Modifier,
-    deviceInfo: DeviceInfoData?
-) {
-    DashboardPanel(
-        modifier = modifier,
-        title = stringResource(Res.string.device_info),
-        icon = IconParkIcons.Info
-    ) {
-        if (deviceInfo == null) {
-            Text(
-                text = stringResource(Res.string.no_device_info),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            return@DashboardPanel
-        }
-
-        val cellModifier = Modifier.weight(1f)
-        val headlineModel = deviceInfo.deviceModel.orDash()
-        val headlineSystem = listOf(
-            formatAndroidVersionWithApi(deviceInfo.androidVersion, deviceInfo.sdkVersion),
-            deviceInfo.romVersion.orDash(),
-            deviceInfo.screenResolution.orDash()
-        ).joinToString(" · ")
-
-        Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)) {
-            Text(
-                text = headlineModel,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = headlineSystem,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(modifier = Modifier.height(UiTokens.SpaceLarge))
-
-        DeviceInfoRow(
-            left = DeviceInfoEntry(
-                label = stringResource(Res.string.manufacturer),
-                value = deviceInfo.manufacturer.orDash()
-            ),
-            right = DeviceInfoEntry(
-                label = stringResource(Res.string.kernel_version),
-                value = deviceInfo.kernelVersion.orDash()
-            ),
-            cellModifier = cellModifier
-        )
-        Spacer(modifier = Modifier.height(UiTokens.SpaceLarge))
-
-        DeviceInfoRow(
-            left = DeviceInfoEntry(
-                label = stringResource(Res.string.font_scale),
-                value = deviceInfo.fontScale.orDash()
-            ),
-            right = DeviceInfoEntry(
-                label = stringResource(Res.string.mac_address),
-                value = deviceInfo.macAddress.orDash()
-            ),
-            cellModifier = cellModifier
-        )
-        Spacer(modifier = Modifier.height(UiTokens.SpaceLarge))
-
-        DeviceInfoRow(
-            left = DeviceInfoEntry(
-                label = stringResource(Res.string.android_version),
-                value = formatAndroidVersionWithApi(deviceInfo.androidVersion, deviceInfo.sdkVersion)
-            ),
-            right = DeviceInfoEntry(
-                label = stringResource(Res.string.device_model),
-                value = deviceInfo.deviceModel.orDash()
-            ),
-            cellModifier = cellModifier
-        )
-        Spacer(modifier = Modifier.height(UiTokens.SpaceLarge))
-
-        DeviceInfoRow(
-            left = DeviceInfoEntry(
-                label = stringResource(Res.string.rom_version),
-                value = deviceInfo.romVersion.orDash()
-            ),
-            right = DeviceInfoEntry(
-                label = stringResource(Res.string.screen_resolution),
-                value = deviceInfo.screenResolution.orDash()
-            ),
-            cellModifier = cellModifier
-        )
-
-        Spacer(modifier = Modifier.height(UiTokens.SpaceLarge))
-
-        SelectionContainer {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f),
-                        RoundedCornerShape(UiTokens.RadiusLarge)
-                    )
-                    .padding(UiTokens.SpaceMedium),
-                verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-            ) {
-                Text(
-                    text = stringResource(Res.string.build_fingerprint),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = deviceInfo.buildFingerprint.orDash(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ConnectionInfoPanel(
-    connectionType: String,
-    connectionStatus: String,
-    ipAddress: String,
-    port: String,
-    latency: String,
-    connectionSpeed: String,
-    relativeUpdated: String,
-    connectedDuration: String,
-    isConnected: Boolean
-) {
-    DashboardPanel(
-        title = stringResource(Res.string.connection_info),
-        icon = IconParkIcons.Link
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)) {
-            LabeledValueRow(
-                label = stringResource(Res.string.connection_type),
-                value = connectionType,
-                pillColor = MaterialTheme.colorScheme.primary
-            )
-            LabeledValueRow(
-                label = stringResource(Res.string.device_status),
-                value = connectionStatus,
-                pillColor = if (isConnected) QadbColors.success else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            LabeledValueRow(label = stringResource(Res.string.ip_address), value = ipAddress)
-            LabeledValueRow(label = stringResource(Res.string.port), value = port)
-            LabeledValueRow(
-                label = stringResource(Res.string.latency),
-                value = latency
-            )
-            LabeledValueRow(
-                label = stringResource(Res.string.transfer_speed),
-                value = connectionSpeed
-            )
-            LabeledValueRow(
-                label = stringResource(Res.string.connected_for),
-                value = connectedDuration
-            )
-            LabeledValueRow(
-                label = stringResource(Res.string.last_refresh),
-                value = stringResource(Res.string.updated_ago, relativeUpdated)
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickActionsPanel(
-    modifier: Modifier = Modifier,
-    compactLayout: Boolean = false,
-    singleRow: Boolean = false,
-    onScreenshot: () -> Unit = {},
-    onInstallApk: () -> Unit = {},
-    onMirrorDevice: () -> Unit = {},
-    onOpenShell: () -> Unit = {},
-    onOpenLogcat: () -> Unit = {},
-    onOpenFileManager: () -> Unit = {}
-) {
-    DashboardPanel(
-        modifier = modifier,
-        title = stringResource(Res.string.quick_actions),
-        icon = IconParkIcons.CheckCircle
-    ) {
-        val actions = listOf(
-            HomeToolbarAction(stringResource(Res.string.install_apk_short), IconParkIcons.Download, HomeVisualTokens.Primary, onInstallApk),
-            HomeToolbarAction(stringResource(Res.string.key_screenshot_short), IconParkIcons.Camera, HomeVisualTokens.Cyan, onScreenshot),
-            HomeToolbarAction(stringResource(Res.string.shell_command), IconParkIcons.Terminal, HomeVisualTokens.Purple, onOpenShell),
-            HomeToolbarAction(stringResource(Res.string.terminal_tab_logcat), IconParkIcons.Info, HomeVisualTokens.Warning, onOpenLogcat),
-            HomeToolbarAction(stringResource(Res.string.file_browser), IconParkIcons.HardDisk, HomeVisualTokens.Teal, onOpenFileManager)
-        )
-
-        if (singleRow) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-            ) {
-                actions.forEach { action ->
-                    QuickActionTile(
-                        modifier = Modifier.weight(1f),
-                        title = action.title,
-                        icon = action.icon,
-                        accentColor = action.tint,
-                        compact = true,
-                        onClick = action.onClick
-                    )
-                }
-            }
-            return@DashboardPanel
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(if (compactLayout) 10.dp else 12.dp)) {
-            actions.chunked(3).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(if (compactLayout) 10.dp else 12.dp)
-                ) {
-                    rowItems.forEach { action ->
-                        QuickActionTile(
-                            modifier = Modifier.weight(1f),
-                            title = action.title,
-                            icon = action.icon,
-                            accentColor = action.tint,
-                            compact = compactLayout,
-                            onClick = action.onClick
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DeviceInfoRow(
-    left: DeviceInfoEntry,
-    right: DeviceInfoEntry,
-    cellModifier: Modifier
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-    ) {
-        DeviceInfoCell(
-            modifier = cellModifier,
-            label = left.label,
-            value = left.value
-        )
-        DeviceInfoCell(
-            modifier = cellModifier,
-            label = right.label,
-            value = right.value
-        )
-    }
-}
-
-@Composable
-private fun MetricsSection(
-    items: List<HomeMetricModel>,
-    compactLayout: Boolean
-) {
-    if (compactLayout) {
-        Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-            items.chunked(2).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
-                ) {
-                    rowItems.forEach { item ->
-                        DashboardMetricCard(
-                            modifier = Modifier.weight(1f),
-                            title = stringResource(item.titleKey),
-                            value = item.value,
-                            supportingText = item.supporting.takeIf { it.isNotBlank() },
-                            icon = item.icon,
-                            accentColor = item.accentColor,
-                            progress = item.progress,
-                            sparkline = item.sparkline
-                        )
-                    }
-                    if (rowItems.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    } else {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
-        ) {
-            items.forEach { item ->
-                DashboardMetricCard(
-                    modifier = Modifier.weight(1f),
-                    title = stringResource(item.titleKey),
-                    value = item.value,
-                    supportingText = item.supporting.takeIf { it.isNotBlank() },
-                    icon = item.icon,
-                    accentColor = item.accentColor,
-                    progress = item.progress,
-                    sparkline = item.sparkline
-                )
-            }
-        }
-    }
-}
-
 private data class HomeToolbarAction(
     val title: String,
     val icon: ImageVector,
@@ -4373,7 +2772,7 @@ private fun parseForegroundAppFocus(output: String): HomeForegroundAppModel? {
         packageName = packageName,
         activityName = activityName,
         focusWindow = focusLine,
-        status = l10n("已读取", "Loaded")
+        status = tr("home.loaded")
     )
 }
 
@@ -4382,40 +2781,16 @@ private data class HomeForegroundAppModel(
     val packageName: String = "--",
     val activityName: String = "--",
     val focusWindow: String = "--",
-    val status: String = l10n("未采集", "Not collected")
+    val status: String = tr("home.not_collected")
 ) {
     fun rows(): List<Pair<String, String>> = listOf(
-        l10n("应用名称", "App name") to appName,
-        l10n("包名", "Package") to packageName,
+        tr("home.app_name") to appName,
+        tr("home.package") to packageName,
         "Activity" to activityName,
-        l10n("窗口焦点", "Window focus") to focusWindow,
-        l10n("状态", "Status") to status
+        tr("home.window_focus") to focusWindow,
+        tr("home.status") to status
     )
 }
-
-private data class HomeDiagnosticUiModel(
-    val title: String,
-    val message: String,
-    val actionText: String,
-    val icon: ImageVector,
-    val accentColor: Color,
-    val onClick: () -> Unit
-)
-
-private data class HomeMetricModel(
-    val titleKey: org.jetbrains.compose.resources.StringResource,
-    val value: String,
-    val icon: ImageVector,
-    val accentColor: Color,
-    val supporting: String = "",
-    val progress: Float,
-    val sparkline: Boolean = false
-)
-
-private data class DeviceInfoEntry(
-    val label: String,
-    val value: String
-)
 
 private fun parsePercentProgress(raw: String?): Float {
     val percent = raw?.trim()?.removeSuffix("%")?.toFloatOrNull() ?: return 0f
@@ -4433,16 +2808,16 @@ private fun parseStorageProgress(raw: String?): Float {
 
 private fun formatMemorySupporting(raw: String?): String {
     return if (raw.isNullOrBlank() || raw == "--") {
-        l10n("容量未采集", "Capacity not collected")
+        tr("home.capacity_not_collected")
     } else {
-        l10n("当前占用率", "Current usage")
+        tr("home.current_usage")
     }
 }
 
 private fun formatStorageSupporting(raw: String?): String {
-    val values = parseStorageValues(raw) ?: return l10n("可用空间未采集", "Free space not collected")
+    val values = parseStorageValues(raw) ?: return tr("home.free_space_not_collected")
     val available = (values.second - values.first).coerceAtLeast(0f)
-    return l10n("可用 ${formatStorageNumber(available)}G", "${formatStorageNumber(available)}G available")
+    return tr("home.g_available", formatStorageNumber(available))
 }
 
 private fun parseStorageValues(raw: String?): Pair<Float, Float>? {
@@ -4456,11 +2831,6 @@ private fun parseStorageValues(raw: String?): Pair<Float, Float>? {
 private fun formatStorageNumber(value: Float): String {
     val rounded = kotlin.math.round(value * 10f) / 10f
     return if (rounded % 1f == 0f) rounded.toInt().toString() else rounded.toString()
-}
-
-private fun parseLatencyMillis(raw: String?): Int? {
-    if (raw.isNullOrBlank()) return null
-    return Regex("""(\d+)""").find(raw)?.groupValues?.getOrNull(1)?.toIntOrNull()
 }
 
 private fun buildInlineMetricValue(primary: String, suffix: String): String {
@@ -4488,14 +2858,6 @@ private fun formatPrimaryDeviceName(
     val model = modelFromInfo?.takeIf { it.isNotBlank() }
         ?: modelFromMap?.takeIf { it.isNotBlank() }
     return model ?: deviceId
-}
-
-private fun formatConnectedDuration(connectedSince: LocalDateTime?): String {
-    if (connectedSince == null) return "--"
-    val duration = Duration.between(connectedSince, LocalDateTime.now()).coerceAtLeast(Duration.ZERO)
-    val hours = duration.toHours()
-    val minutes = duration.toMinutes() % 60
-    return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
 }
 
 private fun formatRelativeRefresh(rawTime: String): String {

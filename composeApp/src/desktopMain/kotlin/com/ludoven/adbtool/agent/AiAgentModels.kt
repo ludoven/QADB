@@ -310,13 +310,15 @@ data class AgentUsage(
     val promptTokens: Int = 0,
     val completionTokens: Int = 0,
     val cachedTokens: Int = 0,
-    val totalTokens: Int = 0
+    val totalTokens: Int = 0,
+    val isKnown: Boolean = true
 ) {
     operator fun plus(other: AgentUsage): AgentUsage = AgentUsage(
         promptTokens = promptTokens + other.promptTokens,
         completionTokens = completionTokens + other.completionTokens,
         cachedTokens = cachedTokens + other.cachedTokens,
-        totalTokens = totalTokens + other.totalTokens
+        totalTokens = totalTokens + other.totalTokens,
+        isKnown = isKnown && other.isKnown
     )
 }
 

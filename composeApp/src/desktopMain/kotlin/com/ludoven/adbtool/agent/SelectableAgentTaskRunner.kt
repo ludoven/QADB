@@ -5,6 +5,7 @@ import com.ludoven.adbtool.agent.artemis.ArtemisHttpClient
 import com.ludoven.adbtool.agent.artemis.ExternalTaskReconciler
 import com.ludoven.adbtool.agent.artemis.ExternalTaskRuntime
 import com.ludoven.adbtool.agent.artemis.QadbBridgeHttpClient
+import com.ludoven.adbtool.agent.artemis.ManagedArtemisConnection
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
 
@@ -13,10 +14,12 @@ import kotlinx.coroutines.delay
  * cannot redirect an already-running task to a different device controller.
  */
 class SelectableAgentTaskRunner(
-    private val screenshotRunner: AgentTaskRunner,
+    private val screenshotRunner: AgentTaskRunner? = null,
     private val artemisSettings: ArtemisEnginePreferences = ArtemisEngineRuntime.preferences,
     private val advisoryRunner: AgentTaskRunner = AdvisoryAgentRunner(),
-    private val deviceGateway: AgentDeviceGateway? = null
+    private val deviceGateway: AgentDeviceGateway? = null,
+    private val providerRepository: AgentProviderRepository = AgentProviderRuntime.repository,
+    private val localRunnerFactory: (suspend (AgentTaskMode) -> AgentTaskRunner)? = null
 ) : CancellableAgentTaskRunner, AgentTaskRunnerReadiness, AgentTaskRunnerRecovery {
     private val active = ConcurrentHashMap<String, CancellableAgentTaskRunner>()
 
@@ -33,11 +36,11 @@ class SelectableAgentTaskRunner(
         val resolvedRunId = runId.orEmpty()
         val configuration = artemisSettings.configuration.value
         val runner = if (initialState.taskMode != AgentTaskMode.EXECUTE) {
-            advisoryRunner
+            localRunnerFactory?.invoke(initialState.taskMode) ?: advisoryRunner
         } else if (configuration.enabled) {
             requireArtemisRunner(configuration)
         } else {
-            screenshotRunner
+            localRunnerFactory?.invoke(initialState.taskMode) ?: requireNotNull(screenshotRunner) { "Local Agent runner is unavailable" }
         }
         (runner as? CancellableAgentTaskRunner)?.let { cancellable ->
             if (resolvedRunId.isNotBlank()) active[resolvedRunId] = cancellable
@@ -70,7 +73,8 @@ class SelectableAgentTaskRunner(
     override suspend fun reconcileExternalTasks() {
         val configuration = artemisSettings.configuration.value
         if (!configuration.enabled) return
-        val connection = ArtemisEngineRuntime.managedRuntime.requireConnection(configuration.baseUrl)
+        val connection = ArtemisEngineRuntime.managedRuntime.connectionIfRunning()
+            ?: requireArtemisConnection(configuration)
         ExternalTaskReconciler(
             ExternalTaskRuntime.registry,
             ArtemisHttpClient(connection.baseUrl),
@@ -98,18 +102,15 @@ class SelectableAgentTaskRunner(
         return awaitAgentRunnerReadiness { candidate.readiness() }
     }
 
+    private suspend fun requireArtemisConnection(configuration: ArtemisEngineConfiguration): ManagedArtemisConnection {
+        val snapshot = providerRepository.captureForRun(setOf(AgentModelRole.BRAIN))
+        val provider = requireNotNull(snapshot.resolve(AgentModelRole.BRAIN)) { "Configure a BRAIN provider for Artemis" }
+        val injectedEnv = com.ludoven.adbtool.agent.artemis.ArtemisProviderProjection.project(provider)
+        return ArtemisEngineRuntime.managedRuntime.requireConnection(configuration.baseUrl, extraEnvironment = injectedEnv)
+    }
+
     private suspend fun createArtemisCandidate(configuration: ArtemisEngineConfiguration): ArtemisCandidate {
-        val modelConfig = AiConfiguration.repository.config.value
-        val apiKey = AiConfiguration.repository.loadApiKey()
-        val providerType = com.ludoven.adbtool.agent.artemis.ArtemisProviderProjection.inferProviderType(modelConfig.baseUrl, modelConfig.model)
-        val unifiedProfile = com.ludoven.adbtool.agent.artemis.UnifiedModelProfile(
-            provider = providerType,
-            baseUrl = modelConfig.baseUrl,
-            apiKey = apiKey,
-            model = modelConfig.model
-        )
-        val injectedEnv = com.ludoven.adbtool.agent.artemis.ArtemisProviderProjection.project(unifiedProfile)
-        val connection = ArtemisEngineRuntime.managedRuntime.requireConnection(configuration.baseUrl, extraEnvironment = injectedEnv)
+        val connection = requireArtemisConnection(configuration)
         val client = ArtemisHttpClient(connection.baseUrl)
         val bridge = QadbBridgeHttpClient(connection.baseUrl, connection.bridgeToken)
         return ArtemisCandidate(

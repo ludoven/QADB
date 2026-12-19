@@ -57,6 +57,16 @@ class SqliteBridgeLedger:
             )
             self._connection.commit()
 
+    def close(self) -> None:
+        with self._lock:
+            self._connection.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        self.close()
+
     def append(self, run_id: str, event: str, at: float) -> None:
         with self._lock:
             self._connection.execute(

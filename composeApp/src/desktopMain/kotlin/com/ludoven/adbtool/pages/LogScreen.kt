@@ -129,7 +129,7 @@ import com.ludoven.adbtool.ui.mac.labelLarge
 import com.ludoven.adbtool.ui.mac.labelSmall
 import com.ludoven.adbtool.ui.mac.titleMedium
 import com.ludoven.adbtool.viewmodel.LogViewModel
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.widget.DiagnosticsEmptyKind
 import com.ludoven.adbtool.widget.DiagnosticsEmptyState
 import com.ludoven.adbtool.widget.FramedStateSurface
@@ -569,7 +569,7 @@ fun LogScreen(
 
         if (clipboardCopyFailed) {
             InlineStatusBanner(
-                text = l10n("复制失败，请重试", "Copy failed. Please retry."),
+                text = tr("log.copy_failed_please_retry"),
                 tone = InlineStatusTone.Warning
             )
         }
@@ -596,10 +596,7 @@ fun LogScreen(
                     if (kind == DiagnosticsEmptyKind.NoDevice) {
                         DeviceRequiredState(
                             title = stringResource(Res.string.log_empty),
-                            description = l10n(
-                                "连接并选择设备后即可开始捕获日志。",
-                                "Connect and select a device to start capturing logs."
-                            ),
+                            description = tr("log.connect_and_select_a_device_to_start"),
                             onRefreshDevices = onRefreshDevices,
                             onOpenWirelessConnection = onOpenWirelessConnection,
                             onOpenTroubleshooting = onOpenTroubleshooting,
@@ -611,9 +608,9 @@ fun LogScreen(
                             else -> stringResource(Res.string.log_empty)
                         }
                         val desc = when (kind) {
-                            DiagnosticsEmptyKind.NoDevice -> "选择设备并启动捕获后，日志会显示在这里。"
-                            DiagnosticsEmptyKind.WaitingForLogs -> "日志捕获已启动，等待设备输出新日志。"
-                            DiagnosticsEmptyKind.NoMatchingLogs -> "当前筛选条件没有匹配日志，清除筛选后可查看完整输出。"
+                            DiagnosticsEmptyKind.NoDevice -> tr("log.select_a_device_and_start_capture_to")
+                            DiagnosticsEmptyKind.WaitingForLogs -> tr("log.capture_started_waiting_for_device_logs")
+                            DiagnosticsEmptyKind.NoMatchingLogs -> tr("log.no_logs_match_clear_your_filters_to")
                             DiagnosticsEmptyKind.EmptyProcessList -> ""
                         }
                         DiagnosticsEmptyState(
@@ -707,8 +704,8 @@ fun LogScreen(
                                     androidx.compose.material.DropdownMenuItem(
                                         content = {
                                             Text(
-                                                if (selectedCount == 1) l10n("复制这条日志", "Copy log")
-                                                else l10n("复制选中的 $selectedCount 条", "Copy $selectedCount selected logs")
+                                                if (selectedCount == 1) tr("log.copy_log")
+                                                else tr("log.copy_selected_logs", selectedCount)
                                             )
                                         },
                                         onClick = {
@@ -720,7 +717,7 @@ fun LogScreen(
                                     )
                                 }
                                 androidx.compose.material.DropdownMenuItem(
-                                    content = { Text(l10n("全选", "Select all")) },
+                                    content = { Text(tr("log.select_all")) },
                                     onClick = {
                                         selectedLogs = filteredLogs.toList()
                                         logMenuExpanded = false
@@ -728,7 +725,7 @@ fun LogScreen(
                                 )
                                 if (selectedCount > 0) {
                                     androidx.compose.material.DropdownMenuItem(
-                                        content = { Text(l10n("取消选择", "Clear selection"), color = MaterialTheme.colorScheme.error) },
+                                        content = { Text(tr("log.clear_selection"), color = MaterialTheme.colorScheme.error) },
                                         onClick = {
                                             selectedLogs = emptyList()
                                             logMenuExpanded = false

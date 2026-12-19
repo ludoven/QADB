@@ -50,8 +50,7 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(self.bridge.control_snapshot("run")["guidance"][guidance_id])
 
     def test_control_ledger_is_persisted_without_claiming_device_effect(self):
-        with TemporaryDirectory() as directory:
-            ledger = SqliteBridgeLedger(f"{directory}/bridge.sqlite")
+        with TemporaryDirectory() as directory, SqliteBridgeLedger(f"{directory}/bridge.sqlite") as ledger:
             bridge = QadbBridge("secret", instance_id="runtime", now=lambda: self.now, ledger=ledger)
             bridge.register_run("persisted", "device", 1)
             bridge.heartbeat("persisted")
@@ -65,8 +64,7 @@ class BridgeTest(unittest.TestCase):
             )
 
     def test_persistent_ledger_accepts_route_worker_thread(self):
-        with TemporaryDirectory() as directory:
-            ledger = SqliteBridgeLedger(f"{directory}/bridge.sqlite")
+        with TemporaryDirectory() as directory, SqliteBridgeLedger(f"{directory}/bridge.sqlite") as ledger:
             failures: list[BaseException] = []
 
             def append_from_route_thread():

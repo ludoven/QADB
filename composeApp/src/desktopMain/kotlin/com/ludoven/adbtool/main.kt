@@ -89,7 +89,7 @@ import com.ludoven.adbtool.util.AppBehaviorPreferences
 import com.ludoven.adbtool.util.LanguageManager
 import com.ludoven.adbtool.util.LocalAppLanguage
 import com.ludoven.adbtool.util.ThemeManager
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -97,7 +97,12 @@ private const val DOCS_URL = "https://ludoven.github.io/QADB/"
 private const val GITHUB_URL = "https://github.com/ludoven/QADB"
 private const val FEEDBACK_URL = "https://github.com/ludoven/QADB/issues"
 
-fun main() = application {
+fun main() {
+    LanguageManager.initialize()
+    launchDesktop()
+}
+
+private fun launchDesktop() = application {
     val isMacOs = System.getProperty("os.name").contains("mac", ignoreCase = true)
     val isWindows = System.getProperty("os.name").contains("windows", ignoreCase = true)
     val baseAppIcon = painterResource(Res.drawable.ic_logo)
@@ -154,7 +159,7 @@ fun main() = application {
                 tooltip = "QADB",
                 onAction = showMainWindow
             ) {
-                Item(l10n("显示 QADB", "Show QADB"), onClick = showMainWindow)
+                Item(tr("main.show_qadb"), onClick = showMainWindow)
                 Separator()
                 Item(stringResource(Res.string.menu_exit), onClick = shutdownAndExit)
             }
@@ -278,7 +283,7 @@ private fun MenuBarScope.AppMenuBar(
     }
 
     Menu(menuTools) {
-        Item(l10n("命令中心", "Command Center")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("common")) }
+        Item(tr("main.command_center")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("common")) }
         Item(stringResource(Res.string.menu_terminal)) { AppMenuCommandBus.dispatch(AppMenuCommand.OpenTerminalTool) }
         Item(stringResource(Res.string.menu_install_apk)) { AppMenuCommandBus.dispatch(AppMenuCommand.InstallApk) }
         Item(stringResource(Res.string.menu_view_activity)) { AppMenuCommandBus.dispatch(AppMenuCommand.ViewCurrentActivity) }
@@ -289,10 +294,10 @@ private fun MenuBarScope.AppMenuBar(
         Menu(stringResource(Res.string.menu_page_navigation)) {
             Item(stringResource(Res.string.menu_go_home)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("home")) }
             Item(stringResource(Res.string.menu_go_device)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("home")) }
-            Item(l10n("前往设备控制", "Go to Device Control")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("device-control")) }
+            Item(tr("main.go_to_device_control")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("device-control")) }
             Item(stringResource(Res.string.menu_go_app)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("app")) }
             Item(stringResource(Res.string.menu_go_file)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("filebrowser")) }
-            Item(l10n("前往诊断", "Go to Diagnostics")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("diagnostics")) }
+            Item(tr("main.go_to_diagnostics")) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("diagnostics")) }
             Item(stringResource(Res.string.menu_go_terminal)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("terminal")) }
             Item(stringResource(Res.string.menu_go_setting)) { AppMenuCommandBus.dispatch(AppMenuCommand.Navigate("setting")) }
         }

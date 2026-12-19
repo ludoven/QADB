@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.domain.adb
 
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.util.AdbPathManager
 
 interface AdbPathProvider {
@@ -13,7 +14,7 @@ class DefaultAdbPathProvider : AdbPathProvider {
             Result.success(path)
         } else {
             val msg = AdbPathManager.adbEnvironment.value.message
-                ?: "未找到 ADB，请在设置中配置 ADB 路径，或启用 QADB 内置 ADB。"
+                ?: tr("adb_path_provider.adb_not_found_choose_an_adb_path")
             Result.failure(IllegalStateException(msg))
         }
     }

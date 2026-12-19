@@ -10,7 +10,7 @@ import com.ludoven.adbtool.entity.FileSortBy
 import com.ludoven.adbtool.entity.FileSortOrder
 import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.util.AdbTool
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.FileBrowserViewModel
 import com.ludoven.adbtool.widget.FeedbackToast
 import com.ludoven.adbtool.widget.FileEmptyKind
@@ -172,14 +172,14 @@ fun FileBrowserScreen(
     if (showRenameDialog && renameTarget != null) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
-            title = { Text(l10n("重命名", "Rename")) },
+            title = { Text(tr("file_browser.rename")) },
             text = {
                 OutlinedTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(l10n("新名称", "New name")) }
+                    label = { Text(tr("file_browser.new_name")) }
                 )
             },
             confirmButton = {
@@ -190,10 +190,10 @@ fun FileBrowserScreen(
                         selectedDevice
                     )
                     showRenameDialog = false
-                }) { Text(l10n("确定", "Confirm")) }
+                }) { Text(tr("file_browser.confirm")) }
             },
             dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) { Text(l10n("取消", "Cancel")) }
+                TextButton(onClick = { showRenameDialog = false }) { Text(tr("file_browser.cancel")) }
             }
         )
     }
@@ -201,14 +201,14 @@ fun FileBrowserScreen(
     if (showNewDirDialog) {
         AlertDialog(
             onDismissRequest = { showNewDirDialog = false },
-            title = { Text(l10n("新建文件夹", "New folder")) },
+            title = { Text(tr("file_browser.new_folder")) },
             text = {
                 OutlinedTextField(
                     value = newDirName,
                     onValueChange = { newDirName = it },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(l10n("文件夹名称", "Folder name")) }
+                    label = { Text(tr("file_browser.folder_name")) }
                 )
             },
             confirmButton = {
@@ -216,10 +216,10 @@ fun FileBrowserScreen(
                     viewModel.createDirectory(newDirName, selectedDevice)
                     showNewDirDialog = false
                     newDirName = ""
-                }) { Text(l10n("创建", "Create")) }
+                }) { Text(tr("file_browser.create")) }
             },
             dismissButton = {
-                TextButton(onClick = { showNewDirDialog = false; newDirName = "" }) { Text(l10n("取消", "Cancel")) }
+                TextButton(onClick = { showNewDirDialog = false; newDirName = "" }) { Text(tr("file_browser.cancel")) }
             }
         )
     }
@@ -228,13 +228,13 @@ fun FileBrowserScreen(
         val count = deleteTargets.size
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(l10n("确认删除", "Confirm delete")) },
+            title = { Text(tr("file_browser.confirm_delete")) },
             text = {
                 if (count == 1) {
                     val name = deleteTargets.first().substringAfterLast('/')
-                    Text(l10n("确定要删除 \"$name\" 吗？此操作不可撤销。", "Delete \"$name\"? This action cannot be undone."))
+                    Text(tr("file_browser.delete_this_action_cannot_be_undone", name))
                 } else {
-                    Text(l10n("确定要删除选中的 $count 个项目吗？此操作不可撤销。", "Delete $count selected items? This action cannot be undone."))
+                    Text(tr("file_browser.delete_selected_items_this_action_cannot_be", count))
                 }
             },
             confirmButton = {
@@ -244,10 +244,10 @@ fun FileBrowserScreen(
                     selectedPaths = selectedPaths - targets.toSet()
                     deleteTargets = emptyList()
                     showDeleteConfirm = false
-                }) { Text(l10n("删除", "Delete"), color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("file_browser.delete"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text(l10n("取消", "Cancel")) }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("file_browser.cancel")) }
             }
         )
     }
@@ -271,8 +271,8 @@ fun FileBrowserScreen(
     ) {
         // ── Header: Title & Actions ───────────────────────────────────────────
         PageHeader(
-            title = l10n("文件管理", "File Manager"),
-            subtitle = l10n("浏览和管理设备文件", "Browse and manage device files")
+            title = tr("file_browser.file_manager"),
+            subtitle = tr("file_browser.browse_and_manage_device_files")
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall),
@@ -298,7 +298,7 @@ fun FileBrowserScreen(
                     )
                     Spacer(Modifier.width(UiTokens.SpaceXSmall))
                     Text(
-                        l10n("上传", "Upload"),
+                        tr("file_browser.upload"),
                         style = MaterialTheme.typography.labelLarge,
                         color = QadbColors.onPrimary
                     )
@@ -319,7 +319,7 @@ fun FileBrowserScreen(
                     )
                     Spacer(Modifier.width(UiTokens.SpaceXSmall))
                     Text(
-                        l10n("新建文件夹", "New folder"),
+                        tr("file_browser.new_folder"),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -337,7 +337,7 @@ fun FileBrowserScreen(
                     ) {
                         Icon(
                             IconParkIcons.More,
-                            contentDescription = l10n("更多", "More"),
+                            contentDescription = tr("file_browser.more"),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -347,7 +347,7 @@ fun FileBrowserScreen(
                         onDismissRequest = { toolbarMenuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text(if (showAdvancedFields) l10n("隐藏高级字段", "Hide advanced columns") else l10n("显示高级字段", "Show advanced columns")) },
+                            text = { Text(if (showAdvancedFields) tr("file_browser.hide_advanced_columns") else tr("file_browser.show_advanced_columns")) },
                             onClick = {
                                 showAdvancedFields = !showAdvancedFields
                                 toolbarMenuExpanded = false
@@ -355,7 +355,7 @@ fun FileBrowserScreen(
                             leadingIcon = { Icon(Icons.Default.Tune, null, modifier = Modifier.size(UiTokens.IconSmall)) }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (showHidden) l10n("隐藏隐藏文件", "Hide hidden files") else l10n("显示隐藏文件", "Show hidden files")) },
+                            text = { Text(if (showHidden) tr("file_browser.hide_hidden_files") else tr("file_browser.show_hidden_files")) },
                             onClick = {
                                 viewModel.toggleShowHidden()
                                 toolbarMenuExpanded = false
@@ -369,8 +369,8 @@ fun FileBrowserScreen(
 
         if (selectedDevice.isNullOrBlank()) {
             DeviceRequiredState(
-                title = l10n("未选择设备", "No device selected"),
-                description = l10n("请先连接并选择设备后查看文件。", "Connect and select a device before browsing files."),
+                title = tr("file_browser.no_device_selected"),
+                description = tr("file_browser.connect_and_select_a_device_before_browsing"),
                 onRefreshDevices = onRefreshDevices,
                 onOpenWirelessConnection = onOpenWirelessConnection,
                 onOpenTroubleshooting = onOpenTroubleshooting,
@@ -410,7 +410,7 @@ fun FileBrowserScreen(
                 horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
             ) {
                 Text(
-                    text = l10n("${filteredFiles.size} 项", "${filteredFiles.size} items"),
+                    text = tr("file_browser.items", filteredFiles.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = UiTokens.TextBody
@@ -427,9 +427,9 @@ fun FileBrowserScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                SortChip(l10n("名称", "Name"), sortBy == FileSortBy.NAME, sortOrder) { viewModel.setSortBy(FileSortBy.NAME) }
-                SortChip(l10n("大小", "Size"), sortBy == FileSortBy.SIZE, sortOrder) { viewModel.setSortBy(FileSortBy.SIZE) }
-                SortChip(l10n("日期", "Date"), sortBy == FileSortBy.DATE, sortOrder) { viewModel.setSortBy(FileSortBy.DATE) }
+                SortChip(tr("file_browser.name"), sortBy == FileSortBy.NAME, sortOrder) { viewModel.setSortBy(FileSortBy.NAME) }
+                SortChip(tr("file_browser.size"), sortBy == FileSortBy.SIZE, sortOrder) { viewModel.setSortBy(FileSortBy.SIZE) }
+                SortChip(tr("file_browser.date"), sortBy == FileSortBy.DATE, sortOrder) { viewModel.setSortBy(FileSortBy.DATE) }
             }
         }
 
@@ -452,7 +452,7 @@ fun FileBrowserScreen(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = l10n("已选 ${selectedPaths.size} 项", "${selectedPaths.size} selected"),
+                        text = tr("file_browser.selected", selectedPaths.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
@@ -473,7 +473,7 @@ fun FileBrowserScreen(
                     ) {
                         Icon(IconParkIcons.Download, null, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(l10n("下载", "Download"), style = MaterialTheme.typography.labelSmall)
+                        Text(tr("file_browser.download"), style = MaterialTheme.typography.labelSmall)
                     }
                     if (selectedPaths.size == 1) {
                         OutlinedButton(
@@ -493,14 +493,14 @@ fun FileBrowserScreen(
                         ) {
                             Icon(Icons.Default.Edit, null, modifier = Modifier.size(13.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(l10n("重命名", "Rename"), style = MaterialTheme.typography.labelSmall)
+                            Text(tr("file_browser.rename"), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     OutlinedButton(
                         onClick = {
                             val copied = copyToClipboardText(selectedPaths.joinToString("\n"))
                             viewModel.showToast(
-                                MsgContent.Text(if (copied) l10n("已复制 ${selectedPaths.size} 个路径", "Copied ${selectedPaths.size} paths") else l10n("复制失败", "Copy failed"))
+                                MsgContent.Text(if (copied) tr("file_browser.copied_paths", selectedPaths.size) else tr("file_browser.copy_failed"))
                             )
                         },
                         modifier = Modifier.height(30.dp),
@@ -509,7 +509,7 @@ fun FileBrowserScreen(
                     ) {
                         Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(l10n("复制路径", "Copy path"), style = MaterialTheme.typography.labelSmall)
+                        Text(tr("file_browser.copy_path"), style = MaterialTheme.typography.labelSmall)
                     }
                     Button(
                         onClick = {
@@ -528,7 +528,7 @@ fun FileBrowserScreen(
                     ) {
                         Icon(Icons.Default.Delete, null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.width(4.dp))
-                        Text(l10n("删除", "Delete"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text(tr("file_browser.delete"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -551,9 +551,9 @@ fun FileBrowserScreen(
                     errorText != null -> {
                         FileEmptyState(
                             kind = FileEmptyKind.EmptyFolder,
-                            title = l10n("目录读取失败", "Failed to load folder"),
+                            title = tr("file_browser.failed_to_load_folder"),
                             description = errorText.orEmpty(),
-                            actionLabel = l10n("重试", "Retry"),
+                            actionLabel = tr("file_browser.retry"),
                             onAction = { viewModel.loadFiles(deviceId = selectedDevice, forceRefresh = true) },
                             modifier = Modifier.fillMaxSize()
                         )
@@ -562,15 +562,15 @@ fun FileBrowserScreen(
                         if (searchKeyword.isNotBlank()) {
                             FileEmptyState(
                                 kind = FileEmptyKind.NoMatchingFiles,
-                                title = l10n("没有匹配文件", "No matching files"),
-                                description = l10n("调整搜索词或清除筛选后再试。", "Adjust the search term or clear the filter."),
+                                title = tr("file_browser.no_matching_files"),
+                                description = tr("file_browser.adjust_the_search_term_or_clear_the"),
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             FileEmptyState(
                                 kind = FileEmptyKind.EmptyFolder,
-                                title = l10n("此目录为空", "This folder is empty"),
-                                description = l10n("当前路径没有可显示的文件或文件夹。", "This path has no visible files or folders."),
+                                title = tr("file_browser.this_folder_is_empty"),
+                                description = tr("file_browser.this_path_has_no_visible_files_or"),
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -594,7 +594,7 @@ fun FileBrowserScreen(
                                 ) {
                                     Spacer(modifier = Modifier.width(UiTokens.IndicatorWidth + UiTokens.SpaceSmall))
                                     Text(
-                                        text = l10n("名称", "Name").uppercase(),
+                                        text = tr("file_browser.name").uppercase(),
                                         modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = 10.sp,
@@ -604,7 +604,7 @@ fun FileBrowserScreen(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = l10n("大小", "Size").uppercase(),
+                                        text = tr("file_browser.size").uppercase(),
                                         modifier = Modifier.width(80.dp),
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = 10.sp,
@@ -614,7 +614,7 @@ fun FileBrowserScreen(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = l10n("修改日期", "Modified").uppercase(),
+                                        text = tr("file_browser.modified").uppercase(),
                                         modifier = Modifier.width(130.dp),
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = 10.sp,
@@ -625,7 +625,7 @@ fun FileBrowserScreen(
                                     )
                                     if (showAdvancedFields) {
                                         Text(
-                                            text = l10n("权限", "Permission").uppercase(),
+                                            text = tr("file_browser.permission").uppercase(),
                                             modifier = Modifier.width(110.dp),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 10.sp,
@@ -635,7 +635,7 @@ fun FileBrowserScreen(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = l10n("所有者", "Owner").uppercase(),
+                                            text = tr("file_browser.owner").uppercase(),
                                             modifier = Modifier.width(80.dp),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 10.sp,
@@ -646,7 +646,7 @@ fun FileBrowserScreen(
                                         )
                                     } else {
                                         Text(
-                                            text = l10n("类型", "Type").uppercase(),
+                                            text = tr("file_browser.type").uppercase(),
                                             modifier = Modifier.width(90.dp),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 10.sp,
@@ -732,86 +732,86 @@ fun FileBrowserScreen(
 
                                     if (file.isDirectory) {
                                         DropdownMenuItem(
-                                            text = { Text(l10n("打开", "Open")) },
+                                            text = { Text(tr("file_browser.open")) },
                                             onClick = {
                                                 viewModel.navigateTo(fullPath, selectedDevice)
                                                 contextMenuExpanded = false
                                             },
-                                            leadingIcon = { Icon(IconParkIcons.Folder, l10n("打开", "Open"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                            leadingIcon = { Icon(IconParkIcons.Folder, tr("file_browser.open"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                         )
                                     } else {
                                         DropdownMenuItem(
-                                            text = { Text(l10n("打开", "Open")) },
+                                            text = { Text(tr("file_browser.open")) },
                                             onClick = {
                                                 viewModel.openFile(fullPath, selectedDevice)
                                                 contextMenuExpanded = false
                                             },
-                                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, l10n("打开", "Open"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, tr("file_browser.open"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                         )
                                     }
 
                                     HorizontalDivider(modifier = Modifier.padding(vertical = UiTokens.SpaceXSmall))
 
                                     DropdownMenuItem(
-                                        text = { Text(l10n("复制路径", "Copy path")) },
+                                        text = { Text(tr("file_browser.copy_path")) },
                                         onClick = {
                                             val copied = copyToClipboardText(fullPath)
                                             viewModel.showToast(
-                                                MsgContent.Text(if (copied) l10n("已复制路径", "Path copied") else l10n("复制失败", "Copy failed"))
+                                                MsgContent.Text(if (copied) tr("file_browser.path_copied") else tr("file_browser.copy_failed"))
                                             )
                                             contextMenuExpanded = false
                                         },
-                                        leadingIcon = { Icon(Icons.Default.ContentCopy, l10n("复制路径", "Copy path"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                        leadingIcon = { Icon(Icons.Default.ContentCopy, tr("file_browser.copy_path"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                     )
 
                                     HorizontalDivider(modifier = Modifier.padding(vertical = UiTokens.SpaceXSmall))
 
                                     if (!file.isDirectory) {
                                         DropdownMenuItem(
-                                            text = { Text(l10n("拉取到本地", "Pull to local")) },
+                                            text = { Text(tr("file_browser.pull_to_local")) },
                                             onClick = {
                                                 viewModel.pullFile(fullPath, selectedDevice)
                                                 contextMenuExpanded = false
                                             },
-                                            leadingIcon = { Icon(IconParkIcons.Download, l10n("拉取", "Pull"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                            leadingIcon = { Icon(IconParkIcons.Download, tr("file_browser.pull"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                         )
                                     }
 
                                     DropdownMenuItem(
-                                        text = { Text(l10n("重命名", "Rename")) },
+                                        text = { Text(tr("file_browser.rename")) },
                                         onClick = {
                                             renameTarget = file
                                             renameText = file.name
                                             showRenameDialog = true
                                             contextMenuExpanded = false
                                         },
-                                        leadingIcon = { Icon(Icons.Default.Edit, l10n("重命名", "Rename"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                        leadingIcon = { Icon(Icons.Default.Edit, tr("file_browser.rename"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                     )
 
                                     HorizontalDivider(modifier = Modifier.padding(vertical = UiTokens.SpaceXSmall))
 
                                     DropdownMenuItem(
-                                        text = { Text(l10n("查看权限", "View permission")) },
+                                        text = { Text(tr("file_browser.view_permission")) },
                                         onClick = {
                                             viewModel.getFilePermission(fullPath, selectedDevice)
                                             contextMenuExpanded = false
                                         },
-                                        leadingIcon = { Icon(Icons.Default.Security, l10n("权限", "Permission"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                        leadingIcon = { Icon(Icons.Default.Security, tr("file_browser.permission"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                     )
 
                                     DropdownMenuItem(
-                                        text = { Text(l10n("属性", "Properties")) },
+                                        text = { Text(tr("file_browser.properties")) },
                                         onClick = {
                                             viewModel.getFilePermission(fullPath, selectedDevice)
                                             contextMenuExpanded = false
                                         },
-                                        leadingIcon = { Icon(IconParkIcons.Info, l10n("属性", "Properties"), modifier = Modifier.size(UiTokens.IconMedium)) }
+                                        leadingIcon = { Icon(IconParkIcons.Info, tr("file_browser.properties"), modifier = Modifier.size(UiTokens.IconMedium)) }
                                     )
 
                                     HorizontalDivider(modifier = Modifier.padding(vertical = UiTokens.SpaceXSmall))
 
                                     DropdownMenuItem(
-                                        text = { Text(l10n("删除", "Delete"), color = MaterialTheme.colorScheme.error) },
+                                        text = { Text(tr("file_browser.delete"), color = MaterialTheme.colorScheme.error) },
                                         onClick = {
                                             deleteTargets = listOf("${currentPath}/${file.name}")
                                             showDeleteConfirm = true
@@ -820,7 +820,7 @@ fun FileBrowserScreen(
                                         leadingIcon = {
                                             Icon(
                                                 Icons.Default.Delete,
-                                                l10n("删除", "Delete"),
+                                                tr("file_browser.delete"),
                                                 modifier = Modifier.size(UiTokens.IconMedium),
                                                 tint = MaterialTheme.colorScheme.error
                                             )
@@ -845,7 +845,7 @@ fun FileBrowserScreen(
                         ) {
                             Icon(Icons.Default.Upload, null, modifier = Modifier.size(UiTokens.IconLarge))
                             Text(
-                                text = l10n("松开鼠标以上传到", "Release to upload into") + " $currentPath",
+                                text = tr("file_browser.release_to_upload_into") + " $currentPath",
                                 style = MaterialTheme.typography.titleSmall
                             )
                         }
@@ -863,12 +863,12 @@ fun FileBrowserScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = l10n("${filteredFiles.size} 项 · 已选择 ${selectedPaths.size} 项", "${filteredFiles.size} items · selected ${selectedPaths.size}"),
+                text = tr("file_browser.items_selected", filteredFiles.size, selectedPaths.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
             )
             Text(
-                text = l10n("可用空间: $availableSpace", "Free: $availableSpace"),
+                text = tr("file_browser.free", availableSpace),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                 maxLines = 1,
@@ -915,25 +915,25 @@ private fun NavigationToolbar(
         ) {
             NavIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
-                tooltip = l10n("后退", "Back"),
+                tooltip = tr("file_browser.back"),
                 enabled = canGoBack,
                 onClick = onBack
             )
             NavIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowForward,
-                tooltip = l10n("前进", "Forward"),
+                tooltip = tr("file_browser.forward"),
                 enabled = canGoForward,
                 onClick = onForward
             )
             NavIconButton(
                 icon = Icons.Default.ArrowUpward,
-                tooltip = l10n("上一级", "Up"),
+                tooltip = tr("file_browser.up"),
                 enabled = currentPath != "/" && currentPath.isNotBlank(),
                 onClick = onUp
             )
             NavIconButton(
                 icon = IconParkIcons.Refresh,
-                tooltip = l10n("刷新", "Refresh"),
+                tooltip = tr("file_browser.refresh"),
                 enabled = true,
                 onClick = onRefresh
             )
@@ -975,7 +975,7 @@ private fun NavigationToolbar(
                         decorationBox = { inner ->
                             if (pathInput.isBlank()) {
                                 Text(
-                                    l10n("输入路径...", "Input path..."),
+                                    tr("file_browser.input_path"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -996,7 +996,7 @@ private fun NavigationToolbar(
                     ) {
                         Icon(
                             Icons.Default.Check,
-                            contentDescription = l10n("确认", "Confirm"),
+                            contentDescription = tr("file_browser.confirm_2"),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(13.dp)
                         )
@@ -1031,7 +1031,7 @@ private fun NavigationToolbar(
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = l10n("内部存储", "Internal"),
+                        text = tr("file_browser.internal"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
@@ -1071,7 +1071,7 @@ private fun NavigationToolbar(
                 ) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = l10n("编辑路径", "Edit path"),
+                        contentDescription = tr("file_browser.edit_path"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         modifier = Modifier.size(13.dp)
                     )
@@ -1111,7 +1111,7 @@ private fun NavigationToolbar(
                     decorationBox = { inner ->
                         if (searchKeyword.isEmpty()) {
                             Text(
-                                l10n("搜索文件名...", "Search files..."),
+                                tr("file_browser.search_files"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -1131,7 +1131,7 @@ private fun NavigationToolbar(
                     ) {
                         Icon(
                             Icons.Default.Clear,
-                            contentDescription = l10n("清除", "Clear"),
+                            contentDescription = tr("file_browser.clear"),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(12.dp)
                         )
@@ -1187,14 +1187,14 @@ private fun QuickPathBar(
         FileBrowserViewModel.QUICK_PATHS.forEach { (path, label) ->
             val isActive = currentPath == path || currentPath.startsWith("$path/")
             val localizedLabel = when (path) {
-                "/" -> l10n("根目录", "Root")
-                "/sdcard" -> l10n("内部存储", "Internal")
-                "/sdcard/Download" -> l10n("下载", "Download")
-                "/sdcard/DCIM" -> l10n("相册", "DCIM")
-                "/sdcard/Documents" -> l10n("文档", "Documents")
-                "/data/data" -> l10n("应用数据", "App Data")
-                "/system" -> l10n("系统", "System")
-                "/tmp" -> l10n("临时文件", "Temp")
+                "/" -> tr("file_browser.root")
+                "/sdcard" -> tr("file_browser.internal")
+                "/sdcard/Download" -> tr("file_browser.download")
+                "/sdcard/DCIM" -> tr("file_browser.dcim")
+                "/sdcard/Documents" -> tr("file_browser.documents")
+                "/data/data" -> tr("file_browser.app_data")
+                "/system" -> tr("file_browser.system")
+                "/tmp" -> tr("file_browser.temp")
                 else -> label
             }
             val shape = RoundedCornerShape(UiTokens.BadgeRadius)
@@ -1314,12 +1314,12 @@ private fun FileRow(
     }
     var rowRootPx by remember(file.name) { mutableStateOf(Offset.Zero) }
     val fileType = when {
-        file.isDirectory -> l10n("文件夹", "Folder")
+        file.isDirectory -> tr("file_browser.folder")
         file.name.endsWith(".apk", true) -> "APK"
-        file.name.endsWith(".zip", true) || file.name.endsWith(".tar", true) || file.name.endsWith(".gz", true) -> l10n("压缩包", "Archive")
-        file.name.endsWith(".jpg", true) || file.name.endsWith(".png", true) || file.name.endsWith(".gif", true) -> l10n("图片", "Image")
-        file.name.endsWith(".mp4", true) || file.name.endsWith(".avi", true) || file.name.endsWith(".mkv", true) -> l10n("视频", "Video")
-        else -> l10n("文件", "File")
+        file.name.endsWith(".zip", true) || file.name.endsWith(".tar", true) || file.name.endsWith(".gz", true) -> tr("file_browser.archive")
+        file.name.endsWith(".jpg", true) || file.name.endsWith(".png", true) || file.name.endsWith(".gif", true) -> tr("file_browser.image")
+        file.name.endsWith(".mp4", true) || file.name.endsWith(".avi", true) || file.name.endsWith(".mkv", true) -> tr("file_browser.video")
+        else -> tr("file_browser.file")
     }
 
     val warningColor = QadbTokens.warning

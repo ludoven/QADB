@@ -73,7 +73,7 @@ import com.ludoven.adbtool.ui.icons.IconParkIcons
 import com.ludoven.adbtool.util.WirelessAdbIssue
 import com.ludoven.adbtool.util.WirelessAdbOperation
 import com.ludoven.adbtool.util.WirelessAdbOperationResult
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -248,10 +248,7 @@ fun WirelessConnectionDialog(
                     )
 
                     WirelessHelperTip(
-                        text = l10n(
-                            "提示：手机与电脑需连接同一 Wi-Fi。在手机「设置 > 开发者选项 > 无线调试」中查看 IP 地址与端口号。",
-                            "Tip: Connect phone and PC to same Wi-Fi. View IP & port in Settings > Developer Options > Wireless Debugging."
-                        ),
+                        text = tr("wireless_connection_dialog.tip_connect_phone_and_pc_to_same"),
                         colors = colors
                     )
 
@@ -292,10 +289,7 @@ fun WirelessConnectionDialog(
                     )
 
                     WirelessHelperTip(
-                        text = l10n(
-                            "提示：在手机「无线调试 > 使用配对码配对设备」弹窗中，查看 6 位配对码以及对应的配对端口号。",
-                            "Tip: Tap 'Pair device with pairing code' in Wireless Debugging to view 6-digit code and pairing port."
-                        ),
+                        text = tr("wireless_connection_dialog.tip_tap_pair_device_with_pairing_code"),
                         colors = colors
                     )
                 }

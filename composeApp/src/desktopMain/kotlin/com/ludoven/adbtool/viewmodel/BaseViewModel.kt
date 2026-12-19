@@ -65,7 +65,7 @@ open class BaseViewModel: ViewModel() {
             AdbTool.exec(command)
         }
         if (result.isBlank()) {
-            showToast(MsgContent.Text(com.ludoven.adbtool.util.l10n("操作已完成", "Operation completed")))
+            showToast(MsgContent.Text(com.ludoven.adbtool.util.tr("base.operation_completed")))
         } else {
             showTipDialog(MsgContent.Text(result))
         }

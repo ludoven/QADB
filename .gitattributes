@@ -1,0 +1,5 @@
+# Artemis manifests hash the exact runtime payload bytes on every platform.
+integrations/artemis/patches/*.patch text eol=lf
+integrations/artemis/**/*.py text eol=lf
+integrations/artemis/*.py text eol=lf
+integrations/artemis/runtime-manifest.json text eol=lf

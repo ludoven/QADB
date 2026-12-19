@@ -82,6 +82,7 @@ class ManagedArtemisRuntime(
     private val temporaryDirectory: Path = Path.of(System.getProperty("java.io.tmpdir"))
 ) {
     private var connection: ManagedArtemisConnection? = null
+    private var launchEnvironment: Map<String, String> = emptyMap()
     private var _state: ArtemisRuntimeState = ArtemisRuntimeState.STOPPED
     val state: ArtemisRuntimeState get() = _state
 
@@ -99,13 +100,29 @@ class ManagedArtemisRuntime(
         return _state
     }
 
+    /** Recovery may inspect the owned process without changing its admitted model configuration. */
+    @Synchronized fun connectionIfRunning(): ManagedArtemisConnection? {
+        checkHealth()
+        return connection.takeIf { _state == ArtemisRuntimeState.READY && manager.isAlive() }
+    }
+
     @Synchronized fun requireConnection(
         baseUrl: String,
         extraEnvironment: Map<String, String> = emptyMap()
     ): ManagedArtemisConnection {
+        val uri = URI(baseUrl)
+        require(uri.scheme == "http" && uri.host in setOf("127.0.0.1", "localhost") &&
+            uri.userInfo == null && uri.query == null && uri.fragment == null &&
+            uri.path.orEmpty() in setOf("", "/")) { "Managed Artemis must use a loopback HTTP origin" }
+        val port = if (uri.port > 0) uri.port else 80
+        require(port in 1024..65535) { "Managed Artemis port must be a user port" }
         checkHealth()
         connection?.let {
             if (_state == ArtemisRuntimeState.READY && manager.isAlive()) {
+                check(URI(it.baseUrl).port == port &&
+                    (extraEnvironment.isEmpty() || extraEnvironment == launchEnvironment)) {
+                    "Artemis configuration changed; stop and reconcile existing tasks, then restart the managed runtime"
+                }
                 return it
             }
             connection = null
@@ -114,10 +131,7 @@ class ManagedArtemisRuntime(
             "Managed Artemis runtime crashed; manual restart or reconciliation required"
         }
 
-        val uri = URI(baseUrl)
-        require(uri.host in setOf("127.0.0.1", "localhost")) { "Managed Artemis must use loopback" }
         val paths = resolveManagedArtemisPaths(environment, userDirectory, temporaryDirectory)
-        val port = if (uri.port > 0) uri.port else 80
         val ledgerDir = Path.of(System.getProperty("user.home"), ".qadb", "artemis")
         Files.createDirectories(ledgerDir)
         val spec = ArtemisRuntimeManager.newSpec(
@@ -133,6 +147,7 @@ class ManagedArtemisRuntime(
             manager.start(spec)
             _state = ArtemisRuntimeState.READY
             val conn = ManagedArtemisConnection("http://127.0.0.1:$port", spec.bridgeToken)
+            launchEnvironment = extraEnvironment.toMap()
             connection = conn
             return conn
         } catch (t: Throwable) {
@@ -146,6 +161,7 @@ class ManagedArtemisRuntime(
         _state = ArtemisRuntimeState.STOPPING
         val stopped = manager.stopOwnedRuntime()
         connection = null
+        launchEnvironment = emptyMap()
         _state = ArtemisRuntimeState.STOPPED
         return stopped
     }

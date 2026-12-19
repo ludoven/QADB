@@ -7,7 +7,7 @@ import com.ludoven.adbtool.entity.FileSortOrder
 import com.ludoven.adbtool.entity.MsgContent
 import com.ludoven.adbtool.util.AdbTool
 import com.ludoven.adbtool.util.FileUtils
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,15 +41,15 @@ class FileBrowserViewModel : BaseViewModel() {
 
     companion object {
         private val SPACES_REGEX = Regex("\\s+")
-        val QUICK_PATHS = listOf(
-            "/" to "根目录",
-            "/sdcard" to "内部存储",
-            "/sdcard/Download" to "下载",
-            "/sdcard/DCIM" to "相册",
-            "/sdcard/Documents" to "文档",
-            "/data/data" to "应用数据",
-            "/system" to "系统",
-            "/tmp" to "临时文件"
+        val QUICK_PATHS get() = listOf(
+            "/" to tr("file_browser.root"),
+            "/sdcard" to tr("file_browser.internal_storage"),
+            "/sdcard/Download" to tr("file_browser.downloads"),
+            "/sdcard/DCIM" to tr("file_browser.photos"),
+            "/sdcard/Documents" to tr("file_browser.documents"),
+            "/data/data" to tr("file_browser.app_data_2"),
+            "/system" to tr("file_browser.system"),
+            "/tmp" to tr("file_browser.temporary_files")
         )
 
         internal fun normalizeDirectoryPathForListing(path: String): String {
@@ -257,9 +257,9 @@ class FileBrowserViewModel : BaseViewModel() {
             clearClipboard()
             loadFiles(deviceId = deviceId, forceRefresh = true)
             if (failCount > 0) {
-                showToast(MsgContent.Text(l10n("完成：成功 $successCount 个，失败 $failCount 个", "Completed: $successCount succeeded, $failCount failed")))
+                showToast(MsgContent.Text(tr("file_browser.completed_succeeded_failed", successCount, failCount)))
             } else {
-                showToast(MsgContent.Text(l10n("操作成功：$successCount 个文件", "Completed: $successCount files")))
+                showToast(MsgContent.Text(tr("file_browser.completed_files", successCount)))
             }
         }
     }
@@ -274,10 +274,10 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execShellAsync(command, deviceId)
             }
             if (result.success || result.output.isBlank()) {
-                showToast(MsgContent.Text(l10n("已删除: ${path.substringAfterLast("/")}", "Deleted: ${path.substringAfterLast("/")}")))
+                showToast(MsgContent.Text(tr("file_browser.deleted", path.substringAfterLast("/"))))
                 loadFiles(deviceId = deviceId, forceRefresh = true)
             } else {
-                showToast(MsgContent.Text(l10n("删除失败: ${result.errorMessage ?: result.output}", "Delete failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.delete_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -292,10 +292,10 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execShellAsync(command, deviceId)
             }
             if (result.success || result.output.isBlank()) {
-                showToast(MsgContent.Text(l10n("已删除 ${targets.size} 个项目", "Deleted ${targets.size} items")))
+                showToast(MsgContent.Text(tr("file_browser.deleted_items", targets.size)))
                 loadFiles(deviceId = deviceId, forceRefresh = true)
             } else {
-                showToast(MsgContent.Text(l10n("删除失败: ${result.errorMessage ?: result.output}", "Delete failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.delete_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -309,10 +309,10 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execShellAsync(command, deviceId)
             }
             if (result.success || result.output.isBlank()) {
-                showToast(MsgContent.Text(l10n("重命名成功", "Renamed successfully")))
+                showToast(MsgContent.Text(tr("file_browser.renamed_successfully")))
                 loadFiles(deviceId = deviceId, forceRefresh = true)
             } else {
-                showToast(MsgContent.Text(l10n("重命名失败: ${result.errorMessage ?: result.output}", "Rename failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.rename_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -326,10 +326,10 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execShellAsync(command, deviceId)
             }
             if (result.success || result.output.isBlank()) {
-                showToast(MsgContent.Text(l10n("已创建目录: $dirName", "Created directory: $dirName")))
+                showToast(MsgContent.Text(tr("file_browser.created_directory", dirName)))
                 loadFiles(deviceId = deviceId, forceRefresh = true)
             } else {
-                showToast(MsgContent.Text(l10n("创建失败: ${result.errorMessage ?: result.output}", "Create failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.create_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -347,7 +347,7 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.pullFileAsync(devicePath, localPath, deviceId)
             }
             if (result.success) {
-                showToast(MsgContent.Text(l10n("已拉取到: $localPath", "Pulled to: $localPath")))
+                showToast(MsgContent.Text(tr("file_browser.pulled_to", localPath)))
                 // Open the folder
                 runCatching {
                     val dir = java.io.File(localPath).parentFile
@@ -356,7 +356,7 @@ class FileBrowserViewModel : BaseViewModel() {
                     }
                 }
             } else {
-                showToast(MsgContent.Text(l10n("拉取失败: ${result.errorMessage ?: result.output}", "Pull failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.pull_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -374,10 +374,10 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execAdbAsync("-s", deviceId, "push", localPath, destPath)
             }
             if (result.success) {
-                showToast(MsgContent.Text(l10n("推送成功: $fileName", "Pushed: $fileName")))
+                showToast(MsgContent.Text(tr("file_browser.pushed", fileName)))
                 loadFiles(deviceId = deviceId, forceRefresh = true)
             } else {
-                showToast(MsgContent.Text(l10n("推送失败: ${result.errorMessage ?: result.output}", "Push failed: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.push_failed", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -402,11 +402,11 @@ class FileBrowserViewModel : BaseViewModel() {
             val success = targets.size - failures.size
             if (failures.isNotEmpty()) {
                 showTipDialog(MsgContent.Text(
-                    l10n("推送完成：成功 $success 个，失败 ${failures.size} 个", "Push done: $success succeeded, ${failures.size} failed") +
+                    tr("file_browser.push_done_succeeded_failed", success, failures.size) +
                         "\n" + failures.joinToString("\n")
                 ))
             } else {
-                showToast(MsgContent.Text(l10n("推送成功：$success 个文件", "Uploaded $success file(s)")))
+                showToast(MsgContent.Text(tr("file_browser.uploaded_file_s", success)))
             }
             if (loadingDeviceId == deviceId && loadingPath == targetDirectory) {
                 loadFiles(targetDirectory, deviceId, forceRefresh = true)
@@ -424,7 +424,7 @@ class FileBrowserViewModel : BaseViewModel() {
             if (result.success) {
                 showTipDialog(MsgContent.Text(result.output))
             } else {
-                showToast(MsgContent.Text(l10n("获取信息失败: ${result.errorMessage ?: result.output}", "Failed to get details: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.failed_to_get_details", result.errorMessage ?: result.output)))
             }
         }
     }
@@ -444,7 +444,7 @@ class FileBrowserViewModel : BaseViewModel() {
                 AdbTool.execShellAsync(command, deviceId)
             }
             if (!result.success) {
-                showToast(MsgContent.Text(l10n("无法打开文件: ${result.errorMessage ?: result.output}", "Unable to open file: ${result.errorMessage ?: result.output}")))
+                showToast(MsgContent.Text(tr("file_browser.unable_to_open_file", result.errorMessage ?: result.output)))
             }
         }
     }

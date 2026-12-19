@@ -72,7 +72,7 @@ import com.ludoven.adbtool.domain.terminal.TerminalLine
 import com.ludoven.adbtool.domain.terminal.TerminalLineType
 import com.ludoven.adbtool.ui.mac.Surface
 import com.ludoven.adbtool.ui.mac.Text
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -267,7 +267,7 @@ private fun TerminalWindowHeader(
                         .background(QadbPalette.TerminalSuccess)
                 )
                 Text(
-                    text = l10n("执行中…", "Running…"),
+                    text = tr("terminal_output.running"),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Medium,
@@ -275,7 +275,7 @@ private fun TerminalWindowHeader(
                 )
             } else {
                 Text(
-                    text = if (lineCount > 0) l10n("${lineCount} 行", "${lineCount} lines") else l10n("就绪", "Ready"),
+                    text = if (lineCount > 0) tr("terminal_output.lines", lineCount) else tr("terminal_output.ready"),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 10.5.sp,
                     color = TerminalTokens.TextMuted.copy(alpha = 0.7f)
@@ -401,7 +401,7 @@ private fun ConsoleInputRow(
             decorationBox = { innerTextField ->
                 if (input.isEmpty()) {
                     Text(
-                        text = l10n("输入 ADB 命令 (Enter 执行, ↑/↓ 历史)…", "Enter ADB command (Enter to run, ↑/↓ for history)…"),
+                        text = tr("terminal_output.enter_adb_command_enter_to_run_for"),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         color = TerminalTokens.TextMuted.copy(alpha = 0.45f)
@@ -534,17 +534,14 @@ private fun TerminalEmptyWelcome(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = l10n("ADB 控制台就绪", "ADB Console Ready"),
+                text = tr("terminal_output.adb_console_ready"),
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = TerminalTokens.Text
             )
             Text(
-                text = l10n(
-                    "在下方输入 ADB 命令或点击上方快捷芯片开始调试",
-                    "Enter ADB command below or click quick snippets above to start"
-                ),
+                text = tr("terminal_output.enter_adb_command_below_or_click_quick"),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.5.sp,
                 color = TerminalTokens.TextMuted
@@ -561,11 +558,11 @@ private fun TerminalEmptyWelcome(
                 .border(1.dp, TerminalTokens.Border, RoundedCornerShape(UiTokens.RadiusSmall))
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            ShortcutHintTag(key = "↑/↓", desc = l10n("历史记录", "History"))
+            ShortcutHintTag(key = "↑/↓", desc = tr("terminal_output.history"))
             Box(modifier = Modifier.size(1.dp, 10.dp).background(TerminalTokens.LineNumber.copy(alpha = 0.5f)))
-            ShortcutHintTag(key = "⌘L", desc = l10n("清屏", "Clear"))
+            ShortcutHintTag(key = "⌘L", desc = tr("terminal_output.clear"))
             Box(modifier = Modifier.size(1.dp, 10.dp).background(TerminalTokens.LineNumber.copy(alpha = 0.5f)))
-            ShortcutHintTag(key = "⌘C", desc = l10n("中断", "Kill"))
+            ShortcutHintTag(key = "⌘C", desc = tr("terminal_output.kill"))
         }
     }
 }

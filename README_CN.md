@@ -31,11 +31,13 @@
 
 ## 📝 更新日志
 
-### 当前开发版（2.1.2）
+### v2.1.3
 
-- 日志与进程统一到“诊断”工作区，支持进程搜索、排序和资源占用查看
-- 增加 Linux 的 `.deb`、`.rpm` 与 `.tar.gz` 发布产物
-- AI Agent Beta 改为截图主导的单引擎循环，要求视觉与工具调用能力；UI 结构仅作可选提示
+- 终端跟随当前设备，切换时停止旧会话。修复 Logcat 两分钟超时和长时间输出占用内存的问题。
+- 完善中英文切换、命令库和诊断提示。首次启动按系统语言选择中文或英文。
+- 项目以稳定性、兼容性和问题修复为主。AI Agent 保持默认关闭，Artemis 需单独安装。
+
+[更新日志](./CHANGELOG-v2.1.3.md) · [下载稳定版](https://github.com/ludoven/QADB/releases/latest) · [反馈问题](https://github.com/ludoven/QADB/issues/new/choose)
 
 ### v2.0.7 - 2026-05-29
 
@@ -132,7 +134,7 @@ QADB 适合以下用户：
 | 平台 | 推荐安装包 | 说明 |
 |---|---|---|
 | Windows | `.msi` | 推荐普通用户使用 |
-| Windows | `.exe` | 免安装 / 便携版本 |
+| Windows | `.exe` | 安装器（便携版请选择 ZIP） |
 | Windows | `.zip` | 解压即用（便携包） |
 | macOS | `.dmg` | 适用于 macOS 用户 |
 | Linux | `.deb` / `.rpm` | 适用于主流 Linux 发行版 |

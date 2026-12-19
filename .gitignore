@@ -35,4 +35,9 @@ captures
 .superpowers/
 .workbuddy/
 output/
+# Release credentials must stay outside source control.
+*.jks
+*.keystore
+*.p12
+helper-password.xml
 /composeApp/src/desktopTest/kotlin/com/ludoven/adbtool/agent/RealDeviceAdbLiveTest.kt

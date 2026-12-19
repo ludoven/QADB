@@ -69,7 +69,7 @@ import com.ludoven.adbtool.ui.mac.Icon
 import com.ludoven.adbtool.ui.mac.Surface
 import com.ludoven.adbtool.ui.mac.Text
 import com.ludoven.adbtool.util.copyPlainTextToClipboard
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.TerminalViewModel
 import com.ludoven.adbtool.widget.FramedStateSurface
 import com.ludoven.adbtool.widget.InlineStatusBanner
@@ -124,14 +124,7 @@ fun TerminalScreen(
         )
     }
 
-    LaunchedEffect(session.deviceId, selectedDevice, session.devices) {
-        val device = session.deviceId
-        if (!device.isNullOrBlank() && device != selectedDevice && device in session.devices) {
-            onSelectDevice(device)
-        }
-    }
-
-    LaunchedEffect(filteredLines.size, session.followOutput) {
+    LaunchedEffect(filteredLines.lastOrNull()?.id, session.followOutput) {
         if (session.followOutput && filteredLines.isNotEmpty()) {
             listState.scrollToItem(filteredLines.size)
         }
@@ -189,7 +182,13 @@ fun TerminalScreen(
             input = commandInput,
             isRunning = session.isRunning,
             onInputChange = viewModel::updateCommandInput,
-            onSubmit = viewModel::executeCommand,
+            onSubmit = {
+                // Only an explicit terminal select/use command may update the global picker.
+                viewModel.syncDeviceState(devices, selectedDevice, deviceDisplayNames)
+                val before = viewModel.session.value.deviceId
+                viewModel.executeCommand()
+                viewModel.session.value.deviceId?.takeIf { it != before && it in devices }?.let(onSelectDevice)
+            },
             onHistoryPrev = viewModel::applyPreviousHistoryCommand,
             onHistoryNext = viewModel::applyNextHistoryCommand,
             onClearOutput = viewModel::clearLogs,
@@ -205,10 +204,7 @@ fun TerminalScreen(
         // 4. Missing Device Warning
         if (session.deviceId.isNullOrBlank()) {
             InlineStatusBanner(
-                text = l10n(
-                    "当前未连接或未选中 Android 设备。执行设备相关命令需要先连接并在顶部选择目标设备。",
-                    "No Android device is selected. Device-scoped commands require a connected and selected device."
-                ),
+                text = tr("terminal.no_android_device_is_selected_device_scoped"),
                 tone = InlineStatusTone.Warning
             )
         }
@@ -271,7 +267,7 @@ private fun ConsoleWorkbenchHeader(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = l10n("ADB 终端", "ADB Terminal"),
+                            text = tr("terminal.adb_terminal"),
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.5.sp,
                             color = TerminalUiTokens.Text
@@ -308,7 +304,7 @@ private fun ConsoleWorkbenchHeader(
                                 .background(if (deviceMissing) TerminalUiTokens.Warning else TerminalUiTokens.Success)
                         )
                         Text(
-                            text = if (deviceMissing) l10n("未选择设备", "No Device Selected") else deviceLabel,
+                            text = if (deviceMissing) tr("terminal.no_device_selected") else deviceLabel,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.5.sp,
                             color = if (deviceMissing) TerminalUiTokens.Warning else TerminalUiTokens.TextMuted,
@@ -340,27 +336,27 @@ private fun ConsoleWorkbenchHeader(
 
                 // Toolbar Actions
                 TerminalToolButton(
-                    tooltip = l10n("复制全部 (⌘+Shift+C)", "Copy all (⌘+Shift+C)"),
+                    tooltip = tr("terminal.copy_all_shift_c"),
                     icon = Icons.Default.ContentCopy,
                     enabled = canCopy,
                     onClick = onCopy
                 )
                 TerminalToolButton(
-                    tooltip = l10n("清空控制台 (⌘L)", "Clear console (⌘L)"),
+                    tooltip = tr("terminal.clear_console_l"),
                     icon = Icons.Default.DeleteSweep,
                     enabled = canClear,
                     onClick = onClear
                 )
                 TerminalToolButton(
-                    tooltip = if (isFollowing) l10n("跟随输出中 · 点击暂停", "Following output · click to pause")
-                    else l10n("滚动跟随输出", "Follow output"),
+                    tooltip = if (isFollowing) tr("terminal.following_output_click_to_pause")
+                    else tr("terminal.follow_output"),
                     icon = Icons.Default.ArrowDownward,
                     enabled = true,
                     selected = isFollowing,
                     onClick = onToggleFollow
                 )
                 TerminalToolButton(
-                    tooltip = l10n("终止命令 (⌘C)", "Interrupt command (⌘C)"),
+                    tooltip = tr("terminal.interrupt_command_c"),
                     icon = Icons.Default.StopCircle,
                     enabled = isRunning,
                     danger = true,
@@ -410,7 +406,7 @@ private fun TerminalSearchBox(
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     Text(
-                        text = l10n("过滤输出…", "Filter…"),
+                        text = tr("terminal.filter"),
                         fontSize = 11.5.sp,
                         color = TerminalUiTokens.TextMuted.copy(alpha = 0.6f)
                     )
@@ -431,7 +427,7 @@ private fun TerminalSearchBox(
             }
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = l10n("清空", "Clear"),
+                contentDescription = tr("terminal.clear"),
                 tint = TerminalUiTokens.TextMuted,
                 modifier = Modifier
                     .size(13.dp)
@@ -446,15 +442,15 @@ private fun TerminalSearchBox(
 
 private data class SnippetItem(val label: String, val command: String, val desc: String)
 
-private val DefaultSnippets = listOf(
-    SnippetItem("devices", "adb devices -l", "列出在线设备"),
-    SnippetItem("getprop", "adb shell getprop ro.build.version.release", "系统版本号"),
-    SnippetItem("packages", "adb shell pm list packages -3", "第三方包名"),
-    SnippetItem("battery", "adb shell dumpsys battery", "电池电量状态"),
-    SnippetItem("top", "adb shell top -m 5 -n 1", "CPU/内存排行"),
-    SnippetItem("ip", "adb shell ip -f inet addr show wlan0", "WLAN IP"),
-    SnippetItem("shell", "shell", "进入交互 Shell"),
-    SnippetItem("help", "help", "终端帮助手册")
+private val defaultSnippets get() = listOf(
+    SnippetItem("devices", "adb devices -l", tr("terminal.list_connected_devices")),
+    SnippetItem("getprop", "shell getprop ro.build.version.release", tr("terminal.android_version")),
+    SnippetItem("packages", "shell pm list packages -3", tr("terminal.third_party_packages")),
+    SnippetItem("battery", "shell dumpsys battery", tr("terminal.battery_status")),
+    SnippetItem("top", "shell top -m 5 -n 1", tr("terminal.top_cpu_and_memory_users")),
+    SnippetItem("ip", "shell ip -f inet addr show wlan0", "WLAN IP"),
+    SnippetItem("shell", "shell", tr("terminal.start_interactive_shell")),
+    SnippetItem("help", "help", tr("terminal.show_terminal_help"))
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -472,14 +468,14 @@ private fun TerminalQuickSnippetsBar(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = l10n("快捷命令:", "Snippets:"),
+            text = tr("terminal.snippets"),
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             color = TerminalUiTokens.TextMuted,
             modifier = Modifier.padding(end = 2.dp)
         )
 
-        DefaultSnippets.forEach { snippet ->
+        defaultSnippets.forEach { snippet ->
             val interactionSource = remember { MutableInteractionSource() }
             val hovered by interactionSource.collectIsHoveredAsState()
 

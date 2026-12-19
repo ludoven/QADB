@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.agent.artemis
 
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.agent.AgentMessage
 import com.ludoven.adbtool.agent.AgentMessageRole
 import com.ludoven.adbtool.agent.AgentAction
@@ -83,6 +84,8 @@ class ArtemisAgentEngine(
             executionStrategy = AgentExecutionStrategy.SEMANTIC_V2,
             errorMessage = null,
             failure = null,
+            verification = AgentVerificationState(),
+            usage = com.ludoven.adbtool.agent.AgentUsage(isKnown = false),
             executionDetails = (initialState.executionDetails +
                 "Artemis ${profile.wireValue} submitted with session $sessionId").takeLast(40)
         )
@@ -221,7 +224,7 @@ class ArtemisAgentEngine(
                         confirmationReason = if (semanticAssessment.reason.isNotBlank()) {
                             semanticAssessment.reason
                         } else {
-                            "Artemis 请求执行设备操作；批准仅对该设备、目标和动作摘要有效一次。"
+                            tr("artemis_agent_engine.artemis_requests_a_device_action_approval_applies")
                         }
                     )
                     state = state.copy(
@@ -314,33 +317,20 @@ class ArtemisAgentEngine(
                             runCatching { client.getUsage(sessionId) }.getOrNull()?.let { usageSnapshot ->
                                 state = ArtemisUsageAdapter.updateStateWithUsage(state, usageSnapshot, qadbRunId)
                             }
-                            val isCheckerVerified = state.verification.verdict == AgentVerificationVerdict.VERIFIED ||
-                                (lookup.summary?.contains("Checker: verified", ignoreCase = true) == true)
-                            val finalOutcome = if (isCheckerVerified) {
-                                AgentTaskOutcome.VERIFIED_SUCCESS
-                            } else {
-                                AgentTaskOutcome.ENGINE_FINISHED
-                            }
-                            val finalVerification = if (isCheckerVerified) {
-                                state.verification.copy(
-                                    verdict = AgentVerificationVerdict.VERIFIED,
-                                    level = AgentVerificationLevel.VISUAL,
-                                    source = AgentEvidenceSource.ARTEMIS_CHECKER,
-                                    summary = lookup.summary
-                                )
-                            } else {
-                                state.verification.copy(
-                                    verdict = AgentVerificationVerdict.UNVERIFIED,
-                                    level = AgentVerificationLevel.ENGINE_REPORTED,
-                                    source = AgentEvidenceSource.NONE,
-                                    summary = lookup.summary
-                                )
-                            }
+                            // Free-form summaries and verification inherited from a previous run
+                            // are not session-bound Checker evidence.
+                            val finalOutcome = AgentTaskOutcome.ENGINE_FINISHED
+                            val finalVerification = AgentVerificationState(
+                                verdict = AgentVerificationVerdict.UNVERIFIED,
+                                level = AgentVerificationLevel.ENGINE_REPORTED,
+                                source = AgentEvidenceSource.NONE,
+                                summary = lookup.summary
+                            )
                             return terminal(
                                 phase = AgentRunPhase.COMPLETED,
                                 message = lookup.summary?.takeIf(String::isNotBlank)
-                                    ?.let { "$it\n\nArtemis 报告执行结束，设备最终效果尚未独立核实。" }
-                                    ?: "Artemis 报告执行结束，设备最终效果尚未独立核实。",
+                                    ?.let { "$it\n\n" + tr("artemis_agent_engine.artemis_finished_the_result_has_not_been") }
+                                    ?: tr("artemis_agent_engine.artemis_finished_the_result_has_not_been"),
                                 outcome = finalOutcome,
                                 verification = finalVerification
                             )
@@ -433,7 +423,9 @@ private fun ArtemisTaskStatus.isProgressStatus(): Boolean = when (this) {
 }
 
 private fun AgentTaskUiState.replaceArtemisStep(updated: AgentStep): AgentTaskUiState =
-    copy(steps = steps.map { if (it.id == updated.id) updated else it })
+    copy(steps = if (steps.any { it.id == updated.id }) {
+        steps.map { if (it.id == updated.id) updated else it }
+    } else steps + updated)
 
 internal fun ArtemisApprovalMetadata.isReviewable(approvalId: String, deviceId: String): Boolean =
     this.approvalId == approvalId && this.deviceId == deviceId && taskVersion == 0 &&

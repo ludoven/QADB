@@ -31,7 +31,7 @@ import com.ludoven.adbtool.util.CommandHistoryStore
 import com.ludoven.adbtool.util.CommandHistoryTask
 import com.ludoven.adbtool.util.FileUtils
 import com.ludoven.adbtool.util.ScrcpyPathManager
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -191,12 +191,12 @@ class CommonModel : BaseViewModel() {
                 when (type) {
                     AdbFunctionType.LAUNCH_APP_BY_PACKAGE -> {
                         val success = withContext(Dispatchers.IO) { AdbTool.startApp(normalized) }
-                        showToast(MsgContent.Text(if (success) l10n("启动成功：$normalized", "Launched: $normalized") else l10n("启动失败：$normalized", "Failed to launch: $normalized")))
+                        showToast(MsgContent.Text(if (success) tr("common_model.launched", normalized) else tr("common_model.failed_to_launch", normalized)))
                     }
 
                     AdbFunctionType.STOP_APP_BY_PACKAGE -> {
                         val success = withContext(Dispatchers.IO) { AdbTool.stopApp(normalized) }
-                        showToast(MsgContent.Text(if (success) l10n("已停止：$normalized", "Stopped: $normalized") else l10n("停止失败：$normalized", "Failed to stop: $normalized")))
+                        showToast(MsgContent.Text(if (success) tr("common_model.stopped", normalized) else tr("common_model.failed_to_stop", normalized)))
                     }
 
                     AdbFunctionType.CLEAR_CACHE_AND_RESTART -> {
@@ -209,9 +209,9 @@ class CommonModel : BaseViewModel() {
                         showToast(
                             MsgContent.Text(
                                 if (clearResult && restartResult) {
-                                    l10n("清缓存并重启成功：$normalized", "Cache cleared and restarted: $normalized")
+                                    tr("common_model.cache_cleared_and_restarted", normalized)
                                 } else {
-                                    l10n("清缓存或重启失败：$normalized", "Failed to clear cache or restart: $normalized")
+                                    tr("common_model.failed_to_clear_cache_or_restart", normalized)
                                 }
                             )
                         )
@@ -295,7 +295,7 @@ class CommonModel : BaseViewModel() {
     fun startScreenRecord(durationSeconds: Int?) {
         if (!ensureDeviceSelected(autoDismiss = true)) return
         if (_screenRecordState.value.isRecording || activeScreenRecordSession != null) {
-            showToast(MsgContent.Text(l10n("已有录屏任务进行中", "A screen recording is already running")))
+            showToast(MsgContent.Text(tr("common_model.a_screen_recording_is_already_running")))
             return
         }
 
@@ -334,9 +334,9 @@ class CommonModel : BaseViewModel() {
             )
 
             if (normalizedDuration == null) {
-                showToast(MsgContent.Text(l10n("录屏已开始，停止后自动保存。", "Recording started. Stop it to save automatically.")))
+                showToast(MsgContent.Text(tr("common_model.recording_started_stop_it_to_save_automatically")))
             } else {
-                showToast(MsgContent.Text(l10n("开始录屏（${normalizedDuration}秒）...", "Recording for ${normalizedDuration}s...")))
+                showToast(MsgContent.Text(tr("common_model.recording_for_s", normalizedDuration)))
                 val completed = withContext(Dispatchers.IO) {
                     waitForFixedScreenRecordProcess(session, normalizedDuration)
                 }

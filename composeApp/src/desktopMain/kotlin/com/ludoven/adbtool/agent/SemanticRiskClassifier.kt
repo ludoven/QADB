@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.agent
 
+import com.ludoven.adbtool.util.tr
 enum class AgentSemanticIntent {
     SEND_MESSAGE,
     POST_CONTENT,
@@ -57,23 +58,23 @@ object SemanticRiskClassifier {
         if (intent in BLOCKED_INTENTS) {
             return AgentRiskAssessment(
                 level = AgentRiskLevel.BLOCKED,
-                reason = "支付、密码输入和账号变更处于受限安全范围外，禁止执行。"
+                reason = tr("semantic_risk_classifier.payments_password_entry_and_account_changes_are")
             )
         }
 
         if (intent in CONFIRMATION_INTENTS) {
             val description = when (intent) {
-                AgentSemanticIntent.SEND_MESSAGE -> "发送消息"
-                AgentSemanticIntent.POST_CONTENT -> "发布内容/发帖"
-                AgentSemanticIntent.SUBMIT_FORM -> "提交表单"
-                AgentSemanticIntent.DELETE_CONTENT -> "删除内容或清除数据"
-                AgentSemanticIntent.REGISTER_ACCOUNT -> "注册账号"
-                AgentSemanticIntent.LOGIN -> "登录账号"
-                else -> "敏感提交"
+                AgentSemanticIntent.SEND_MESSAGE -> tr("semantic_risk_classifier.send_a_message")
+                AgentSemanticIntent.POST_CONTENT -> tr("semantic_risk_classifier.publish_a_post")
+                AgentSemanticIntent.SUBMIT_FORM -> tr("semantic_risk_classifier.submit_a_form")
+                AgentSemanticIntent.DELETE_CONTENT -> tr("semantic_risk_classifier.delete_content_or_clear_data")
+                AgentSemanticIntent.REGISTER_ACCOUNT -> tr("semantic_risk_classifier.create_an_account")
+                AgentSemanticIntent.LOGIN -> tr("semantic_risk_classifier.sign_in")
+                else -> tr("semantic_risk_classifier.sensitive_action")
             }
             return AgentRiskAssessment(
                 level = AgentRiskLevel.CONFIRMATION_REQUIRED,
-                reason = "检测到操作意图为[$description]（目标: ${target ?: actionKind}），需要人工确认后方可执行。"
+                reason = tr("semantic_risk_classifier.confirm_the_action_on_before_continuing", description, target ?: actionKind)
             )
         }
 

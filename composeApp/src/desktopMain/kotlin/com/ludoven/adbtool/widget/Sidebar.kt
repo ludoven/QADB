@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.ludoven.adbtool.TabItem
 import com.ludoven.adbtool.UiTokens
 import com.ludoven.adbtool.QadbColors
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -416,7 +416,7 @@ private fun ConnectedStatusCard(
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)) {
                 Text(
-                    text = if (isConnected) l10n("已连接设备", "Connected device") else statusText,
+                    text = if (isConnected) tr("sidebar.connected_device") else statusText,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium,

@@ -106,7 +106,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
-val appVersion = "2.1.2"
+val appVersion = "2.1.3"
 val currentOsName = System.getProperty("os.name").lowercase()
 val nativeTargetFormats = when {
     currentOsName.contains("mac") -> arrayOf(TargetFormat.Dmg)

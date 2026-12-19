@@ -1,5 +1,6 @@
 package com.ludoven.adbtool.agent.artemis
 
+import com.ludoven.adbtool.util.l10n
 import com.ludoven.adbtool.agent.AgentRunPhase
 import com.ludoven.adbtool.agent.AgentAction
 import com.ludoven.adbtool.agent.AgentExecutionStrategy
@@ -44,14 +45,14 @@ class ArtemisAgentEngineTest {
         assertEquals(AgentVerificationLevel.ENGINE_REPORTED, result.verification.level)
         assertEquals(AgentExecutionStrategy.SEMANTIC_V2, states.first().executionStrategy)
         assertTrue(result.messages.last().text.contains("读取到 73%"))
-        assertTrue(result.messages.last().text.contains("尚未独立核实"))
+        assertTrue(result.messages.last().text.contains(l10n("尚未独立核实", "not been independently verified")))
         assertEquals(listOf("POST", "GET", "GET"), service.requests.map { it.method })
         assertEquals(160, result.usage.totalTokens)
         assertEquals(2, result.budgetStatus.modelCalls)
     }
 
     @Test
-    fun `completed external task with checker evidence promotes to verified success`(): Unit = runBlocking {
+    fun `free form checker summary cannot promote completion to verified success`(): Unit = runBlocking {
         val service = FakeTransport(
             responses = listOf(
                 json("""{"status":"queued","tasks":[{"session_id":"$RUN","status":"queued"}],"enqueued_count":1}"""),
@@ -64,14 +65,17 @@ class ArtemisAgentEngineTest {
             FakeBridge(),
             registry = InMemoryRegistry(),
             pollIntervalMs = 100
-        ).run("打开目标", "emulator-5554", AgentTaskUiState(), RUN)
+        ).run("打开目标", "emulator-5554", AgentTaskUiState(verification = com.ludoven.adbtool.agent.AgentVerificationState(
+            verdict = AgentVerificationVerdict.VERIFIED, level = AgentVerificationLevel.VISUAL,
+            source = AgentEvidenceSource.ARTEMIS_CHECKER
+        )), RUN)
 
         assertFalse(result.isRunning)
         assertEquals(AgentRunPhase.COMPLETED, result.phase)
-        assertEquals(AgentTaskOutcome.VERIFIED_SUCCESS, result.outcome)
-        assertEquals(AgentVerificationLevel.VISUAL, result.verification.level)
-        assertEquals(AgentVerificationVerdict.VERIFIED, result.verification.verdict)
-        assertEquals(AgentEvidenceSource.ARTEMIS_CHECKER, result.verification.source)
+        assertEquals(AgentTaskOutcome.ENGINE_FINISHED, result.outcome)
+        assertEquals(AgentVerificationLevel.ENGINE_REPORTED, result.verification.level)
+        assertEquals(AgentVerificationVerdict.UNVERIFIED, result.verification.verdict)
+        assertEquals(AgentEvidenceSource.NONE, result.verification.source)
     }
 
     @Test
@@ -291,7 +295,7 @@ class ArtemisAgentEngineTest {
         }
     }
 
-    private class IntermediateCompletedEventTransport : ArtemisHttpTransport {
+    private class IntermediateCompletedEventTransport(private val includeAction: Boolean = false) : ArtemisHttpTransport {
         private var sessionReads = 0
 
         override suspend fun execute(request: ArtemisHttpRequest): ArtemisHttpResponse = when (request.path) {
@@ -309,12 +313,27 @@ class ArtemisAgentEngineTest {
         }
 
         override suspend fun stream(request: ArtemisHttpRequest, onChunk: (String) -> Unit) {
+            if (includeAction) {
+                onChunk("event: action_start\ndata: {\"session_id\":\"$RUN\",\"action\":\"home\"}\n\n")
+                onChunk("event: action_finished\ndata: {\"session_id\":\"$RUN\",\"action\":\"home\",\"status\":\"failed\"}\n\n")
+            }
             onChunk(
                 "event: progress\n" +
                     "data: {\"session_id\":\"$RUN\",\"status\":\"completed\",\"message\":\"subtask complete\"}\n\n"
             )
             delay(Long.MAX_VALUE)
         }
+    }
+
+    @Test
+    fun `streamed actions appear in task steps and failure updates the same step`(): Unit = runBlocking {
+        val result = ArtemisAgentEngine(
+            ArtemisHttpClient(BASE_URL, IntermediateCompletedEventTransport(includeAction = true)),
+            ArtemisProfile.FLASH, FakeBridge(), registry = InMemoryRegistry(), pollIntervalMs = 100
+        ).run("打开首页", "emulator-5554", AgentTaskUiState(), RUN)
+        assertEquals(1, result.steps.size)
+        assertEquals(AgentAction.KeyEvent(com.ludoven.adbtool.agent.AgentKey.HOME), result.steps.single().action)
+        assertEquals(AgentStepStatus.FAILED, result.steps.single().status)
     }
 
     private class InMemoryRegistry(vararg initialRecords: ExternalTaskRecord) : ExternalTaskRegistry {

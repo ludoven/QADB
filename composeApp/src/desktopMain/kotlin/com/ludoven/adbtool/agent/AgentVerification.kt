@@ -4,6 +4,7 @@ enum class AgentTaskOutcome {
     RUNNING,
     ENGINE_FINISHED,
     VERIFIED_SUCCESS,
+    ADVISORY_COMPLETED,
     PARTIAL,
     NEEDS_USER,
     FAILED,

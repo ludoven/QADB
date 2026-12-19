@@ -105,7 +105,9 @@ import com.ludoven.adbtool.util.CommandFavoritesManager
 import com.ludoven.adbtool.util.CustomCommand
 import com.ludoven.adbtool.util.CustomCommandManager
 import com.ludoven.adbtool.util.copyPlainTextToClipboard
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
+import com.ludoven.adbtool.util.LocalAppLanguage
+import com.ludoven.adbtool.util.LanguageManager
 import com.ludoven.adbtool.viewmodel.CommonModel
 import com.ludoven.adbtool.viewmodel.BatchDeviceResult
 import com.ludoven.adbtool.viewmodel.BatchDeviceStatus
@@ -198,18 +200,18 @@ fun CommonScreen(
     var showAddCommandDialog by remember { mutableStateOf(false) }
     var editingCommand by remember { mutableStateOf<CustomCommand?>(null) }
 
-    val categories = remember(favoriteIds) {
+    val categories = remember(LocalAppLanguage.current) {
         listOf(
-            CommandCategoryUi("all", l10n("全部", "All"), Icons.Default.Tune),
-            CommandCategoryUi("favorites", l10n("收藏", "Favorites"), Icons.Default.Bookmark),
-            CommandCategoryUi("device", l10n("设备", "Device"), IconParkIcons.Home),
-            CommandCategoryUi("app", l10n("应用管理", "Apps"), Icons.Default.InstallMobile),
-            CommandCategoryUi("file", l10n("文件操作", "Files"), IconParkIcons.Folder),
-            CommandCategoryUi("input", l10n("输入控制", "Input"), Icons.Default.Edit),
-            CommandCategoryUi("screen", l10n("截图录屏", "Screen"), IconParkIcons.Camera),
-            CommandCategoryUi("network", l10n("网络调试", "Network"), IconParkIcons.Wifi),
-            CommandCategoryUi("log", l10n("日志", "Logs"), Icons.Default.Memory),
-            CommandCategoryUi("tv", l10n("TV盒子", "TV"), IconParkIcons.CastScreen)
+            CommandCategoryUi("all", tr("common.all"), Icons.Default.Tune),
+            CommandCategoryUi("favorites", tr("common.favorites"), Icons.Default.Bookmark),
+            CommandCategoryUi("device", tr("common.device"), IconParkIcons.Home),
+            CommandCategoryUi("app", tr("common.apps"), Icons.Default.InstallMobile),
+            CommandCategoryUi("file", tr("common.files"), IconParkIcons.Folder),
+            CommandCategoryUi("input", tr("common.input"), Icons.Default.Edit),
+            CommandCategoryUi("screen", tr("common.screen"), IconParkIcons.Camera),
+            CommandCategoryUi("network", tr("common.network"), IconParkIcons.Wifi),
+            CommandCategoryUi("log", tr("common.logs"), Icons.Default.Memory),
+            CommandCategoryUi("tv", tr("common.tv"), IconParkIcons.CastScreen)
         )
     }
 
@@ -241,7 +243,7 @@ fun CommonScreen(
     var packageNameInput by remember { mutableStateOf("com.example.app") }
     var shellCommandInput by remember { mutableStateOf("getprop") }
     var textInput by remember { mutableStateOf("hello") }
-    var executionResult by remember { mutableStateOf(l10n("等待执行", "Ready")) }
+    var executionResult by remember { mutableStateOf<String?>(null) }
     var showRebootConfirm by remember { mutableStateOf(false) }
     var pendingRebootCommand by remember { mutableStateOf<CommandItemUi?>(null) }
     var batchMode by remember { mutableStateOf(false) }
@@ -405,37 +407,37 @@ fun CommonScreen(
     fun executeCommand(command: CommandItemUi) {
         if (batchMode) {
             if (!command.supportsBatchExecution()) {
-                executionResult = l10n("此命令暂不支持批量执行", "This command is not supported in batch mode")
+                executionResult = tr("common.this_command_is_not_supported_in_batch")
                 return
             }
             if (selectedBatchDeviceIds.isEmpty()) {
-                executionResult = l10n("执行失败：请至少选择一台设备", "Failed: select at least one device")
+                executionResult = tr("common.failed_select_at_least_one_device")
                 return
             }
             if (command.trigger == CommandTrigger.PACKAGE_INPUT && packageNameInput.isBlank()) {
-                executionResult = l10n("执行失败：包名不能为空", "Failed: package name cannot be empty")
+                executionResult = tr("common.failed_package_name_cannot_be_empty")
                 return
             }
             if (command.trigger == CommandTrigger.SHELL_INPUT &&
                 (command.shellCommand ?: shellCommandInput).isBlank()
             ) {
-                executionResult = l10n("执行失败：Shell 命令不能为空", "Failed: shell command cannot be empty")
+                executionResult = tr("common.failed_shell_command_cannot_be_empty")
                 return
             }
             if (command.actionType == AdbFunctionType.INPUT_TEXT && textInput.isBlank()) {
-                executionResult = l10n("执行失败：输入文本不能为空", "Failed: input text cannot be empty")
+                executionResult = tr("common.failed_input_text_cannot_be_empty")
                 return
             }
             pendingBatchCommand = command
             showBatchConfirm = true
-            executionResult = l10n("等待批量执行确认...", "Awaiting batch confirmation...")
+            executionResult = tr("common.awaiting_batch_confirmation")
             return
         }
         if (!commonCommandRunEnabled(selectedDevice)) {
-            executionResult = l10n("执行失败：未选择设备", "Failed: no device selected")
+            executionResult = tr("common.failed_no_device_selected")
             return
         }
-        executionResult = l10n("执行中...", "Running...")
+        executionResult = tr("common.running")
 
         coroutineScope.launch {
             runCatching {
@@ -443,7 +445,7 @@ fun CommonScreen(
                     CommandTrigger.PACKAGE_INPUT -> {
                         val pkg = packageNameInput.trim()
                         if (pkg.isBlank()) {
-                            executionResult = l10n("执行失败：包名不能为空", "Failed: package name cannot be empty")
+                            executionResult = tr("common.failed_package_name_cannot_be_empty")
                             return@launch
                         }
                         val success = withContext(Dispatchers.IO) {
@@ -458,9 +460,9 @@ fun CommonScreen(
                             }
                         }
                         executionResult = if (success) {
-                            "${l10n("执行成功", "Success")}：$resolvedCommandPreview"
+                            "${tr("common.success")}：$resolvedCommandPreview"
                         } else {
-                            "${l10n("执行失败", "Failed")}：$resolvedCommandPreview"
+                            "${tr("common.failed")}：$resolvedCommandPreview"
                         }
                     }
 
@@ -469,13 +471,13 @@ fun CommonScreen(
                             .replace("{package}", packageNameInput.trim())
                             .replace("{text}", textInput.trim())
                         if (shell.isBlank()) {
-                            executionResult = l10n("执行失败：Shell 命令不能为空", "Failed: shell command cannot be empty")
+                            executionResult = tr("common.failed_shell_command_cannot_be_empty")
                             return@launch
                         }
                         val output = withContext(Dispatchers.IO) {
                             AdbTool.execShell(shell)
                         }
-                        executionResult = output.ifBlank { l10n("执行完成，无输出", "Done, no output") }
+                        executionResult = output.ifBlank { tr("common.done_no_output") }
                     }
 
                     CommandTrigger.DIRECT -> {
@@ -486,7 +488,7 @@ fun CommonScreen(
                             val output = withContext(Dispatchers.IO) {
                                 AdbTool.execShell(resolvedShell)
                             }
-                            executionResult = output.ifBlank { l10n("执行完成，无输出", "Done, no output") }
+                            executionResult = output.ifBlank { tr("common.done_no_output") }
                             return@launch
                         }
 
@@ -499,30 +501,30 @@ fun CommonScreen(
                                     text = textInput
                                 )
                                 if (args.isEmpty()) {
-                                    executionResult = l10n("执行失败：ADB 命令不能为空", "Failed: ADB command cannot be empty")
+                                    executionResult = tr("common.failed_adb_command_cannot_be_empty")
                                     return@launch
                                 }
                                 val result = withContext(Dispatchers.IO) {
                                     AdbTool.execAdbAsync(*args.toTypedArray())
                                 }
                                 executionResult = AdbTool.outputText(result).ifBlank {
-                                    l10n("执行完成，无输出", "Done, no output")
+                                    tr("common.done_no_output")
                                 }
                             }
 
                             AdbFunctionType.INPUT_TEXT -> {
                                 val input = textInput
                                 if (input.isBlank()) {
-                                    executionResult = l10n("执行失败：输入文本不能为空", "Failed: input text cannot be empty")
+                                    executionResult = tr("common.failed_input_text_cannot_be_empty")
                                     return@launch
                                 }
                                 val success = withContext(Dispatchers.IO) {
                                     AdbTool.inputText(input)
                                 }
                                 executionResult = if (success) {
-                                    "${l10n("执行成功", "Success")}：$resolvedCommandPreview"
+                                    "${tr("common.success")}：$resolvedCommandPreview"
                                 } else {
-                                    "${l10n("执行失败", "Failed")}：$resolvedCommandPreview"
+                                    "${tr("common.failed")}：$resolvedCommandPreview"
                                 }
                             }
 
@@ -530,28 +532,28 @@ fun CommonScreen(
                                 val output = withContext(Dispatchers.IO) {
                                     AdbTool.execShell("dumpsys window | grep mCurrentFocus")
                                 }
-                                executionResult = output.ifBlank { l10n("执行完成，无输出", "Done, no output") }
+                                executionResult = output.ifBlank { tr("common.done_no_output") }
                             }
 
                             AdbFunctionType.KEY_BACK -> {
                                 withContext(Dispatchers.IO) { AdbTool.execShell("input keyevent 4") }
-                                executionResult = "${l10n("执行成功", "Success")}：$resolvedCommandPreview"
+                                executionResult = "${tr("common.success")}：$resolvedCommandPreview"
                             }
 
                             AdbFunctionType.KEY_HOME -> {
                                 withContext(Dispatchers.IO) { AdbTool.execShell("input keyevent 3") }
-                                executionResult = "${l10n("执行成功", "Success")}：$resolvedCommandPreview"
+                                executionResult = "${tr("common.success")}：$resolvedCommandPreview"
                             }
 
                             AdbFunctionType.NETWORK_STATUS -> {
                                 val output = withContext(Dispatchers.IO) { AdbTool.execShell("dumpsys connectivity") }
-                                executionResult = output.ifBlank { l10n("执行完成，无输出", "Done, no output") }
+                                executionResult = output.ifBlank { tr("common.done_no_output") }
                             }
 
                             AdbFunctionType.REBOOT_DEVICE -> {
                                 showRebootConfirm = true
                                 pendingRebootCommand = command
-                                executionResult = l10n("等待确认...", "Awaiting confirmation...")
+                                executionResult = tr("common.awaiting_confirmation")
                                 return@launch
                             }
 
@@ -559,21 +561,18 @@ fun CommonScreen(
                                 withContext(Dispatchers.IO) {
                                     AdbTool.execShell("am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS")
                                 }
-                                executionResult = "${l10n("执行成功", "Success")}：$resolvedCommandPreview"
+                                executionResult = "${tr("common.success")}：$resolvedCommandPreview"
                             }
 
                             else -> {
                                 command.actionType?.let(viewModel::executeAdbAction)
-                                executionResult = l10n(
-                                    "已触发执行：$resolvedCommandPreview\n具体结果请查看底部提示",
-                                    "Triggered: $resolvedCommandPreview\nSee the bottom notification for details"
-                                )
+                                executionResult = tr("common.triggered_nsee_the_bottom_notification_for_details", resolvedCommandPreview)
                             }
                         }
                     }
                 }
             }.onFailure { error ->
-                executionResult = l10n("执行异常", "Error") + "：${error.message ?: l10n("未知错误", "Unknown error")}"
+                executionResult = tr("common.error") + "：${error.message ?: tr("common.unknown_error")}"
             }
         }
     }
@@ -603,7 +602,7 @@ fun CommonScreen(
 
             if (!batchMode && !commonCommandRunEnabled(selectedDevice)) {
                 InlineStatusBanner(
-                    text = l10n("当前没有选择设备。命令可以浏览和复制，但执行前需要先连接并选择设备。", "No device is selected. Commands can be browsed and copied, but running them needs a connected selected device."),
+                    text = tr("common.no_device_is_selected_commands_can_be"),
                     tone = InlineStatusTone.Warning,
                     icon = IconParkIcons.Info
                 )
@@ -655,9 +654,9 @@ fun CommonScreen(
                     onShellCommandInputChange = { shellCommandInput = it },
                     textInput = textInput,
                     onTextInputChange = { textInput = it },
-                    executionResult = executionResult,
+                    executionResult = executionResult ?: tr("common.ready"),
                     onCopyCommand = ::copyCommand,
-                    onClearResult = { executionResult = l10n("等待执行", "Ready") },
+                    onClearResult = { executionResult = null },
                     onExecuteCommand = ::executeCommand,
                     canRunCommand = if (batchMode) {
                         selectedBatchDeviceIds.isNotEmpty() && selectedCommand?.supportsBatchExecution() == true
@@ -689,21 +688,15 @@ fun CommonScreen(
                 pendingBatchCommand = null
             },
             title = {
-                Text(command?.let(::displayCommandTitle) ?: l10n("批量执行", "Batch execution"))
+                Text(command?.let(::displayCommandTitle) ?: tr("common.batch_execution"))
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
                     Text(
                         if (destructive) {
-                            l10n(
-                                "此操作不可撤销，将影响 ${selectedBatchDeviceIds.size} 台设备。",
-                                "This cannot be undone and will affect ${selectedBatchDeviceIds.size} devices."
-                            )
+                            tr("common.this_cannot_be_undone_and_will_affect", selectedBatchDeviceIds.size)
                         } else {
-                            l10n(
-                                "将在 ${selectedBatchDeviceIds.size} 台设备上执行：",
-                                "Run on ${selectedBatchDeviceIds.size} devices:"
-                            )
+                            tr("common.run_on_devices", selectedBatchDeviceIds.size)
                         },
                         color = if (destructive) QadbColors.danger else MaterialTheme.colorScheme.onSurface
                     )
@@ -727,7 +720,7 @@ fun CommonScreen(
                         val confirmedText = textInput
                         showBatchConfirm = false
                         pendingBatchCommand = null
-                        executionResult = l10n("批量执行中...", "Batch running...")
+                        executionResult = tr("common.batch_running")
                         batchViewModel.execute(
                             commandTitle = displayCommandTitle(confirmedCommand),
                             commandPreview = resolvedCommandPreview,
@@ -744,7 +737,7 @@ fun CommonScreen(
                     } else Modifier
                 ) {
                     Text(
-                        l10n("确认执行", "Run"),
+                        tr("common.run"),
                         color = if (destructive) QadbColors.danger else MaterialTheme.colorScheme.primary
                     )
                 }
@@ -753,8 +746,8 @@ fun CommonScreen(
                 TextButton(onClick = {
                     showBatchConfirm = false
                     pendingBatchCommand = null
-                    executionResult = l10n("已取消", "Cancelled")
-                }) { Text(l10n("取消", "Cancel")) }
+                    executionResult = tr("common.cancelled")
+                }) { Text(tr("common.cancel")) }
             },
             containerColor = MaterialTheme.colorScheme.surface
         )
@@ -766,13 +759,10 @@ fun CommonScreen(
                 showRebootConfirm = false
                 pendingRebootCommand = null
             },
-            title = { Text(l10n("确认重启设备", "Confirm Device Reboot")) },
+            title = { Text(tr("common.confirm_device_reboot")) },
             text = {
                 Text(
-                    l10n(
-                        "即将重启连接的设备，设备上的未保存数据可能丢失。是否继续？",
-                        "The connected device will reboot. Unsaved data may be lost. Continue?"
-                    )
+                    tr("common.the_connected_device_will_reboot_unsaved_data")
                 )
             },
             confirmButton = {
@@ -780,26 +770,26 @@ fun CommonScreen(
                     val rebootShell = pendingRebootCommand?.shellCommand ?: "reboot"
                     val rebootPreview = pendingRebootCommand?.commandPreview ?: "adb shell reboot"
                     showRebootConfirm = false
-                    executionResult = l10n("执行中...", "Running...")
+                    executionResult = tr("common.running")
                     coroutineScope.launch {
                         runCatching {
                             withContext(Dispatchers.IO) { AdbTool.execShell(rebootShell) }
                         }.onSuccess {
-                            executionResult = "${l10n("执行成功", "Success")}：$rebootPreview"
+                            executionResult = "${tr("common.success")}：$rebootPreview"
                         }.onFailure {
-                            executionResult = "${l10n("执行失败", "Failed")}：${it.message}"
+                            executionResult = "${tr("common.failed")}：${it.message}"
                         }
                         pendingRebootCommand = null
                     }
-                }) { Text(l10n("确认重启", "Reboot")) }
+                }) { Text(tr("common.reboot")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showRebootConfirm = false
                     pendingRebootCommand = null
-                    executionResult = l10n("已取消", "Cancelled")
+                    executionResult = tr("common.cancelled")
                 }) {
-                    Text(l10n("取消", "Cancel"))
+                    Text(tr("common.cancel"))
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface
@@ -837,13 +827,14 @@ fun CommonScreen(
 
 @Composable
 private fun rememberCommandLibrary(): List<CommandItemUi> {
-    return remember {
-        loadCommandLibraryFromConfig().ifEmpty { fallbackCommands() }
+    val language = LocalAppLanguage.current
+    return remember(language) {
+        loadCommandLibraryFromConfig(language).ifEmpty { fallbackCommands() }
     }
 }
 
-private fun loadCommandLibraryFromConfig(): List<CommandItemUi> {
-    val fileName = if (l10n("zh", "en") == "en") "adb_commands_en.json" else "adb_commands.json"
+private fun loadCommandLibraryFromConfig(language: LanguageManager.Language): List<CommandItemUi> {
+    val fileName = if (language == LanguageManager.Language.ENGLISH) "adb_commands_en.json" else "adb_commands.json"
     val stream = CommonModel::class.java.classLoader?.getResourceAsStream(fileName)
         ?: CommonModel::class.java.getResourceAsStream("/$fileName")
         ?: Thread.currentThread().contextClassLoader?.getResourceAsStream(fileName)
@@ -933,7 +924,7 @@ private fun categoryIconFor(categoryKey: String): ImageVector = when (categoryKe
 
 private fun deviceDisplayLabel(selectedDevice: String?): String {
     return selectedDevice?.takeIf { it.isNotBlank() }
-        ?: l10n("未选择设备", "No device selected")
+        ?: tr("common.no_device_selected")
 }
 
 internal fun customAdbArgs(
@@ -1018,8 +1009,8 @@ private fun commandItemAccentColor(index: Int): Color = listOf(
 private fun fallbackCommands(): List<CommandItemUi> = listOf(
     CommandItemUi(
         id = "fallback_shell",
-        title = l10n("执行 Shell 命令", "Run Shell Command"),
-        description = l10n("配置文件读取失败时的回退命令", "Fallback command when config loading fails"),
+        title = tr("common.run_shell_command"),
+        description = tr("common.fallback_command_when_config_loading_fails"),
         commandPreview = "adb shell getprop",
         categoryKey = "device",
         icon = IconParkIcons.Code,
@@ -1064,7 +1055,7 @@ private fun BatchDeviceSelector(
                         modifier = Modifier.size(UiTokens.IconMedium)
                     )
                     Text(
-                        l10n("已选择 ${selectedDeviceIds.size} 台设备", "${selectedDeviceIds.size} devices selected"),
+                        tr("common.devices_selected", selectedDeviceIds.size),
                         fontWeight = FontWeight.SemiBold,
                         color = QadbColors.primary
                     )
@@ -1086,16 +1077,16 @@ private fun BatchDeviceSelector(
                     TextButton(
                         onClick = { onSelectionChange(devices.toSet()) },
                         enabled = devices.isNotEmpty()
-                    ) { Text(l10n("全选在线设备", "Select all online"), color = QadbColors.primary) }
+                    ) { Text(tr("common.select_all_online"), color = QadbColors.primary) }
                     TextButton(
                         onClick = { onSelectionChange(emptySet()) },
                         enabled = selectedDeviceIds.isNotEmpty()
-                    ) { Text(l10n("清空", "Clear")) }
+                    ) { Text(tr("common.clear")) }
                 }
 
                 if (devices.isEmpty()) {
                     Text(
-                        l10n("没有在线设备", "No online devices"),
+                        tr("common.no_online_devices"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1188,15 +1179,12 @@ private fun BatchResultPanel(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(state.commandTitle, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        l10n(
-                            "${state.completedCount}/${state.devices.size} 完成",
-                            "${state.completedCount}/${state.devices.size} complete"
-                        ),
+                        tr("common.complete", state.completedCount, state.devices.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onClose, enabled = !state.isRunning) { Text(l10n("关闭", "Close")) }
+                TextButton(onClick = onClose, enabled = !state.isRunning) { Text(tr("common.close")) }
             }
 
             LazyColumn(
@@ -1221,7 +1209,7 @@ private fun BatchResultPanel(
 
             if (!state.isRunning && state.failedCount > 0) {
                 CommandActionButton(
-                    text = l10n("重试失败的 ${state.failedCount} 台", "Retry ${state.failedCount} failed"),
+                    text = tr("common.retry_failed", state.failedCount),
                     icon = Icons.Default.RestartAlt,
                     onClick = onRetryFailed,
                     primary = true,
@@ -1251,10 +1239,10 @@ private fun BatchResultRow(
         BatchDeviceStatus.FAILED -> "×"
     }
     val summary = when (result.status) {
-        BatchDeviceStatus.PENDING -> l10n("等待中", "Pending")
-        BatchDeviceStatus.RUNNING -> l10n("执行中", "Running")
-        BatchDeviceStatus.SUCCESS -> l10n("成功 · ${result.durationMillis ?: 0} ms", "Success · ${result.durationMillis ?: 0} ms")
-        BatchDeviceStatus.FAILED -> result.errorMessage ?: result.output.ifBlank { l10n("命令执行失败", "Command failed") }
+        BatchDeviceStatus.PENDING -> tr("common.pending")
+        BatchDeviceStatus.RUNNING -> tr("common.running_2")
+        BatchDeviceStatus.SUCCESS -> tr("common.success_ms", result.durationMillis ?: 0)
+        BatchDeviceStatus.FAILED -> result.errorMessage ?: result.output.ifBlank { tr("common.command_failed") }
     }
     val details = listOf(result.output, result.errorMessage.orEmpty()).filter(String::isNotBlank).distinct().joinToString("\n")
 
@@ -1317,13 +1305,13 @@ private fun CommandCenterHeader(
                 verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)
             ) {
                 Text(
-                    text = l10n("命令中心", "Command Center"),
+                    text = tr("common.command_center"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = l10n("浏览、收藏、编辑并执行常用 ADB 命令", "Browse, favorite, edit and run common ADB commands"),
+                    text = tr("common.browse_favorite_edit_and_run_common_adb"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1355,7 +1343,7 @@ private fun CommandCenterHeader(
                     }
                 },
                 singleLine = true,
-                placeholder = { Text(l10n("搜索命令、分类、包名或参数", "Search commands, categories, packages or args")) },
+                placeholder = { Text(tr("common.search_commands_categories_packages_or_args")) },
                 textStyle = MaterialTheme.typography.bodyMedium,
                 shape = RoundedCornerShape(UiTokens.RadiusMedium),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -1368,7 +1356,7 @@ private fun CommandCenterHeader(
             )
 
             CommandActionButton(
-                text = l10n("新建命令", "New Command"),
+                text = tr("common.new_command"),
                 icon = Icons.Default.Add,
                 onClick = onAddCommand,
                 primary = true,
@@ -1381,7 +1369,7 @@ private fun CommandCenterHeader(
             horizontalArrangement = Arrangement.End
         ) {
             CommandActionButton(
-                text = l10n("批量模式", "Batch"),
+                text = tr("common.batch"),
                 icon = Icons.Default.ScreenSearchDesktop,
                 onClick = { onBatchModeChange(!batchMode) },
                 primary = batchMode,
@@ -1480,7 +1468,7 @@ private fun CommandLibraryPanel(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = l10n("未找到匹配命令", "No matching commands"),
+                            text = tr("common.no_matching_commands"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1527,13 +1515,13 @@ private fun CommandLibraryPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = l10n("更多命令...", "More commands..."),
+                    text = tr("common.more_commands"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = l10n("共 ${commands.size} 条", "${commands.size} total"),
+                    text = tr("common.total", commands.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1629,7 +1617,7 @@ private fun CommandListItem(
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                    contentDescription = if (isFavorite) l10n("取消收藏", "Unfavorite") else l10n("收藏", "Favorite"),
+                    contentDescription = if (isFavorite) tr("common.unfavorite") else tr("common.favorite"),
                     tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(17.dp)
                 )
@@ -1642,7 +1630,7 @@ private fun CommandListItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Edit,
-                        contentDescription = l10n("更多操作", "More actions"),
+                        contentDescription = tr("common.more_actions"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.size(UiTokens.IconSmall)
                     )
@@ -1656,7 +1644,7 @@ private fun CommandListItem(
         ) {
             if (onEditCustom != null) {
                 com.ludoven.adbtool.ui.mac.DropdownMenuItem(
-                    text = { Text(l10n("编辑命令", "Edit command")) },
+                    text = { Text(tr("common.edit_command")) },
                     onClick = {
                         showContextMenu = false
                         onEditCustom()
@@ -1673,7 +1661,7 @@ private fun CommandListItem(
             }
             if (onDeleteCustom != null) {
                 com.ludoven.adbtool.ui.mac.DropdownMenuItem(
-                    text = { Text(l10n("删除命令", "Delete command")) },
+                    text = { Text(tr("common.delete_command")) },
                     onClick = {
                         showContextMenu = false
                         onDeleteCustom()
@@ -1716,7 +1704,7 @@ private fun CommandDetailPanel(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = l10n("请从左侧选择一条命令", "Select a command from the left"),
+                text = tr("common.select_a_command_from_the_left"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1740,19 +1728,19 @@ private fun CommandDetailPanel(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = l10n("命令详情", "Command Details"),
+                    text = tr("common.command_details"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
                     CommandActionButton(
-                        text = l10n("复制", "Copy"),
+                        text = tr("common.copy"),
                         icon = Icons.Default.ContentCopy,
                         onClick = { onCopyCommand(resolvedCommandPreview) }
                     )
                     CommandActionButton(
-                        text = l10n("运行命令", "Run"),
+                        text = tr("common.run_2"),
                         icon = Icons.Default.PlayArrow,
                         onClick = { onExecuteCommand(selectedCommand) },
                         enabled = canRunCommand,
@@ -1823,7 +1811,7 @@ private fun CommandDetailPanel(
 
             Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
                 Text(
-                    text = l10n("完整命令预览", "Full command preview"),
+                    text = tr("common.full_command_preview"),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1862,7 +1850,7 @@ private fun CommandDetailPanel(
                         )
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = l10n("复制命令", "Copy command"),
+                            contentDescription = tr("common.copy_command"),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(UiTokens.IconMedium)
                         )
@@ -1880,12 +1868,12 @@ private fun CommandDetailPanel(
                 ) {
                     Text(
                         text = when (selectedCommand.trigger) {
-                            CommandTrigger.PACKAGE_INPUT -> l10n("应用包名（可编辑）", "Package name")
-                            CommandTrigger.SHELL_INPUT -> l10n("Shell 参数（可编辑）", "Shell args")
+                            CommandTrigger.PACKAGE_INPUT -> tr("common.package_name")
+                            CommandTrigger.SHELL_INPUT -> tr("common.shell_args")
                             CommandTrigger.DIRECT -> if (selectedCommand.actionType == AdbFunctionType.INPUT_TEXT) {
-                                l10n("输入文本（可编辑）", "Input text")
+                                tr("common.input_text")
                             } else {
-                                l10n("命令参数", "Command args")
+                                tr("common.command_args")
                             }
                         },
                         style = MaterialTheme.typography.titleSmall,
@@ -1942,7 +1930,7 @@ private fun CommandDetailPanel(
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     Text(
-                                        text = l10n("无需额外参数", "No extra args"),
+                                        text = tr("common.no_extra_args"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1957,7 +1945,7 @@ private fun CommandDetailPanel(
                     verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
                 ) {
                     Text(
-                        text = l10n("目标设备", "Target device"),
+                        text = tr("common.target_device"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -2007,7 +1995,7 @@ private fun CommandDetailPanel(
                 verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
             ) {
                 Text(
-                    text = l10n("执行结果", "Execution result"),
+                    text = tr("common.execution_result"),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -2043,15 +2031,15 @@ private fun CommandDetailPanel(
                                         .background(QadbPalette.Green, RoundedCornerShape(UiTokens.BadgeRadius))
                                 )
                                 Text(
-                                    text = l10n("执行状态", "Status"),
+                                    text = tr("common.status"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = QadbPalette.TerminalSuccess,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
-                                TerminalActionButton(l10n("清空", "Clear"), Icons.Default.Delete, onClearResult)
-                                TerminalActionButton(l10n("复制", "Copy"), Icons.Default.ContentCopy) {
+                                TerminalActionButton(tr("common.clear"), Icons.Default.Delete, onClearResult)
+                                TerminalActionButton(tr("common.copy"), Icons.Default.ContentCopy) {
                                     onCopyCommand(executionResult)
                                 }
                             }
@@ -2253,14 +2241,14 @@ private fun CustomCommandDialog(
     var categoryExpanded by remember { mutableStateOf(false) }
 
     val categoryOptions = listOf(
-        "device" to l10n("设备", "Device"),
-        "app" to l10n("应用管理", "Apps"),
-        "file" to l10n("文件操作", "Files"),
-        "input" to l10n("输入控制", "Input"),
-        "screen" to l10n("截图录屏", "Screen"),
-        "network" to l10n("网络调试", "Network"),
-        "log" to l10n("日志", "Logs"),
-        "tv" to l10n("TV盒子", "TV")
+        "device" to tr("common.device"),
+        "app" to tr("common.apps"),
+        "file" to tr("common.files"),
+        "input" to tr("common.input"),
+        "screen" to tr("common.screen"),
+        "network" to tr("common.network"),
+        "log" to tr("common.logs"),
+        "tv" to tr("common.tv")
     )
     val selectedCategoryLabel = categoryOptions.firstOrNull { it.first == categoryKey }?.second ?: categoryOptions[0].second
 
@@ -2288,14 +2276,14 @@ private fun CustomCommandDialog(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceXSmall)) {
                         Text(
-                            text = if (isEditing) l10n("编辑自定义命令", "Edit Custom Command")
-                            else l10n("添加自定义命令", "Add Custom Command"),
+                            text = if (isEditing) tr("common.edit_custom_command")
+                            else tr("common.add_custom_command"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = l10n("配置命令标题、执行内容和分类", "Configure title, command body and category"),
+                            text = tr("common.configure_title_command_body_and_category"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2317,18 +2305,18 @@ private fun CustomCommandDialog(
                 verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
             ) {
                 CustomCommandDialogField(
-                    label = l10n("命令标题", "Command title"),
+                    label = tr("common.command_title"),
                     value = title,
                     onValueChange = { title = it },
-                    placeholder = l10n("例：查看设备信息", "e.g.: Show device info"),
+                    placeholder = tr("common.e_g_show_device_info"),
                     required = true
                 )
 
                 CustomCommandDialogField(
-                    label = l10n("ADB 命令", "ADB command"),
+                    label = tr("common.adb_command"),
                     value = commandPreview,
                     onValueChange = { commandPreview = it },
-                    placeholder = l10n("例：adb shell getprop ro.build.display.id", "e.g.: adb shell getprop ro.build.display.id"),
+                    placeholder = tr("common.e_g_adb_shell_getprop_ro_build"),
                     required = true
                 )
 
@@ -2337,10 +2325,10 @@ private fun CustomCommandDialog(
                     horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceMedium)
                 ) {
                     CustomCommandDialogField(
-                        label = l10n("Shell 命令", "Shell command"),
+                        label = tr("common.shell_command"),
                         value = shellCommand,
                         onValueChange = { shellCommand = it },
-                        placeholder = l10n("可选，留空则直接执行 ADB 命令", "Optional, leave empty to run ADB command"),
+                        placeholder = tr("common.optional_leave_empty_to_run_adb_command"),
                         modifier = Modifier.weight(1f)
                     )
 
@@ -2349,7 +2337,7 @@ private fun CustomCommandDialog(
                         verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
                     ) {
                         Text(
-                            text = l10n("分类", "Category"),
+                            text = tr("common.category"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.SemiBold
@@ -2395,14 +2383,14 @@ private fun CustomCommandDialog(
                 }
 
                 CustomCommandDialogField(
-                    label = l10n("描述", "Description"),
+                    label = tr("common.description"),
                     value = description,
                     onValueChange = { description = it },
-                    placeholder = l10n("可选，命令的简要说明", "Optional, brief description of the command")
+                    placeholder = tr("common.optional_brief_description_of_the_command")
                 )
 
                 Text(
-                    text = l10n("可使用 {package} 和 {text} 作为占位符。", "You can use {package} and {text} as placeholders."),
+                    text = tr("common.you_can_use_package_and_text_as"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2410,7 +2398,7 @@ private fun CustomCommandDialog(
         },
         confirmButton = {
             CommandActionButton(
-                text = if (isEditing) l10n("保存", "Save") else l10n("添加", "Add"),
+                text = if (isEditing) tr("common.save") else tr("common.add"),
                 icon = Icons.Default.Add,
                 onClick = {
                     val finalTitle = title.trim()
@@ -2438,7 +2426,7 @@ private fun CustomCommandDialog(
                 modifier = Modifier.height(32.dp),
                 contentPadding = PaddingValues(horizontal = UiTokens.SpaceMedium, vertical = 0.dp)
             ) {
-                Text(l10n("取消", "Cancel"))
+                Text(tr("common.cancel"))
             }
         },
         containerColor = MaterialTheme.colorScheme.surface

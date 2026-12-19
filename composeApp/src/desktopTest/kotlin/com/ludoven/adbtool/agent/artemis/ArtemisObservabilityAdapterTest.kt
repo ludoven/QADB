@@ -52,7 +52,7 @@ class ArtemisObservabilityAdapterTest {
 
         val startEvent = ArtemisSseEvent(
             type = "action_start",
-            data = """{"session_id":"test-run","action":"click","target":"电池选项","screenshot":"$base64Png"}""",
+            data = """{"session_id":"test-run","action":"click","x":125,"y":250,"target":"电池选项","screenshot":"$base64Png"}""",
             sessionId = "test-run"
         )
         val startResult = adapter.adapt(startEvent)
@@ -103,4 +103,44 @@ class ArtemisObservabilityAdapterTest {
         assertEquals(2750, updatedState.usage.totalTokens)
         assertEquals(5, updatedState.budgetStatus.modelCalls)
     }
+    @Test
+    fun `failed action keeps original action and finishes the same step`() {
+        val adapter = ArtemisTraceAdapter("run")
+        val started = adapter.adapt(ArtemisSseEvent("action_start",
+            """{"action":"home"}""", "run"))
+        val failed = adapter.adapt(ArtemisSseEvent("action_finished",
+            """{"action":"home","status":"failed","message":"ADB disconnected"}""", "run"))
+        assertEquals(started.step?.id, failed.step?.id)
+        assertEquals(AgentAction.KeyEvent(AgentKey.HOME), failed.step?.action)
+        assertEquals(AgentStepStatus.FAILED, failed.step?.status)
+        assertEquals(AgentPublicToolResult.FAILED,
+            (failed.publicEvents.last().payload as AgentPublicEventPayload.ToolFinished).result)
+    }
+
+    @Test
+    fun `trace never invents coordinates or converts unknown tools into taps`() {
+        val adapter = ArtemisTraceAdapter("run")
+        val incomplete = adapter.adapt(ArtemisSseEvent("action_start", """{"action":"tap"}""", "run"))
+        assertEquals(null, incomplete.step)
+        val unknown = adapter.adapt(ArtemisSseEvent("action_start", """{"action":"unknown"}""", "run"))
+        assertEquals(null, unknown.step)
+        assertTrue(unknown.publicEvents.isEmpty())
+        val nested = adapter.adapt(ArtemisSseEvent("action_start", """{"action":{"kind":"tap"}}""", "run"))
+        assertEquals(null, nested.step)
+    }
+
+    @Test
+    fun `missing partial and zero token snapshots remain distinguishable`() {
+        assertEquals(false, ArtemisUsageAdapter.toAgentUsage(ArtemisUsageSnapshot(2, null, null, null)).isKnown)
+        assertEquals(false, ArtemisUsageAdapter.toAgentUsage(ArtemisUsageSnapshot(2, 100, null, null)).isKnown)
+        val zero = ArtemisUsageAdapter.toAgentUsage(ArtemisUsageSnapshot(2, 0, 0, 0))
+        assertTrue(zero.isKnown)
+        assertEquals(0, zero.totalTokens)
+        val derived = ArtemisUsageAdapter.toPublicMetrics(ArtemisUsageSnapshot(2, 100, 50, null))
+        assertTrue(derived.tokenUsageKnown)
+        assertEquals(150, derived.totalTokens)
+        val large = ArtemisUsageAdapter.toAgentUsage(ArtemisUsageSnapshot(2, Long.MAX_VALUE, 50, null))
+        assertEquals(Int.MAX_VALUE, large.totalTokens)
+    }
+
 }

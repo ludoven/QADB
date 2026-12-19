@@ -2,6 +2,12 @@ package com.ludoven.adbtool
 
 import com.ludoven.adbtool.domain.terminal.TerminalController
 import com.ludoven.adbtool.domain.terminal.TerminalLineType
+import com.ludoven.adbtool.domain.adb.AdbCommandParser
+import com.ludoven.adbtool.domain.adb.ParsedCommand
+import com.ludoven.adbtool.domain.terminal.terminalTimeoutMs
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -50,8 +56,36 @@ class TerminalControllerPerformanceTest {
     }
 
     @Test
+    fun pickerWinsWhenBothDevicesAreStillConnected() {
+        val terminal = TerminalController()
+        val devices = listOf("A", "B")
+        terminal.bindDeviceState(devices, emptyMap(), "A")
+        terminal.bindDeviceState(devices, emptyMap(), "B")
+        assertEquals("B", terminal.session.value.deviceId)
+        terminal.executeInput("use A")
+        assertEquals("A", terminal.session.value.deviceId)
+        terminal.bindDeviceState(devices, emptyMap(), null)
+        assertEquals(null, terminal.session.value.deviceId)
+    }
+
+    @Test
+    fun streamingLogcatIgnoresSerialPrefixButClearStillTimesOut() {
+        fun timeout(input: String) =
+            (AdbCommandParser().parse(input, "A") as ParsedCommand.External).command.terminalTimeoutMs()
+        assertEquals(null, timeout("logcat"))
+        assertEquals(null, timeout("logcat error"))
+        assertEquals(null, timeout("adb -s B logcat"))
+        assertEquals(120_000L, timeout("logcat clear"))
+        assertEquals(120_000L, timeout("adb logcat -d"))
+        assertEquals(120_000L, timeout("shell echo logcat"))
+    }
+
+    @Test
     fun `terminal output should publish in batches instead of every line`() {
-        val controller = TerminalController()
+        // Pause the clock-driven flush while checking the independent count threshold.
+        val controller = TerminalController(scope = CoroutineScope(object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
+        }))
 
         repeat(39) { index ->
             controller.appendLineForTest("line-$index")
@@ -74,6 +108,7 @@ class TerminalControllerPerformanceTest {
             controller.appendLineForTest("line-$index")
         }
 
+        controller.flushPendingOutput()
         val lines = controller.session.value.lines
         assertEquals(5_000, lines.size)
         assertEquals("line-40", lines.first().text)

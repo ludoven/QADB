@@ -223,7 +223,7 @@ import com.ludoven.adbtool.agent.ArtemisEngineRuntime
 import com.ludoven.adbtool.agent.VisionMode
 import com.ludoven.adbtool.agent.artemis.ArtemisProfile
 import com.ludoven.adbtool.ui.icons.CompatIconVectors
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.ui.mac.AlertDialog
 import com.ludoven.adbtool.ui.mac.Button
 import com.ludoven.adbtool.ui.mac.ButtonDefaults
@@ -260,11 +260,11 @@ import java.io.File
 
 @Composable
 private fun SettingSection.label(): String = when (this) {
-    SettingSection.OVERVIEW -> l10n("概览", "Overview")
-    SettingSection.GENERAL -> l10n("通用", "General")
+    SettingSection.OVERVIEW -> tr("setting.overview")
+    SettingSection.GENERAL -> tr("setting.general")
     SettingSection.ADB -> stringResource(Res.string.adb_path_setting)
-    SettingSection.AI_AGENT -> l10n("实验功能", "Experimental")
-    SettingSection.ABOUT -> l10n("关于与更新", "About & Updates")
+    SettingSection.AI_AGENT -> tr("setting.experimental")
+    SettingSection.ABOUT -> tr("setting.about_updates")
 }
 
 private fun SettingSection.icon(): ImageVector = when (this) {
@@ -630,7 +630,7 @@ private fun SettingHeaderTrailingWidget(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = l10n("已是最新版", "Up to date"),
+                            text = tr("setting.up_to_date"),
                             color = SettingColors.Success,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
@@ -777,7 +777,7 @@ private fun SettingsValueRow(
 
 @Composable
 private fun updateStatusSummary(status: UpdateStatus): String = when (status) {
-    UpdateStatus.Idle -> l10n("尚未检查", "Not checked")
+    UpdateStatus.Idle -> tr("setting.not_checked")
     UpdateStatus.Checking -> stringResource(Res.string.update_checking)
     UpdateStatus.Downloading -> stringResource(Res.string.downloading_update)
     is UpdateStatus.UpToDate -> stringResource(Res.string.update_up_to_date, status.latestVersion)
@@ -810,22 +810,22 @@ private fun SettingsOverviewContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsSectionTitle(l10n("应用健康", "App health"))
+        SettingsSectionTitle(tr("setting.app_health"))
         SettingsGroup {
             SettingsNavigationRow(
-                title = if (adbEnvironment.isReady) l10n("一切正常", "Everything is ready") else l10n("需要处理", "Needs attention"),
+                title = if (adbEnvironment.isReady) tr("setting.everything_is_ready") else tr("setting.needs_attention"),
                 description = if (adbEnvironment.isReady) {
-                    l10n("ADB 环境可用，各项核心功能已就绪", "ADB is available and core features are ready")
+                    tr("setting.adb_is_available_and_core_features_are")
                 } else {
                     adbEnvironment.message ?: stringResource(Res.string.adb_environment_failed)
                 },
-                value = if (adbEnvironment.isReady) l10n("正常", "Healthy") else l10n("未就绪", "Not ready"),
+                value = if (adbEnvironment.isReady) tr("setting.healthy") else tr("setting.not_ready"),
                 tone = if (adbEnvironment.isReady) StatusTone.Positive else StatusTone.Danger,
                 onClick = onOpenAdb
             )
         }
 
-        SettingsSectionTitle(l10n("常用设置", "Common settings"))
+        SettingsSectionTitle(tr("setting.common_settings"))
         SettingsGroup {
             SettingSwitchRow(
                 title = stringResource(Res.string.settings_pref_auto_detect_title),
@@ -842,7 +842,7 @@ private fun SettingsOverviewContent(
             )
         }
 
-        SettingsSectionTitle(l10n("系统状态", "System status"))
+        SettingsSectionTitle(tr("setting.system_status"))
         SettingsGroup {
             SettingsNavigationRow(
                 title = stringResource(Res.string.adb_path_setting),
@@ -853,26 +853,26 @@ private fun SettingsOverviewContent(
             )
             SectionDivider()
             SettingsNavigationRow(
-                title = l10n("AI Agent（Beta）", "AI Agent (Beta)"),
+                title = tr("setting.ai_agent_beta"),
                 description = if (agentFeatureEnabled) {
                     stringResource(Res.string.ai_agent_beta_enabled_desc)
                 } else {
                     stringResource(Res.string.ai_agent_beta_disabled_desc)
                 },
-                value = if (agentFeatureEnabled) l10n("已启用", "Enabled") else l10n("未启用", "Disabled"),
+                value = if (agentFeatureEnabled) tr("setting.enabled") else tr("setting.disabled"),
                 tone = if (agentFeatureEnabled) StatusTone.Positive else StatusTone.Neutral,
                 onClick = onOpenAgent
             )
             SectionDivider()
             SettingsNavigationRow(
-                title = l10n("更新", "Updates"),
-                description = l10n("查看当前版本与最近检查结果", "Review the installed version and latest check"),
+                title = tr("setting.updates"),
+                description = tr("setting.review_the_installed_version_and_latest_check"),
                 value = updateStatusSummary(updateStatus),
                 onClick = onOpenUpdates
             )
         }
 
-        SettingsSectionTitle(l10n("快速操作", "Quick actions"))
+        SettingsSectionTitle(tr("setting.quick_actions"))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
@@ -888,7 +888,7 @@ private fun SettingsOverviewContent(
                 onClick = onOpenAdb
             )
             SettingActionButton(
-                text = l10n("配置 AI Agent", "Configure AI Agent"),
+                text = tr("setting.configure_ai_agent"),
                 icon = IconParkIcons.Sparkles,
                 onClick = onOpenAgent,
                 primary = true
@@ -897,7 +897,7 @@ private fun SettingsOverviewContent(
 
         if (selectedDeviceId == null) {
             Text(
-                text = l10n("当前未连接设备，设备相关设置将在连接后生效。", "No device is connected. Device-specific settings apply after connection."),
+                text = tr("setting.no_device_is_connected_device_specific_settings"),
                 color = SettingColors.Muted,
                 fontSize = 11.5.sp
             )
@@ -917,10 +917,10 @@ private fun SettingsAboutContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsSectionTitle(l10n("关于 QADB", "About QADB"))
+        SettingsSectionTitle(tr("setting.about_qadb"))
         SettingsGroup {
             SettingsValueRow(
-                title = l10n("当前版本", "Current version"),
+                title = tr("setting.current_version"),
                 description = stringResource(Res.string.settings_update_current_version_desc),
                 value = "v$currentVersionLabel"
             )
@@ -932,9 +932,9 @@ private fun SettingsAboutContent(
             )
             SectionDivider()
             SettingsValueRow(
-                title = l10n("更新通道", "Update channel"),
-                description = l10n("接收稳定版本更新", "Receive stable releases"),
-                value = l10n("稳定版", "Stable")
+                title = tr("setting.update_channel"),
+                description = tr("setting.receive_stable_releases"),
+                value = tr("setting.stable")
             )
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -1210,7 +1210,7 @@ fun SettingScreen(selectedDeviceId: String? = null) {
                         val sourceText = settingAdbSourceText(adbEnvironment.source)
                         val isCheckingAdb = !adbEnvironment.isReady &&
                             adbEnvironment.source == AdbPathManager.AdbSource.NONE &&
-                            adbEnvironment.message?.contains("检测") == true
+                            adbEnvironment.isChecking
                         val statusText = if (adbEnvironment.isReady) {
                             stringResource(Res.string.adb_environment_ready)
                         } else if (isCheckingAdb) {
@@ -1337,7 +1337,7 @@ fun SettingScreen(selectedDeviceId: String? = null) {
                                                 modifier = Modifier.size(12.dp)
                                             )
                                             Text(
-                                                text = l10n("在访达中显示", "Reveal in Finder"),
+                                                text = tr("setting.reveal_in_finder"),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = if (isRevealHovered) SettingColors.Primary else SettingColors.SecondaryText,
                                                 fontSize = 11.sp,
@@ -1709,9 +1709,9 @@ private fun AiModelSettingsSection() {
         val profile = providerProfiles.firstOrNull { it.id == brainProfileId }
         val attestation = profile?.let(providerRepository::capabilityAttestation)
         if (attestation == null) {
-            "$configured · ${l10n("能力未验证", "Capabilities not verified")}"
+            "$configured · ${tr("setting.capabilities_not_verified")}"
         } else {
-            "$configured · ${l10n("已验证", "Verified")} ${attestation.tier.name}"
+            "$configured · ${tr("setting.verified")} ${attestation.tier.name}"
         }
     } else {
         stringResource(Res.string.ai_model_not_configured_desc)
@@ -1773,11 +1773,8 @@ private fun AiModelSettingsSection() {
         }
 
         SettingSwitchRow(
-            title = l10n("Artemis 实验引擎", "Experimental Artemis engine"),
-            description = l10n(
-                "启用后仅使用本机 Artemis；未通过就绪检查时阻止发送，不会回退 Screenshot。运行中的任务不受设置变更影响。",
-                "Uses local Artemis exclusively when enabled. Sending is blocked until ready and never falls back to Screenshot. Active tasks are unaffected."
-            ),
+            title = tr("setting.experimental_artemis_engine"),
+            description = tr("setting.uses_local_artemis_exclusively_when_enabled_sending"),
             checked = artemisConfiguration.enabled,
             onCheckedChange = { enabled ->
                 artemisPreferences.setConfiguration(artemisConfiguration.copy(enabled = enabled))
@@ -1791,10 +1788,7 @@ private fun AiModelSettingsSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = l10n(
-                    "实验配置：${artemisConfiguration.profile.name} · ${artemisConfiguration.baseUrl}",
-                    "Experimental profile: ${artemisConfiguration.profile.name} · ${artemisConfiguration.baseUrl}"
-                ),
+                text = tr("setting.experimental_profile", artemisConfiguration.profile.name, artemisConfiguration.baseUrl),
                 modifier = Modifier.weight(1f),
                 color = SettingColors.SecondaryText,
                 fontSize = 11.5.sp,
@@ -1895,7 +1889,7 @@ internal fun AiModelConfigDialog(
             val result = runCatching {
                 val key = apiKey.trim().ifBlank { repository.loadApiKey().orEmpty() }
                 require(key.isNotBlank()) {
-                    l10n("请先填写 API Key 再获取模型列表", "Enter an API key before fetching models")
+                    tr("setting.enter_an_api_key_before_fetching_models")
                 }
                 AgentModelCatalog.fetchModelIds(providerRepository.legacyPreview(currentConfig(), key))
             }
@@ -1903,12 +1897,12 @@ internal fun AiModelConfigDialog(
                 onSuccess = { ids ->
                     modelOptions = ids
                     modelFetchError = ids.takeIf { it.isEmpty() }?.let {
-                        l10n("接口未返回任何模型", "The endpoint returned no models")
+                        tr("setting.the_endpoint_returned_no_models")
                     }
                 },
                 onFailure = { error ->
                     modelOptions = null
-                    modelFetchError = error.message ?: l10n("获取模型列表失败", "Failed to fetch model list")
+                    modelFetchError = error.message ?: tr("setting.failed_to_fetch_model_list")
                 }
             )
             isLoadingModels = false
@@ -1993,7 +1987,7 @@ internal fun AiModelConfigDialog(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = l10n("服务商预设", "Provider presets"),
+                            text = tr("setting.provider_presets"),
                             color = SettingColors.SecondaryText,
                             fontSize = 11.sp
                         )
@@ -2090,9 +2084,9 @@ internal fun AiModelConfigDialog(
                             ) {
                                 Text(
                                     text = if (modelOptions == null) {
-                                        l10n("获取模型列表", "Fetch model list")
+                                        tr("setting.fetch_model_list")
                                     } else {
-                                        l10n("收起模型列表", "Hide model list")
+                                        tr("setting.hide_model_list")
                                     },
                                     color = SettingColors.Primary,
                                     fontSize = 11.sp
@@ -2131,7 +2125,7 @@ internal fun AiModelConfigDialog(
                                             color = SettingColors.Primary
                                         )
                                         Text(
-                                            text = l10n("获取中…", "Loading…"),
+                                            text = tr("setting.loading"),
                                             color = SettingColors.SecondaryText,
                                             fontSize = 11.5.sp
                                         )
@@ -2191,17 +2185,14 @@ internal fun AiModelConfigDialog(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = l10n("视觉能力", "Vision capability"),
+                                text = tr("setting.vision_capability"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = SettingColors.Text,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 12.5.sp
                             )
                             Text(
-                                text = l10n(
-                                    "Agent 每一步都需要最新截图，不能切换为纯文本模式。",
-                                    "Every Agent step requires a fresh screenshot; text-only mode is unavailable."
-                                ),
+                                text = tr("setting.every_agent_step_requires_a_fresh_screenshot"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SettingColors.SecondaryText,
                                 fontSize = 11.5.sp
@@ -2214,7 +2205,7 @@ internal fun AiModelConfigDialog(
                                 .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = l10n("强制开启", "Required"),
+                                text = tr("setting.required"),
                                 color = SettingColors.Primary,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -2306,12 +2297,9 @@ internal fun AiModelConfigDialog(
                                     result.getOrNull()?.tier?.let { it < AgentCapabilityTier.L3_VISUAL_AGENT } == true
                                 statusMessage = result.exceptionOrNull()?.message ?: result.getOrNull()?.let { report ->
                                     if (report.tier >= AgentCapabilityTier.L3_VISUAL_AGENT) {
-                                        "$testSuccessText · ${l10n("能力等级", "Capability tier")} ${report.tier.name}"
+                                        "$testSuccessText · ${tr("setting.capability_tier")} ${report.tier.name}"
                                     } else {
-                                        l10n(
-                                            "连接成功，但模型未通过视觉与工具调用能力测试（需要 L3，当前 ${report.tier.name}）。",
-                                            "Connection succeeded, but the model did not pass the visual tool-use test (L3 required, current ${report.tier.name})."
-                                        )
+                                        tr("setting.connection_succeeded_but_the_model_did_not", report.tier.name)
                                     }
                                 } ?: testSuccessText
                                 isTesting = false

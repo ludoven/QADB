@@ -72,8 +72,7 @@ object GitHubUpdateManager {
     suspend fun downloadAndInstall(asset: GitHubAssetResponse): Result<Path> = withContext(Dispatchers.IO) {
         runCatching {
             val tempDir = Files.createTempDirectory("qadb-update-")
-            val sanitizedName = asset.name.ifBlank { "QADB-update.bin" }
-            val outputPath = tempDir.resolve(sanitizedName)
+            val outputPath = installerDownloadPath(tempDir, asset.name)
             downloadFile(asset.downloadUrl, outputPath)
             openInstaller(outputPath.toFile())
             outputPath
@@ -172,9 +171,18 @@ object GitHubUpdateManager {
         throw IllegalStateException("Desktop open is not supported on this system.")
     }
 
-    private fun selectInstallerAsset(
+    internal fun installerDownloadPath(directory: Path, name: String): Path {
+        require(name.isNotBlank() && name != "." && name != ".." &&
+            name.none { it == '/' || it == '\\' || it == ':' || it.isISOControl() }) {
+            "Invalid installer filename"
+        }
+        return directory.resolve(name)
+    }
+
+    internal fun selectInstallerAsset(
         assets: List<GitHubAssetResponse>,
-        platform: Platform
+        platform: Platform,
+        architecture: String = System.getProperty("os.arch")
     ): GitHubAssetResponse? {
         if (assets.isEmpty()) return null
         val preferredExtensions = when (platform) {
@@ -185,13 +193,30 @@ object GitHubUpdateManager {
         }
         if (preferredExtensions.isEmpty()) return null
 
+        val currentArch = when (architecture.lowercase()) {
+            "aarch64", "arm64" -> "arm64"
+            "amd64", "x86_64", "x64" -> "x64"
+            else -> return null
+        }
+        fun assetArch(name: String): String? {
+            val tokens = name.lowercase().split(Regex("[^a-z0-9]+"))
+            return when {
+                tokens.any { it in setOf("arm64", "aarch64") } -> "arm64"
+                tokens.any { it in setOf("x64", "amd64") } || "x86_64" in name.lowercase() -> "x64"
+                tokens.any { it in setOf("x86", "i386", "i686", "armv7") } -> "unsupported"
+                else -> null
+            }
+        }
         return assets
             .filter { asset -> preferredExtensions.any { ext -> asset.name.endsWith(ext, ignoreCase = true) } }
-            .sortedBy { asset ->
+            .filter { asset -> assetArch(asset.name).let { it == null || it == currentArch } }
+            .sortedWith(compareBy<GitHubAssetResponse> { asset ->
+                if (assetArch(asset.name) == currentArch) 0 else 1
+            }.thenBy { asset ->
                 preferredExtensions.indexOfFirst { ext -> asset.name.endsWith(ext, ignoreCase = true) }.let { idx ->
                     if (idx == -1) Int.MAX_VALUE else idx
                 }
-            }
+            }.thenBy { it.name })
             .firstOrNull()
     }
 
@@ -226,7 +251,7 @@ object GitHubUpdateManager {
             .ifEmpty { listOf(0) }
     }
 
-    private enum class Platform {
+    internal enum class Platform {
         Mac,
         Windows,
         Linux,

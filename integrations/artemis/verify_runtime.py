@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from test_worker_policy import run as test_worker_policy
+from test_model_config import run as test_model_config
 
 
 ROOT = Path(__file__).resolve().parent
@@ -44,7 +45,7 @@ def main() -> int:
     with TemporaryDirectory(prefix="qadb-artemis-verify-") as directory:
         clean_checkout = Path(directory) / "upstream"
         subprocess.check_call([
-            "git", "clone", "--no-hardlinks", "--quiet", str(checkout), str(clean_checkout)
+            "git", "clone", "--config", "core.autocrlf=false", "--no-hardlinks", "--quiet", str(checkout), str(clean_checkout)
         ])
         for patch in patches:
             if subprocess.run(
@@ -55,6 +56,8 @@ def main() -> int:
             subprocess.check_call([
                 "git", "-C", str(clean_checkout), "apply", str(patch)
             ])
+        if not test_model_config(clean_checkout):
+            raise SystemExit("patched model configuration tests failed")
         if not test_worker_policy(clean_checkout):
             raise SystemExit("patched worker policy tests failed")
     for item in manifest.get("bridge", {}).get("payload", []):

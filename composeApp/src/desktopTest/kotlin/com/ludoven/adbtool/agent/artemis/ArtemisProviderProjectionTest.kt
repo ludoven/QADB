@@ -1,5 +1,8 @@
 package com.ludoven.adbtool.agent.artemis
 
+import com.ludoven.adbtool.agent.*
+import kotlin.test.assertFailsWith
+import kotlinx.serialization.json.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -66,4 +69,27 @@ class ArtemisProviderProjectionTest {
         val env = ArtemisProviderProjection.project(profile)
         assertTrue(env.isEmpty())
     }
+    @Test
+    fun `resolved provider uses declared protocol and selected model instead of name heuristics`() {
+        val provider = ResolvedAgentProvider(AgentModelRole.BRAIN, AgentProviderProfile(
+            id = "proxy", name = "Proxy", baseUrl = "https://proxy.example/v1/chat/completions",
+            defaultModel = "claude-via-openai", capabilities = AgentCapabilities(vision = true)
+        ), "private-key")
+        val env = ArtemisProviderProjection.project(provider)
+        assertEquals("https://proxy.example/v1", env["OPENAI_BASE_URL"])
+        assertEquals("private-key", env["OPENAI_API_KEY"])
+        assertTrue("ANTHROPIC_API_KEY" !in env)
+        val model = Json.parseToJsonElement(env.getValue("QADB_ARTEMIS_LLM_CONFIG")).jsonObject.getValue("default").jsonObject
+        assertEquals("openai", model.getValue("provider").jsonPrimitive.content)
+        assertEquals("claude-via-openai", model.getValue("model").jsonPrimitive.content)
+        assertEquals(model.getValue("model"), model.getValue("fallback").jsonObject.getValue("model"))
+        assertTrue(!env.getValue("QADB_ARTEMIS_LLM_CONFIG").contains("private-key"))
+        assertFailsWith<IllegalArgumentException> {
+            ArtemisProviderProjection.project(provider.copy(secretHeaders = mapOf("X-Custom" to "secret")))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            ArtemisProviderProjection.project(provider.copy(profile = provider.profile.copy(authType = AgentProviderAuthType.NONE)))
+        }
+    }
+
 }

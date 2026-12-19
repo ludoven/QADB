@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ludoven.adbtool.UiTokens
 import com.ludoven.adbtool.ui.icons.IconParkIcons
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.LogViewModel
 import com.ludoven.adbtool.widget.ProductTab
 import com.ludoven.adbtool.widget.ProductTabBar
@@ -39,8 +39,8 @@ fun DiagnosticsScreen(
 ) {
     var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
     val tabs = listOf(
-        ProductTab(DiagnosticsTab.Logs, l10n("日志", "Logs"), IconParkIcons.List),
-        ProductTab(DiagnosticsTab.Processes, l10n("进程", "Processes"), IconParkIcons.ChartLine)
+        ProductTab(DiagnosticsTab.Logs, tr("diagnostics.logs"), IconParkIcons.List),
+        ProductTab(DiagnosticsTab.Processes, tr("diagnostics.processes"), IconParkIcons.ChartLine)
     )
 
     Surface(

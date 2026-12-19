@@ -88,7 +88,7 @@ import com.ludoven.adbtool.ui.mac.bodySmall
 import com.ludoven.adbtool.ui.mac.headlineSmall
 import com.ludoven.adbtool.ui.mac.titleMedium
 import com.ludoven.adbtool.util.isWirelessAdbConnection
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.viewmodel.DeviceMirrorViewModel
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -207,7 +207,7 @@ fun DeviceMirrorScreen(
         IntOption("1080", 1080),
         IntOption("1280", 1280),
         IntOption("1920", 1920),
-        IntOption(l10n("不限制", "No limit"), null)
+        IntOption(tr("device_mirror.no_limit"), null)
     )
     val maxFpsOptions = listOf(
         IntOption("30", 30),
@@ -277,6 +277,7 @@ fun DeviceMirrorScreen(
                         currentDevice = runningDeviceId,
                         connectionType = resolveConnectionType(runningDeviceId),
                         deviceConnectionStateLabel = connectionStateLabel,
+                        connected = deviceConnectionState == "device",
                         mirrorRunning = mirrorRunning,
                         runtimeText = runtimeText,
                         onPrimaryAction = {
@@ -298,10 +299,7 @@ fun DeviceMirrorScreen(
                     )
                 } else if (!hasDevice && !collapseSettings) {
                     Text(
-                        text = l10n(
-                            "连接 Android 设备后即可启动镜像",
-                            "Connect an Android device to start mirroring."
-                        ),
+                        text = tr("device_mirror.connect_an_android_device_to_start_mirroring"),
                         color = MirrorColors.SecondaryText,
                         style = MaterialTheme.typography.bodyMedium,
                         fontSize = UiTokens.TextBody
@@ -321,14 +319,11 @@ fun DeviceMirrorScreen(
 
                 if (showRuntimeControls) {
                     Section(
-                        title = l10n("快捷控制", "Quick Controls")
+                        title = tr("device_mirror.quick_controls")
                     ) {
                         if (inputInjectionBlocked) {
                             Text(
-                                text = l10n(
-                                    "当前设备拒绝 ADB 输入注入，请在开发者选项开启“USB 调试（安全设置）”。",
-                                    "Input injection is blocked. Enable USB debugging (security settings) in developer options."
-                                ),
+                                text = tr("device_mirror.input_injection_is_blocked_enable_usb_debugging"),
                                 color = MirrorColors.Danger,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontSize = UiTokens.TextBody
@@ -379,8 +374,8 @@ internal fun MirrorSettingsSections(
     ) {
         // Preset Profile Cards Section
         MirrorSettingsGroupCard(
-            title = l10n("镜像画质模式", "Mirror Quality Mode"),
-            subtitle = l10n("选择预设的画质与性能策略，或手动自定义核心参数", "Select a preset quality strategy or configure manually"),
+            title = tr("device_mirror.mirror_quality_mode"),
+            subtitle = tr("device_mirror.select_a_preset_quality_strategy_or_configure"),
             icon = IconParkIcons.CastScreen
         ) {
             MirrorProfileCards(
@@ -412,30 +407,30 @@ internal fun MirrorSettingsSections(
 
         // Basic experience options
         MirrorSettingsGroupCard(
-            title = l10n("基础与交互选项", "Basic Experience"),
-            subtitle = l10n("桌面窗口与 Android 设备基础交互协同行为", "Basic desktop and device interaction settings"),
+            title = tr("device_mirror.basic_experience"),
+            subtitle = tr("device_mirror.basic_desktop_and_device_interaction_settings"),
             icon = IconParkIcons.Setting
         ) {
             MirrorSwitchPairRow(
-                title = l10n("始终置顶窗口", "Always on top"),
-                description = l10n("镜像窗口始终保持在其他桌面窗口上方", "Keep mirror window above all other windows."),
+                title = tr("device_mirror.always_on_top"),
+                description = tr("device_mirror.keep_mirror_window_above_all_other_windows"),
                 checked = settings.alwaysOnTop,
                 onCheckedChange = { onUpdateSettings(settings.copy(alwaysOnTop = it)) },
                 second = MirrorSwitchItemData(
-                    title = l10n("同步设备音频", "Sync device audio"),
-                    description = l10n("镜像时将设备声音同步至电脑端播放", "Stream device audio to desktop speakers."),
+                    title = tr("device_mirror.sync_device_audio"),
+                    description = tr("device_mirror.stream_device_audio_to_desktop_speakers"),
                     checked = settings.audioEnabled,
                     onCheckedChange = { onUpdateSettings(settings.copy(audioEnabled = it)) }
                 )
             )
             MirrorSwitchPairRow(
-                title = l10n("保持设备亮屏", "Keep device awake"),
-                description = l10n("镜像运行期间防止设备自动休眠息屏", "Prevent screen timeout while mirroring."),
+                title = tr("device_mirror.keep_device_awake"),
+                description = tr("device_mirror.prevent_screen_timeout_while_mirroring"),
                 checked = settings.stayAwake,
                 onCheckedChange = { onUpdateSettings(settings.copy(stayAwake = it)) },
                 second = MirrorSwitchItemData(
-                    title = l10n("显示触摸轨迹", "Show touch feedback"),
-                    description = l10n("在设备屏幕上显示手指触摸圆点轨迹", "Show touch position dots on device."),
+                    title = tr("device_mirror.show_touch_feedback"),
+                    description = tr("device_mirror.show_touch_position_dots_on_device"),
                     checked = settings.showTouches,
                     onCheckedChange = { onUpdateSettings(settings.copy(showTouches = it)) }
                 )
@@ -444,18 +439,18 @@ internal fun MirrorSettingsSections(
 
         // Window behavior options
         MirrorSettingsGroupCard(
-            title = l10n("窗口显示选项", "Window Behavior"),
-            subtitle = l10n("配置镜像窗口启动时的展现形式与边框风格", "Window appearance and fullscreen behavior"),
+            title = tr("device_mirror.window_behavior"),
+            subtitle = tr("device_mirror.window_appearance_and_fullscreen_behavior"),
             icon = IconParkIcons.CastScreen
         ) {
             MirrorSwitchPairRow(
-                title = l10n("启动后全屏显示", "Start in fullscreen"),
-                description = l10n("打开镜像窗口后自动进入全屏显示模式", "Automatically expand mirror to fullscreen."),
+                title = tr("device_mirror.start_in_fullscreen"),
+                description = tr("device_mirror.automatically_expand_mirror_to_fullscreen"),
                 checked = settings.fullscreen,
                 onCheckedChange = { onUpdateSettings(settings.copy(fullscreen = it)) },
                 second = MirrorSwitchItemData(
-                    title = l10n("隐藏窗口边框", "Hide window borders"),
-                    description = l10n("移除窗口原生标题栏与系统外边框", "Borderless clean window presentation."),
+                    title = tr("device_mirror.hide_window_borders"),
+                    description = tr("device_mirror.borderless_clean_window_presentation"),
                     checked = settings.borderless,
                     onCheckedChange = { onUpdateSettings(settings.copy(borderless = it)) }
                 )
@@ -464,18 +459,18 @@ internal fun MirrorSettingsSections(
 
         // Power and screen options
         MirrorSettingsGroupCard(
-            title = l10n("设备屏幕与电源", "Device Screen & Power"),
-            subtitle = l10n("镜像期间设备端屏幕的电源与熄屏策略", "Control device screen power state during mirroring"),
+            title = tr("device_mirror.device_screen_power"),
+            subtitle = tr("device_mirror.control_device_screen_power_state_during_mirroring"),
             icon = Icons.Default.PowerSettingsNew
         ) {
             MirrorSwitchPairRow(
-                title = l10n("镜像时关闭设备屏幕", "Turn off screen while mirroring"),
-                description = l10n("镜像开启后自动关闭设备屏幕以省电降温", "Turn off device display to save battery."),
+                title = tr("device_mirror.turn_off_screen_while_mirroring"),
+                description = tr("device_mirror.turn_off_device_display_to_save_battery"),
                 checked = settings.turnScreenOffOnStart,
                 onCheckedChange = { onUpdateSettings(settings.copy(turnScreenOffOnStart = it)) },
                 second = MirrorSwitchItemData(
-                    title = l10n("结束后关闭设备屏幕", "Power off screen when mirror ends"),
-                    description = l10n("关闭镜像窗口时自动将设备锁屏", "Automatically lock device on mirror close."),
+                    title = tr("device_mirror.power_off_screen_when_mirror_ends"),
+                    description = tr("device_mirror.automatically_lock_device_on_mirror_close"),
                     checked = settings.powerOffOnClose,
                     onCheckedChange = { onUpdateSettings(settings.copy(powerOffOnClose = it)) }
                 )
@@ -493,23 +488,23 @@ internal fun MirrorProfileCards(
     val profiles = listOf(
         Triple(
             MirrorLaunchProfile.SMOOTH,
-            Pair(l10n("流畅优先", "Smooth"), l10n("推荐日常", "Recommended")),
+            Pair(tr("device_mirror.smooth"), tr("device_mirror.recommended")),
             Pair("1280 × 720 · 60 fps · 8M", IconParkIcons.Speed)
         ),
         Triple(
             MirrorLaunchProfile.CLEAR,
-            Pair(l10n("清晰优先", "Clear"), l10n("高清演示", "High Def")),
+            Pair(tr("device_mirror.clear"), tr("device_mirror.high_def")),
             Pair("1920 × 1080 · 60 fps · 16M", IconParkIcons.Eye)
         ),
         Triple(
             MirrorLaunchProfile.LOW_LATENCY,
-            Pair(l10n("低延迟", "Low latency"), l10n("Wi‑Fi 优选", "Wi‑Fi")),
+            Pair(tr("device_mirror.low_latency"), tr("device_mirror.wi_fi")),
             Pair("1280 × 720 · 60 fps · 4M", IconParkIcons.Wifi)
         ),
         Triple(
             MirrorLaunchProfile.CUSTOM,
-            Pair(l10n("自定义参数", "Custom"), l10n("高级配置", "Advanced")),
-            Pair(l10n("手动调整分辨率、帧率与码率", "Manual resolution, FPS, bitrate"), IconParkIcons.Setting)
+            Pair(tr("device_mirror.custom"), tr("device_mirror.advanced")),
+            Pair(tr("device_mirror.manual_resolution_fps_bitrate"), IconParkIcons.Setting)
         )
     )
 
@@ -708,7 +703,7 @@ private fun MirrorStatusSettingsPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = l10n("设备概览", "Device overview"),
+                    text = tr("device_mirror.device_overview"),
                     style = MaterialTheme.typography.titleMedium,
                     color = ControlVisualTokens.Text,
                     fontWeight = FontWeight.Bold,
@@ -722,7 +717,7 @@ private fun MirrorStatusSettingsPanel(
                             .padding(horizontal = 8.dp, vertical = 2.5.dp)
                     ) {
                         Text(
-                            text = l10n("已连接 · $connectionType", "Connected · $connectionType"),
+                            text = tr("device_mirror.connected", connectionType),
                             color = ControlVisualTokens.Success,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
@@ -763,7 +758,7 @@ private fun MirrorStatusSettingsPanel(
                         Text(
                             text = deviceDisplayName?.takeIf { it.isNotBlank() }
                                 ?: currentDevice
-                                ?: l10n("未选择设备", "No device selected"),
+                                ?: tr("device_mirror.no_device_selected"),
                             color = ControlVisualTokens.Text,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
@@ -785,7 +780,7 @@ private fun MirrorStatusSettingsPanel(
                 OverviewMetric(
                     modifier = Modifier.weight(0.75f),
                     icon = IconParkIcons.Wifi,
-                    label = l10n("连接方式", "Connection"),
+                    label = tr("device_mirror.connection"),
                     value = if (hasDevice) connectionType else "--",
                     cardText = ControlVisualTokens.Text,
                     secondaryText = ControlVisualTokens.Muted
@@ -795,8 +790,8 @@ private fun MirrorStatusSettingsPanel(
                 OverviewMetric(
                     modifier = Modifier.weight(0.75f),
                     icon = Icons.Default.ViewAgenda,
-                    label = l10n("镜像状态", "Mirror status"),
-                    value = if (mirrorRunning) l10n("已启动", "Running") else l10n("未启动", "Not started"),
+                    label = tr("device_mirror.mirror_status"),
+                    value = if (mirrorRunning) tr("device_mirror.running") else tr("device_mirror.not_started"),
                     cardText = if (mirrorRunning) ControlVisualTokens.Success else ControlVisualTokens.Text,
                     secondaryText = ControlVisualTokens.Muted
                 )
@@ -823,7 +818,7 @@ private fun MirrorStatusSettingsPanel(
                         verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
                         Text(
-                            text = l10n("镜像设置", "Mirror settings"),
+                            text = tr("device_mirror.mirror_settings"),
                             color = ControlVisualTokens.Muted,
                             fontSize = 11.5.sp
                         )
@@ -902,7 +897,7 @@ private fun OverviewDivider() {
 
 @Composable
 private fun mirrorSettingsSummary(settings: DeviceMirrorSettings): String {
-    val size = settings.maxSize?.toString() ?: l10n("原始", "Original")
+    val size = settings.maxSize?.toString() ?: tr("device_mirror.original")
     return "$size × ${settings.maxFps}fps · ${settings.videoBitRate}"
 }
 
@@ -961,14 +956,14 @@ internal fun MirrorSettingsDialog(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                text = l10n("镜像与控制配置", "Mirror & Control Settings"),
+                                text = tr("device_mirror.mirror_control_settings"),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = ControlVisualTokens.Text,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.5.sp
                             )
                             Text(
-                                text = l10n("调整画质预设、分辨率码率与窗口设备协同行为", "Adjust quality presets, resolution, bitrate, and window behavior"),
+                                text = tr("device_mirror.adjust_quality_presets_resolution_bitrate_and_window"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ControlVisualTokens.Muted,
                                 fontSize = 12.sp
@@ -985,7 +980,7 @@ internal fun MirrorSettingsDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = l10n("关闭", "Close"),
+                            contentDescription = tr("device_mirror.close"),
                             tint = ControlVisualTokens.Muted,
                             modifier = Modifier.size(15.dp)
                         )
@@ -1031,7 +1026,7 @@ internal fun MirrorSettingsDialog(
                         onClick = { onSelectProfile(MirrorLaunchProfile.SMOOTH) }
                     ) {
                         Text(
-                            text = l10n("恢复默认", "Reset Default"),
+                            text = tr("device_mirror.reset_default"),
                             color = ControlVisualTokens.Muted,
                             fontSize = 12.5.sp
                         )
@@ -1047,7 +1042,7 @@ internal fun MirrorSettingsDialog(
                         )
                     ) {
                         Text(
-                            text = l10n("完成", "Done"),
+                            text = tr("device_mirror.done"),
                             fontWeight = FontWeight.SemiBold,
                             color = QadbColors.onPrimary,
                             fontSize = 12.5.sp
@@ -1061,10 +1056,10 @@ internal fun MirrorSettingsDialog(
 
 private fun profileLabel(profile: MirrorLaunchProfile): String {
     return when (profile) {
-        MirrorLaunchProfile.SMOOTH -> l10n("流畅优先", "Smooth")
-        MirrorLaunchProfile.CLEAR -> l10n("清晰优先", "Clear")
-        MirrorLaunchProfile.LOW_LATENCY -> l10n("低延迟", "Low latency")
-        MirrorLaunchProfile.CUSTOM -> l10n("自定义", "Custom")
+        MirrorLaunchProfile.SMOOTH -> tr("device_mirror.smooth")
+        MirrorLaunchProfile.CLEAR -> tr("device_mirror.clear")
+        MirrorLaunchProfile.LOW_LATENCY -> tr("device_mirror.low_latency")
+        MirrorLaunchProfile.CUSTOM -> tr("device_mirror.custom_2")
     }
 }
 
@@ -1081,17 +1076,14 @@ private fun HeaderSection(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)) {
             Text(
-                text = l10n("设备镜像", "Device Mirror"),
+                text = tr("device_mirror.device_mirror"),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MirrorColors.PrimaryText,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = UiTokens.TextPageTitle
             )
             Text(
-                text = l10n(
-                    "通过 scrcpy 在独立窗口中查看并控制 Android 设备",
-                    "Use scrcpy to view and control Android devices in a standalone window"
-                ),
+                text = tr("device_mirror.use_scrcpy_to_view_and_control_android"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MirrorColors.SecondaryText,
                 fontSize = UiTokens.TextBody
@@ -1104,8 +1096,8 @@ private fun HeaderSection(
             border = androidx.compose.foundation.BorderStroke(1.dp, MirrorColors.Divider)
         ) {
             Text(
-                text = if (connected) l10n("已连接 · $connectionType", "Connected · $connectionType")
-                else l10n("未连接", "Disconnected"),
+                text = if (connected) tr("device_mirror.connected", connectionType)
+                else tr("device_mirror.disconnected"),
                 modifier = Modifier.padding(horizontal = UiTokens.SpaceMedium, vertical = UiTokens.SpaceSmall),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (connected) MirrorColors.Primary else MirrorColors.SecondaryText,
@@ -1121,6 +1113,7 @@ private fun MirrorStatusPanel(
     currentDevice: String?,
     connectionType: String,
     deviceConnectionStateLabel: String,
+    connected: Boolean,
     mirrorRunning: Boolean,
     runtimeText: String,
     onPrimaryAction: () -> Unit
@@ -1141,21 +1134,20 @@ private fun MirrorStatusPanel(
             verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
         ) {
             StatusLine(
-                label = l10n("当前设备", "Current device"),
-                value = currentDevice ?: l10n("未连接", "Disconnected"),
+                label = tr("device_mirror.current_device"),
+                value = currentDevice ?: tr("device_mirror.disconnected"),
                 ellipsize = true
             )
             StatusLine(
-                label = l10n("连接方式", "Connection"),
+                label = tr("device_mirror.connection"),
                 value = if (hasDevice) connectionType else "--"
             )
             StatusLine(
-                label = l10n("连接状态", "Connection state"),
+                label = tr("device_mirror.connection_state"),
                 value = if (hasDevice) deviceConnectionStateLabel else "--",
                 statusColor = when {
                     !hasDevice -> MirrorColors.SecondaryText
-                    deviceConnectionStateLabel.contains("device", ignoreCase = true) ||
-                        deviceConnectionStateLabel.contains("可用") -> MirrorColors.Success
+                    connected -> MirrorColors.Success
                     else -> MirrorColors.Danger
                 }
             )
@@ -1166,13 +1158,13 @@ private fun MirrorStatusPanel(
             verticalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
         ) {
             StatusLine(
-                label = l10n("镜像窗口状态", "Mirror status"),
-                value = if (mirrorRunning) l10n("运行中", "Running") else l10n("未启动", "Not started"),
+                label = tr("device_mirror.mirror_status_2"),
+                value = if (mirrorRunning) tr("device_mirror.running_2") else tr("device_mirror.not_started"),
                 statusColor = if (mirrorRunning) MirrorColors.Success else MirrorColors.SecondaryText,
                 withStatusDot = mirrorRunning
             )
             StatusLine(
-                label = l10n("运行时长", "Runtime"),
+                label = tr("device_mirror.runtime"),
                 value = if (mirrorRunning) runtimeText else "--"
             )
         }
@@ -1198,9 +1190,9 @@ private fun MirrorStatusPanel(
             Spacer(Modifier.width(UiTokens.SpaceSmall))
             Text(
                 text = when {
-                    mirrorRunning -> l10n("停止镜像", "Stop Mirror")
-                    hasDevice -> l10n("打开镜像", "Open Mirror")
-                    else -> l10n("请选择设备", "Select device")
+                    mirrorRunning -> tr("device_mirror.stop_mirror")
+                    hasDevice -> tr("device_mirror.open_mirror")
+                    else -> tr("device_mirror.select_device")
                 },
                 color = if (buttonEnabled) QadbColors.onPrimary else MirrorColors.DisabledText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -1283,10 +1275,10 @@ internal fun MirrorProfileSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     val profiles = listOf(
-        MirrorLaunchProfile.SMOOTH to l10n("流畅优先", "Smooth"),
-        MirrorLaunchProfile.CLEAR to l10n("清晰优先", "Clear"),
-        MirrorLaunchProfile.LOW_LATENCY to l10n("低延迟", "Low latency"),
-        MirrorLaunchProfile.CUSTOM to l10n("自定义", "Custom")
+        MirrorLaunchProfile.SMOOTH to tr("device_mirror.smooth"),
+        MirrorLaunchProfile.CLEAR to tr("device_mirror.clear"),
+        MirrorLaunchProfile.LOW_LATENCY to tr("device_mirror.low_latency"),
+        MirrorLaunchProfile.CUSTOM to tr("device_mirror.custom_2")
     )
     Row(
         modifier = modifier
@@ -1379,7 +1371,7 @@ internal fun CustomAdvancedParameters(
                 modifier = Modifier.size(13.dp)
             )
             Text(
-                text = l10n("高级分辨率与码率微调", "Advanced Resolution & Bitrate Tuning"),
+                text = tr("device_mirror.advanced_resolution_bitrate_tuning"),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = ControlVisualTokens.Text
@@ -1392,21 +1384,21 @@ internal fun CustomAdvancedParameters(
         ) {
             IntSelectField(
                 modifier = Modifier.weight(1f),
-                label = l10n("最大分辨率", "Max resolution"),
+                label = tr("device_mirror.max_resolution"),
                 value = maxSize,
                 options = maxSizeOptions,
                 onSelected = onMaxSizeSelected
             )
             IntSelectField(
                 modifier = Modifier.weight(1f),
-                label = l10n("最大帧率", "Max FPS"),
+                label = tr("device_mirror.max_fps"),
                 value = maxFps,
                 options = maxFpsOptions,
                 onSelected = onMaxFpsSelected
             )
             StringSelectField(
                 modifier = Modifier.weight(1f),
-                label = l10n("视频码率", "Video bitrate"),
+                label = tr("device_mirror.video_bitrate"),
                 value = bitRate,
                 options = bitRateOptions,
                 onSelected = onBitRateSelected
@@ -1414,10 +1406,7 @@ internal fun CustomAdvancedParameters(
         }
 
         Text(
-            text = l10n(
-                "💡 推荐使用 1280 分辨率、60 帧、8M 码率，可在流畅度与清晰度之间取得最佳平衡。",
-                "💡 Recommended 1280 / 60fps / 8M provides the ideal balance between low latency and sharp text."
-            ),
+            text = tr("device_mirror.recommended_1280_60fps_8m_provides_the_ideal"),
             color = ControlVisualTokens.Muted,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 11.sp
@@ -1450,10 +1439,7 @@ private fun RuntimeControls(
                 modifier = Modifier.size(UiTokens.IconSmall)
             )
             Text(
-                text = l10n(
-                    "连接设备并启动镜像后，可使用返回、主页、截图等快捷控制。",
-                    "Connect a device and start mirroring to use back, home, screenshot, and other controls."
-                ),
+                text = tr("device_mirror.connect_a_device_and_start_mirroring_to"),
                 color = ControlVisualTokens.Muted,
                 style = MaterialTheme.typography.bodySmall,
                 fontSize = 12.sp,
@@ -1469,16 +1455,16 @@ private fun RuntimeControls(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
         ) {
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.ArrowBack, label = l10n("返回", "Back"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.ArrowBack, label = tr("device_mirror.back"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.BACK)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = IconParkIcons.Home, label = l10n("主页", "Home"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = IconParkIcons.Home, label = tr("device_mirror.home"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.HOME)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.ViewAgenda, label = l10n("多任务", "Recent"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.ViewAgenda, label = tr("device_mirror.recent"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.RECENT)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.PowerSettingsNew, label = l10n("电源", "Power"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.PowerSettingsNew, label = tr("device_mirror.power"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.POWER)
             }
         }
@@ -1486,16 +1472,16 @@ private fun RuntimeControls(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(UiTokens.SpaceSmall)
         ) {
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.VolumeDown, label = l10n("音量减", "Vol -"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.VolumeDown, label = tr("device_mirror.vol"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.VOLUME_DOWN)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.VolumeUp, label = l10n("音量加", "Vol +"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.VolumeUp, label = tr("device_mirror.vol_2"), enabled = enabled) {
                 viewModel.sendKeyEvent(selectedDevice, MirrorKeyCode.VOLUME_UP)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = IconParkIcons.Camera, label = l10n("截图", "Screenshot"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = IconParkIcons.Camera, label = tr("device_mirror.screenshot"), enabled = enabled) {
                 viewModel.takeScreenSnapshot(selectedDevice)
             }
-            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.ScreenRotation, label = l10n("旋转屏幕", "Rotate"), enabled = enabled) {
+            MirrorControlButton(modifier = Modifier.weight(1f), icon = Icons.Default.ScreenRotation, label = tr("device_mirror.rotate"), enabled = enabled) {
                 viewModel.rotateScreen(selectedDevice)
             }
         }
@@ -1663,7 +1649,7 @@ internal fun IntSelectField(
         FieldLabel(label)
         Box {
             SelectFieldTrigger(
-                text = options.find { it.value == value }?.label ?: l10n("不限制", "No limit"),
+                text = options.find { it.value == value }?.label ?: tr("device_mirror.no_limit"),
                 expanded = expanded,
                 onClick = { expanded = true }
             )
@@ -1820,27 +1806,27 @@ internal fun resolveMessageText(message: MsgContent?): String? {
 
 private fun resolveConnectionType(deviceId: String?): String {
     if (deviceId.isNullOrBlank()) return "--"
-    return if (isWirelessAdbConnection(deviceId)) l10n("Wi‑Fi", "Wi‑Fi") else "USB"
+    return if (isWirelessAdbConnection(deviceId)) "Wi‑Fi" else "USB"
 }
 
 private fun resolveConnectionStateLabel(state: String): String {
     return when (state.lowercase()) {
-        "device" -> l10n("可用", "device")
-        "offline" -> l10n("离线", "offline")
-        "unauthorized" -> l10n("未授权", "unauthorized")
-        "not_found" -> l10n("未找到设备", "not found")
-        "disconnected" -> l10n("未连接", "disconnected")
-        "unknown" -> l10n("未知", "unknown")
+        "device" -> tr("device_mirror.device")
+        "offline" -> tr("device_mirror.offline")
+        "unauthorized" -> tr("device_mirror.unauthorized")
+        "not_found" -> tr("device_mirror.not_found")
+        "disconnected" -> tr("device_mirror.disconnected_2")
+        "unknown" -> tr("device_mirror.unknown")
         else -> state
     }
 }
 
 internal fun profileHint(profile: MirrorLaunchProfile): String {
     return when (profile) {
-        MirrorLaunchProfile.SMOOTH -> l10n("流畅优先：1280 / 60 / 8M", "Smooth: 1280 / 60 / 8M")
-        MirrorLaunchProfile.CLEAR -> l10n("清晰优先：1920 / 60 / 16M", "Clear: 1920 / 60 / 16M")
-        MirrorLaunchProfile.LOW_LATENCY -> l10n("低延迟：1280 / 60 / 4M", "Low latency: 1280 / 60 / 4M")
-        MirrorLaunchProfile.CUSTOM -> l10n("自定义：手动配置分辨率、帧率和码率", "Custom: configure resolution, FPS, and bitrate manually")
+        MirrorLaunchProfile.SMOOTH -> tr("device_mirror.smooth_1280_60_8m")
+        MirrorLaunchProfile.CLEAR -> tr("device_mirror.clear_1920_60_16m")
+        MirrorLaunchProfile.LOW_LATENCY -> tr("device_mirror.low_latency_1280_60_4m")
+        MirrorLaunchProfile.CUSTOM -> tr("device_mirror.custom_configure_resolution_fps_and_bitrate_manually")
     }
 }
 

@@ -73,7 +73,7 @@ import com.ludoven.adbtool.ui.mac.Icon
 import com.ludoven.adbtool.ui.mac.MaterialTheme
 import com.ludoven.adbtool.ui.mac.Text
 import com.ludoven.adbtool.util.AdbTool
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import com.ludoven.adbtool.widget.DiagnosticsEmptyKind
 import com.ludoven.adbtool.widget.DiagnosticsEmptyState
 import com.ludoven.adbtool.widget.FramedStateSurface
@@ -213,10 +213,7 @@ fun ProcessScreen(
         if (selectedDevice.isNullOrBlank()) {
             DeviceRequiredState(
                 title = stringResource(Res.string.process_no_device),
-                description = l10n(
-                    "连接或选择设备后即可读取进程列表。",
-                    "Connect or select a device to inspect running processes."
-                ),
+                description = tr("process.connect_or_select_a_device_to_inspect"),
                 onRefreshDevices = onRefreshDevices,
                 onOpenWirelessConnection = onOpenWirelessConnection,
                 onOpenTroubleshooting = onOpenTroubleshooting,
@@ -240,7 +237,7 @@ fun ProcessScreen(
                     errorText != null -> {
                         DiagnosticsEmptyState(
                             kind = DiagnosticsEmptyKind.EmptyProcessList,
-                            title = "进程读取失败",
+                            title = tr("process.could_not_read_processes"),
                             description = errorText.orEmpty(),
                             actionLabel = stringResource(Res.string.refresh),
                             onAction = { refresh(forceRefresh = true) },
@@ -252,7 +249,7 @@ fun ProcessScreen(
                         DiagnosticsEmptyState(
                             kind = DiagnosticsEmptyKind.EmptyProcessList,
                             title = stringResource(Res.string.process_empty),
-                            description = if (keyword.isBlank()) "设备当前没有返回进程数据。" else "没有进程匹配当前搜索条件。",
+                            description = if (keyword.isBlank()) tr("process.the_device_returned_no_processes") else tr("process.no_processes_match_your_search"),
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -465,7 +462,7 @@ private fun ProcessCountPill(count: Int) {
             color = QadbTokens.brand
         )
         Text(
-            text = l10n("个进程", "processes"),
+            text = tr("process.processes"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

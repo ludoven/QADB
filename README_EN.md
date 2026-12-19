@@ -25,11 +25,13 @@
 
 ## 📝 Changelog
 
-### Current development build (2.1.2)
+### v2.1.3
 
-- Unified logs and processes in Diagnostics, with process search, sorting, and resource usage.
-- Added Linux `.deb`, `.rpm`, and `.tar.gz` release artifacts.
-- Added a guarded AI Agent Beta entry point that is off by default; device input and Accessibility Bridge helpers remain optional.
+- The terminal follows the selected device and stops the previous session on switch. Streaming Logcat stays open with bounded output buffers.
+- Improved language switching, command translations and diagnostics. New installations select Chinese or English based on the system locale.
+- Maintenance focuses on reliability, compatibility and bug fixes. AI Agent remains off by default. Artemis requires a separate runtime.
+
+[Release notes](./CHANGELOG-v2.1.3.md) · [Latest stable release](https://github.com/ludoven/QADB/releases/latest) · [Report a bug](https://github.com/ludoven/QADB/issues/new/choose)
 
 ### v2.0.7 - 2026-05-29
 
@@ -126,7 +128,7 @@ Please go to [GitHub Releases](https://github.com/ludoven/QADB/releases) to down
 | Platform | Recommended Package | Notes |
 |---|---|---|
 | Windows | `.msi` | Recommended for regular users |
-| Windows | `.exe` | Portable / no installation |
+| Windows | `.exe` | Installer (use ZIP for portable) |
 | Windows | `.zip` | Extract and run (portable package) |
 | macOS | `.dmg` | For macOS users |
 | Linux | `.deb` / `.rpm` | For mainstream Linux distributions |

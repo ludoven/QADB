@@ -24,7 +24,7 @@ import com.ludoven.adbtool.util.AdbTool
 import com.ludoven.adbtool.util.CommandHistoryStore
 import com.ludoven.adbtool.util.CommandHistoryTask
 import com.ludoven.adbtool.util.FileUtils
-import com.ludoven.adbtool.util.l10n
+import com.ludoven.adbtool.util.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -380,7 +380,7 @@ class AppViewModel : BaseViewModel() {
                         .toList()
                 }
                 if (apks.isEmpty()) {
-                    showToast(MsgContent.Text(l10n("所选文件夹中没有 APK 文件", "No APK files found in this folder")))
+                    showToast(MsgContent.Text(tr("app.no_apk_files_found_in_this_folder")))
                     return@launch
                 }
                 val failures = mutableListOf<String>()
@@ -399,13 +399,13 @@ class AppViewModel : BaseViewModel() {
                 refresh()
                 val success = apks.size - failures.size
                 showTipDialog(MsgContent.Text(
-                    l10n("批量安装完成：成功 $success 个，失败 ${failures.size} 个", "Batch installation complete: $success succeeded, ${failures.size} failed") +
+                    tr("app.batch_installation_complete_succeeded_failed", success, failures.size) +
                         if (failures.isEmpty()) "" else "\n" + failures.joinToString("\n")
                 ))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showTipDialog(MsgContent.Text(l10n("批量安装失败：", "Batch installation failed: ") + (error.message ?: error.toString())))
+                showTipDialog(MsgContent.Text(tr("app.batch_installation_failed") + (error.message ?: error.toString())))
             } finally {
                 _isInstalling.value = false
                 _currentInstallingProgress.value = null
@@ -1188,9 +1188,9 @@ class AppViewModel : BaseViewModel() {
                             showToast(
                                 MsgContent.Text(
                                     if (success) {
-                                        l10n("已启动：$appName", "Launched: $appName")
+                                        tr("app.launched", appName)
                                     } else {
-                                        l10n("启动失败：$appName", "Failed to launch: $appName")
+                                        tr("app.failed_to_launch", appName)
                                     }
                                 )
                             )
@@ -1205,9 +1205,9 @@ class AppViewModel : BaseViewModel() {
                             showToast(
                                 MsgContent.Text(
                                     if (success) {
-                                        l10n("已停止：$appName", "Stopped: $appName")
+                                        tr("app.stopped_2", appName)
                                     } else {
-                                        l10n("停止失败：$appName", "Failed to stop: $appName")
+                                        tr("app.failed_to_stop", appName)
                                     }
                                 )
                             )
@@ -1222,9 +1222,9 @@ class AppViewModel : BaseViewModel() {
                             showToast(
                                 MsgContent.Text(
                                     if (success) {
-                                        l10n("已清除应用数据：$appName", "App data cleared: $appName")
+                                        tr("app.app_data_cleared", appName)
                                     } else {
-                                        l10n("清除应用数据失败：$appName", "Failed to clear app data: $appName")
+                                        tr("app.failed_to_clear_app_data", appName)
                                     }
                                 )
                             )
@@ -1262,7 +1262,7 @@ class AppViewModel : BaseViewModel() {
                 showToast(
                     MsgContent.Resource(
                         Res.string.dialog_operation_failed,
-                        listOf(e.message ?: l10n("未知错误", "Unknown error"))
+                        listOf(e.message ?: tr("app.unknown_error"))
                     )
                 )
             }
@@ -1321,12 +1321,12 @@ class AppViewModel : BaseViewModel() {
                         isRunning = isRunning,
                         apkPath = packagePath,
                         dataDir = "/data/user/0/$packageName",
-                        installLocation = if (parsed.isSystemApp) l10n("系统分区", "System partition") else l10n("内部存储", "Internal storage"),
+                        installLocation = if (parsed.isSystemApp) tr("app.system_partition") else tr("app.internal_storage"),
                         appSize = sizeText,
                         totalSize = sizeText,
                         processId = processId,
-                        memoryUsage = if (isRunning) l10n("运行中", "Running") else "-",
-                        startTime = if (isRunning) l10n("已启动", "Started") else "-",
+                        memoryUsage = if (isRunning) tr("app.running") else "-",
+                        startTime = if (isRunning) tr("app.started") else "-",
                         dangerousPermissionCount = parsed.dangerousPermissionCount,
                         privacyPermissionCount = parsed.privacyPermissionCount,
                         normalPermissionCount = parsed.normalPermissionCount,
@@ -1619,7 +1619,7 @@ class AppViewModel : BaseViewModel() {
             false
         }
         showToast(
-            MsgContent.Text(if (copied) l10n("已复制到剪贴板", "Copied to clipboard") else l10n("复制失败", "Copy failed")),
+            MsgContent.Text(if (copied) tr("app.copied_to_clipboard") else tr("app.copy_failed")),
         )
     }
 

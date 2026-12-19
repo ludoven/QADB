@@ -13,23 +13,35 @@ import com.ludoven.adbtool.agent.AgentUsage
  * Converts Artemis usage snapshots into QADB AgentUsage, PublicMetrics and BudgetStatus.
  */
 object ArtemisUsageAdapter {
-    fun toAgentUsage(snapshot: ArtemisUsageSnapshot): AgentUsage = AgentUsage(
-        promptTokens = snapshot.promptTokens?.toInt() ?: 0,
-        completionTokens = snapshot.completionTokens?.toInt() ?: 0,
-        cachedTokens = 0,
-        totalTokens = snapshot.totalTokens?.toInt() ?: (
-            (snapshot.promptTokens?.toInt() ?: 0) + (snapshot.completionTokens?.toInt() ?: 0)
-        )
-    )
+    private fun Long?.tokenCount(): Int? = this?.takeIf { it >= 0 }
+        ?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt()
 
-    fun toPublicMetrics(snapshot: ArtemisUsageSnapshot, deviceActions: Int = 0): AgentPublicMetrics = AgentPublicMetrics(
-        promptTokens = snapshot.promptTokens?.toInt() ?: 0,
-        completionTokens = snapshot.completionTokens?.toInt() ?: 0,
-        totalTokens = snapshot.totalTokens?.toInt() ?: 0,
-        modelCalls = snapshot.llmCalls ?: 0,
-        deviceActions = deviceActions,
-        deviceActionLimit = 0
-    )
+    fun toAgentUsage(snapshot: ArtemisUsageSnapshot): AgentUsage {
+        val prompt = snapshot.promptTokens.tokenCount()
+        val completion = snapshot.completionTokens.tokenCount()
+        val total = snapshot.totalTokens.tokenCount() ?: if (prompt != null && completion != null) {
+            (prompt.toLong() + completion).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        } else null
+        return AgentUsage(
+            promptTokens = prompt ?: 0,
+            completionTokens = completion ?: 0,
+            totalTokens = total ?: 0,
+            isKnown = total != null
+        )
+    }
+
+    fun toPublicMetrics(snapshot: ArtemisUsageSnapshot, deviceActions: Int = 0): AgentPublicMetrics {
+        val usage = toAgentUsage(snapshot)
+        return AgentPublicMetrics(
+            promptTokens = usage.promptTokens,
+            completionTokens = usage.completionTokens,
+            totalTokens = usage.totalTokens,
+            tokenUsageKnown = usage.isKnown,
+            modelCalls = snapshot.llmCalls ?: 0,
+            deviceActions = deviceActions,
+            deviceActionLimit = 0
+        )
+    }
 
     fun updateStateWithUsage(
         state: AgentTaskUiState,
