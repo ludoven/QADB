@@ -126,8 +126,8 @@ jobs:
           packages: ""
 
       - name: Install pinned Android SDK
-        shell: bash
-        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+        shell: pwsh
+        run: sdkmanager.bat "platforms;android-36" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
