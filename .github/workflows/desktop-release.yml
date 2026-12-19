@@ -35,6 +35,8 @@ jobs:
             python3 scripts/verify_release.py
           fi
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
       - name: Verify input helper signature and certificate
         shell: bash
         run: |
@@ -48,7 +50,7 @@ jobs:
     uses: ./.github/workflows/desktop-ci.yml
 
   build-macos:
-    needs: [release-inputs, verify-desktop]
+    needs: release-inputs
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +72,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - name: Install pinned Android SDK
         shell: bash
@@ -104,7 +108,7 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    needs: [release-inputs, verify-desktop]
+    needs: release-inputs
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -118,6 +122,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - name: Install pinned Android SDK
         shell: bash
@@ -160,7 +166,7 @@ jobs:
           if-no-files-found: error
 
   build-linux:
-    needs: [release-inputs, verify-desktop]
+    needs: release-inputs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -179,6 +185,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - name: Install pinned Android SDK
         shell: bash
@@ -244,6 +252,7 @@ jobs:
   publish-release:
     needs:
       - release-inputs
+      - verify-desktop
       - build-macos
       - build-windows
       - build-linux
