@@ -34,19 +34,15 @@ jobs:
           else
             python3 scripts/verify_release.py
           fi
-      - name: Check Android helper signing configuration
-        env:
-          KEYSTORE_PRESENT: ${{ secrets.QADB_HELPER_KEYSTORE_BASE64 != '' }}
-          STORE_PASSWORD_PRESENT: ${{ secrets.QADB_HELPER_STORE_PASSWORD != '' }}
-          KEY_PASSWORD_PRESENT: ${{ secrets.QADB_HELPER_KEY_PASSWORD != '' }}
-          ALIAS_PRESENT: ${{ secrets.QADB_HELPER_KEY_ALIAS != '' }}
+      - uses: android-actions/setup-android@v3
+      - name: Verify input helper signature and certificate
+        shell: bash
         run: |
-          for setting in KEYSTORE_PRESENT STORE_PASSWORD_PRESENT KEY_PASSWORD_PRESENT ALIAS_PRESENT; do
-            if [[ "${!setting}" != true ]]; then
-              echo "::error::Missing Android helper signing configuration ($setting)"
-              exit 1
-            fi
-          done
+          set -euo pipefail
+          sdkmanager "build-tools;35.0.0"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" verify --verbose --print-certs qadb-agent-ime/release/qadb-agent-ime.apk | tee "$RUNNER_TEMP/signer.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 1db1583b2f5c901f0e30276608198d80f16b75f914ba8904bc0f2bdbc53fe886' "$RUNNER_TEMP/signer.txt"
 
   verify-desktop:
     uses: ./.github/workflows/desktop-ci.yml
@@ -62,25 +58,9 @@ jobs:
           - runner: macos-15
             arch: arm64
     runs-on: ${{ matrix.runner }}
-    env:
-      QADB_HELPER_STORE_PASSWORD: ${{ secrets.QADB_HELPER_STORE_PASSWORD }}
-      QADB_HELPER_KEY_PASSWORD: ${{ secrets.QADB_HELPER_KEY_PASSWORD }}
-      QADB_HELPER_KEY_ALIAS: ${{ secrets.QADB_HELPER_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Restore helper release keystore
-        env:
-          QADB_HELPER_KEYSTORE_BASE64: ${{ secrets.QADB_HELPER_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          if [ -z "$QADB_HELPER_KEYSTORE_BASE64" ]; then
-            echo "Missing QADB_HELPER_KEYSTORE_BASE64 secret" >&2
-            exit 1
-          fi
-          printf '%s' "$QADB_HELPER_KEYSTORE_BASE64" | openssl base64 -d -A > "$RUNNER_TEMP/qadb-helper-release.jks"
-          echo "QADB_HELPER_KEYSTORE=$RUNNER_TEMP/qadb-helper-release.jks" >> "$GITHUB_ENV"
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -99,7 +79,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build DMG
-        run: ./gradlew :composeApp:packageReleaseDmg
+        run: ./gradlew -Pqadb.useSignedIme=true :composeApp:packageReleaseDmg
 
       - uses: actions/setup-python@v5
         with:
@@ -126,25 +106,9 @@ jobs:
   build-windows:
     needs: [release-inputs, verify-desktop]
     runs-on: windows-latest
-    env:
-      QADB_HELPER_STORE_PASSWORD: ${{ secrets.QADB_HELPER_STORE_PASSWORD }}
-      QADB_HELPER_KEY_PASSWORD: ${{ secrets.QADB_HELPER_KEY_PASSWORD }}
-      QADB_HELPER_KEY_ALIAS: ${{ secrets.QADB_HELPER_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Restore helper release keystore
-        shell: pwsh
-        env:
-          QADB_HELPER_KEYSTORE_BASE64: ${{ secrets.QADB_HELPER_KEYSTORE_BASE64 }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:QADB_HELPER_KEYSTORE_BASE64)) {
-            throw "Missing QADB_HELPER_KEYSTORE_BASE64 secret"
-          }
-          $keystorePath = Join-Path $env:RUNNER_TEMP "qadb-helper-release.jks"
-          [IO.File]::WriteAllBytes($keystorePath, [Convert]::FromBase64String($env:QADB_HELPER_KEYSTORE_BASE64))
-          "QADB_HELPER_KEYSTORE=$keystorePath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -163,7 +127,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build MSI, EXE and distributable app image
-        run: .\gradlew.bat :composeApp:packageReleaseMsi :composeApp:packageReleaseExe :composeApp:createReleaseDistributable
+        run: .\gradlew.bat "-Pqadb.useSignedIme=true" :composeApp:packageReleaseMsi :composeApp:packageReleaseExe :composeApp:createReleaseDistributable
 
       - uses: actions/setup-python@v5
         with:
@@ -198,25 +162,9 @@ jobs:
   build-linux:
     needs: [release-inputs, verify-desktop]
     runs-on: ubuntu-latest
-    env:
-      QADB_HELPER_STORE_PASSWORD: ${{ secrets.QADB_HELPER_STORE_PASSWORD }}
-      QADB_HELPER_KEY_PASSWORD: ${{ secrets.QADB_HELPER_KEY_PASSWORD }}
-      QADB_HELPER_KEY_ALIAS: ${{ secrets.QADB_HELPER_KEY_ALIAS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Restore helper release keystore
-        env:
-          QADB_HELPER_KEYSTORE_BASE64: ${{ secrets.QADB_HELPER_KEYSTORE_BASE64 }}
-        run: |
-          set -euo pipefail
-          if [ -z "$QADB_HELPER_KEYSTORE_BASE64" ]; then
-            echo "Missing QADB_HELPER_KEYSTORE_BASE64 secret" >&2
-            exit 1
-          fi
-          printf '%s' "$QADB_HELPER_KEYSTORE_BASE64" | openssl base64 -d -A > "$RUNNER_TEMP/qadb-helper-release.jks"
-          echo "QADB_HELPER_KEYSTORE=$RUNNER_TEMP/qadb-helper-release.jks" >> "$GITHUB_ENV"
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -239,8 +187,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Check Android input helper sources
+        run: ./gradlew :qadb-agent-ime:lintVitalRelease
+
       - name: Build DEB, RPM and distributable app image
-        run: ./gradlew :composeApp:packageReleaseDeb :composeApp:packageReleaseRpm :composeApp:createReleaseDistributable
+        run: ./gradlew -Pqadb.useSignedIme=true :composeApp:packageReleaseDeb :composeApp:packageReleaseRpm :composeApp:createReleaseDistributable
 
       - uses: actions/setup-python@v5
         with:

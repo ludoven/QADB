@@ -167,7 +167,7 @@ class AgentInputHelper {
         val resource = AgentInputHelper::class.java.getResource(BUNDLED_INPUT_HELPER_RESOURCE)
             ?: return@withContext null
         if (resource.protocol == "file") return@withContext File(URI(resource.toString()))
-        val extracted = File(AgentDataPaths.agentDataDirectory(), "helper/qadb-agent-ime.apk")
+        val extracted = File(AgentDataPaths.agentDataDirectory(), "helper/qadb-agent-ime-${com.ludoven.adbtool.AppVersion.CURRENT}.apk")
         if (!extracted.isFile || extracted.length() <= 0L) {
             extracted.parentFile?.mkdirs()
             AgentInputHelper::class.java.getResourceAsStream(BUNDLED_INPUT_HELPER_RESOURCE)?.use { input ->

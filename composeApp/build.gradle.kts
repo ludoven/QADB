@@ -1,4 +1,7 @@
 import java.io.File
+import java.security.MessageDigest
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Optional
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -74,12 +77,27 @@ abstract class RenameWindowsPackageFilesTask : DefaultTask() {
 }
 
 abstract class VerifyHelperReleaseSigningTask : DefaultTask() {
+    @get:Optional
+    @get:InputFile
+    abstract val signedApk: RegularFileProperty
+
+    @get:Optional
+    @get:InputFile
+    abstract val checksumFile: RegularFileProperty
+
     init {
         outputs.upToDateWhen { false }
     }
 
     @TaskAction
     fun verify() {
+        if (signedApk.isPresent) {
+            val expected = checksumFile.get().asFile.readText().trim()
+            val actual = MessageDigest.getInstance("SHA-256")
+                .digest(signedApk.get().asFile.readBytes()).joinToString("") { "%02x".format(it) }
+            check(actual == expected) { "Unexpected signed input helper. Check the release SHA-256." }
+            return
+        }
         val requiredVariables = listOf(
             "QADB_HELPER_KEYSTORE",
             "QADB_HELPER_STORE_PASSWORD",
@@ -126,6 +144,10 @@ val includeAndroidHelpers = providers.gradleProperty("qadb.includeAndroidHelpers
         }
     }
     .getOrElse(true)
+// Native CI builds all consume the same locally signed APK. No private key is needed on runners.
+val useSignedIme = providers.gradleProperty("qadb.useSignedIme").map { it.toBooleanStrict() }.orElse(false).get()
+val signedIme = rootProject.layout.projectDirectory.file("qadb-agent-ime/release/qadb-agent-ime.apk")
+val signedImeChecksum = rootProject.layout.projectDirectory.file("qadb-agent-ime/release/qadb-agent-ime.sha256")
 val agentImeReleaseSigningReady = listOf(
     "QADB_HELPER_KEYSTORE",
     "QADB_HELPER_STORE_PASSWORD",
@@ -135,7 +157,11 @@ val agentImeReleaseSigningReady = listOf(
 val agentImeVariant = if (agentImeReleaseSigningReady) "release" else "debug"
 val verifyHelperReleaseSigning = tasks.register<VerifyHelperReleaseSigningTask>("verifyHelperReleaseSigning") {
     group = "verification"
-    description = "Fails release packaging unless both bundled Android helpers can use the stable release signing key."
+    description = "Checks the pinned input helper or the local signing configuration."
+    if (useSignedIme) {
+        signedApk.set(signedIme)
+        checksumFile.set(signedImeChecksum)
+    }
 }
 val generateDesktopAppVersion = tasks.register<GenerateAppVersionTask>("generateDesktopAppVersion") {
     versionName.set(appVersion)
@@ -159,12 +185,17 @@ val syncAgentImeResource = if (includeAndroidHelpers) {
     tasks.register<Copy>("syncAgentImeResource") {
         group = "build"
         description = "Copies the QADB Unicode input helper APK into desktop runtime resources."
-        dependsOn(":qadb-agent-ime:assemble${agentImeVariant.replaceFirstChar { it.uppercase() }}")
-        from(
-            project(":qadb-agent-ime").layout.buildDirectory.file(
-                "outputs/apk/$agentImeVariant/qadb-agent-ime-$agentImeVariant.apk"
+        if (useSignedIme) {
+            dependsOn(verifyHelperReleaseSigning)
+            from(signedIme)
+        } else {
+            dependsOn(":qadb-agent-ime:assemble${agentImeVariant.replaceFirstChar { it.uppercase() }}")
+            from(
+                project(":qadb-agent-ime").layout.buildDirectory.file(
+                    "outputs/apk/$agentImeVariant/qadb-agent-ime-$agentImeVariant.apk"
+                )
             )
-        )
+        }
         into(generatedAgentImeResourcesDir.map { it.dir("qadb") })
         rename { "qadb-agent-ime.apk" }
     }

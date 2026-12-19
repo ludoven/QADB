@@ -1,7 +1,16 @@
 param([string]$SigningDirectory = (Join-Path $env:USERPROFILE '.qadb/signing'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$credential = Import-Clixml -LiteralPath (Join-Path $SigningDirectory 'helper-password.xml')
+$protectedPassword = Join-Path $SigningDirectory 'helper-password.dpapi'
+if (Test-Path -LiteralPath $protectedPassword) {
+    Add-Type -AssemblyName System.Security
+    $bytes = [Security.Cryptography.ProtectedData]::Unprotect(
+        [IO.File]::ReadAllBytes($protectedPassword), $null, [Security.Cryptography.DataProtectionScope]::LocalMachine)
+    $credential = [PSCredential]::new('qadb-helper', (ConvertTo-SecureString ([Convert]::ToBase64String($bytes)) -AsPlainText -Force))
+    [Array]::Clear($bytes, 0, $bytes.Length)
+} else {
+    $credential = Import-Clixml -LiteralPath (Join-Path $SigningDirectory 'helper-password.xml')
+}
 $names = @('QADB_HELPER_KEYSTORE', 'QADB_HELPER_STORE_PASSWORD', 'QADB_HELPER_KEY_PASSWORD', 'QADB_HELPER_KEY_ALIAS')
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }

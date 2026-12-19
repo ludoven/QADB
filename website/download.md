@@ -42,25 +42,19 @@ Linux 版本会优先使用内置 ADB。设备镜像依赖 `scrcpy`，如果安�
 
 ## Windows 发布构建
 
-需要 JDK 17 或 21、Python 3.12、Android SDK 36 和 Build Tools 35.0.0。首次发布时，在 PowerShell 中初始化长期辅助 APK 签名，再构建：
+需要 JDK 17 或 21、Python 3.12、Android SDK 36 和 Build Tools 35.0.0。直接打包桌面版时，可使用仓库内已签名的输入助手，无需私钥。
 
 ```powershell
-./scripts/Initialize-ReleaseSigning.ps1
-./scripts/Build-WindowsRelease.ps1
+./gradlew.bat "-Pqadb.useSignedIme=true" :composeApp:packageReleaseMsi :composeApp:packageReleaseExe
 ```
 
-后续构建只运行第二条命令。产物位于 `build/releases/2.1.3`，包含 MSI、EXE 安装器、ZIP 便携包及 `SHA256SUMS.txt`。构建脚本先执行桌面测试，再制作发行包。
+安装包位于 `composeApp/build/compose/binaries/main-release/`。维护者更新输入助手时可使用原签名和 `scripts/Build-WindowsRelease.ps1` 在本地重新打包。
 
-签名材料保存在 `%USERPROFILE%/.qadb/signing`，不进入仓库。`helper-password.xml` 使用当前 Windows 用户的 DPAPI 加密，不能直接搬到另一台机器解密。首次公开发布前，请将 keystore 和解密后的密码备份至安全的密码保管库。后续版本必须复用同一签名，否则已安装的 Android 输入辅助 APK 无法直接升级。不要把密码、密钥或 Base64 内容提交到 Git。
+本地签名脚本默认在 `%USERPROFILE%/.qadb/signing` 读取签名材料。签名材料不能进入仓库。`helper-password.xml` 使用当前 Windows 用户的 DPAPI 加密，不能直接搬到另一台机器解密。首次公开发布前，请将 keystore 和解密后的密码备份至安全的密码保管库。后续版本必须复用同一签名，否则已安装的 Android 输入辅助 APK 无法直接升级。不要把密码、密钥或 Base64 内容提交到 Git。
 
-GitHub Actions 需要配置以下 Repository Secrets：
+公开仓库仅保存已签名的输入辅助 APK 和 SHA-256。各平台使用 `-Pqadb.useSignedIme=true` 复用同一份 APK，发布前验证证书指纹和文件校验和。私钥与密码仅用于维护者在本地更新辅助 APK。修改输入辅助程序时必须使用原签名重新构建，并更新 APK 和校验和。
 
-- `QADB_HELPER_KEYSTORE_BASE64`：同一 keystore 的 Base64 内容。
-- `QADB_HELPER_STORE_PASSWORD`：keystore 密码。
-- `QADB_HELPER_KEY_PASSWORD`：同一密码（PKCS12）。
-- `QADB_HELPER_KEY_ALIAS`：`qadb-helper`。
-
-手动触发 Desktop Release Build 可验证各平台产物。推送与应用版本一致的 `v2.1.3` 标签时，工作流在测试和打包成功后创建带校验和的草稿 Release；检查各平台实际安装与启动结果后再公开发布。推送专用稳定发布分支（如 `release/v2.1.3`）会在版本、签名配置、测试、发行包和校验和检查通过后直接公开发布对应版本。Android 辅助 APK 签名不包含 Windows Authenticode 或 macOS 公证。
+手动触发 Desktop Release Build 可验证各平台产物。推送与应用版本一致的 `v2.1.3` 标签时，工作流在测试和打包成功后创建带校验和的草稿 Release；检查各平台实际安装与启动结果后再公开发布。推送专用稳定发布分支（如 `release/v2.1.3`）会在版本、签名、测试、发行包和校验和检查通过后直接公开发布对应版本。Android 辅助 APK 签名不包含 Windows Authenticode 或 macOS 公证。
 
 ## 实验 Agent
 
